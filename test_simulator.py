@@ -2,6 +2,7 @@ import unittest
 
 from models import RaceParameters, RaceState
 from physics import finish_payoff, lap_time, remaining_time
+from scenarios import get_scenario
 from solver import StrategySolver
 
 
@@ -49,6 +50,14 @@ class SolverTests(unittest.TestCase):
         close_state = RaceState(10, 2, 0.01, 30, 0)
         advanced = close_state.advance_one_lap(92.0, 90.0)
         self.assertLess(advanced.gap, 0)
+
+
+class ScenarioTests(unittest.TestCase):
+    def test_singapore_2019_preset(self) -> None:
+        scenario = get_scenario("singapore-2019")
+        self.assertEqual(scenario.state.current_lap, 19)
+        self.assertEqual(scenario.state.laps_remaining, 43)
+        self.assertAlmostEqual(scenario.state.gap, 3.502)
 
 
 if __name__ == "__main__":

@@ -310,6 +310,63 @@ python3 main.py --lap 42 --laps 16 --gap 1.4 --age-a 20 --age-b 17 \
 
 For a full option list, run `python3 main.py --help`.
 
+## Real-race preset: Singapore 2019
+
+The included `singapore-2019` scenario represents the start of lap 19 of the
+2019 Singapore Grand Prix:
+
+- Car A: race leader Charles Leclerc;
+- Car B: strategic chaser Sebastian Vettel;
+- 43 laps remaining in the 61-lap race;
+- both cars on 18-lap-old starting soft tires;
+- B approximately 3.502 seconds behind A.
+
+Run it with:
+
+```bash
+python3 main.py --scenario singapore-2019
+```
+
+List all available presets with:
+
+```bash
+python3 main.py --list-scenarios
+```
+
+In the actual race, Vettel stopped on lap 19 and Leclerc stopped on lap 20.
+Vettel's undercut put him ahead, and he won the race by 2.641 seconds. The
+official lap analysis and pit-stop summary establish the laps, lap times, and
+stop sequence. The simulator coefficients are deliberately simplified and
+calibrated to the reported roughly four-second one-lap undercut swing.
+
+This preset is a pit-window case study, not an exact race replay. The real race
+included traffic, pace management, driver instructions, fuel effects, and
+three late safety-car periods that the current model does not represent.
+
+There is also one fundamental tire simplification: the real Ferraris changed
+from worn soft tires to hard tires, whereas the current simulator applies the
+same degradation coefficients before and after a stop. With the supplied
+calibration, the model recommends a later stop than Vettel's actual lap-19
+stop because it incorrectly projects the fresh set with the old set's wear
+curve across the long run to lap 61. This mismatch makes the preset a useful
+validation case and identifies compound-specific degradation as the clearest
+next physics improvement; the preset is not tuned to force the historical
+decision.
+
+Command-line values can override individual preset assumptions. For example:
+
+```bash
+python3 main.py --scenario singapore-2019 --traffic-penalty 1.5
+```
+
+Sources:
+
+- [FIA race lap analysis](https://www.fia.com/sites/default/files/2019_15_sgp_f1_r0_timing_racelapanalysis_v01.pdf)
+- [FIA pit-stop summary](https://www.fia.com/sites/default/files/2019_15_sgp_f1_r0_timing_racepitstopsummary_v01.pdf)
+- [Formula 1 race report](https://www.formula1.com/en/latest/article/race-report-highlight-singapore-grand-prix-2019.6dwF1Ea7RzSbwtt8jwKzyZ)
+- [Formula 1 undercut analysis](https://www.formula1.com/en/latest/article/jolyon-palmers-analysis-singapore-and-the-art-of-undercutting.1NgVyVsZnHTDEA9wi0s5lW)
+- [Official Formula 1 result](https://www.formula1.com/en/results/2019/races/1014/singapore/race-result)
+
 ## Summary of model assumptions
 
 - A pit lap costs `base_time + pit_loss + warmup_penalty`; the next racing lap
