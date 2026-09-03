@@ -1,363 +1,173 @@
 # F1 Pit Strategy Game Theory Simulator
 
-A dependency-free Python simulation of the final pit window between Car A (the
-leader) and Car B (the chaser). It builds a 2x2 payoff matrix on every lap,
-uses backward induction to account for rational responses, and advances a
-rolling horizon until B's optimal decision is to pit.
+A dependency-free Python simulation of the final pit window between Car A
+(leader) and Car B (chaser). Both begin on Soft tires and may choose `Stay
+Out`, `Pit Medium`, or `Pit Hard`. The solver rebuilds the game each lap until
+B's rational choice is to stop.
 
-Payoffs are finish-line track position in seconds:
+Payoffs are predicted finish-line gaps:
 
 - positive: Car B wins;
-- negative: Car A wins.
+- negative: Car A wins;
+- zero: dead heat.
 
-The live `gap` is signed: positive means B is behind A, while negative means B
-has moved ahead during the rolling simulation.
-
-## Big-picture structure
-
-The simulator is organized as a five-stage decision system:
+## System structure
 
 ```text
-Race inputs and current state
-             |
-             v
-      Physical timing model
-             |
-             v
-   Four strategic race scenarios
-             |
-             v
- Backward-induction matrix solution
-             |
-             v
-Advance one lap or trigger the pit stop
+Race state and compound parameters
+                 |
+                 v
+       Compound-specific physics
+                 |
+                 v
+          Dynamic 3x3 matrix
+                 |
+                 v
+        Backward-induction choice
+                 |
+                 v
+       Advance one lap or pit now
 ```
 
-### 1. Race inputs and current state
+The race state holds the current lap, remaining laps, signed gap, tire ages,
+and current compounds. Positive gap means B is behind A; negative means B has
+moved ahead.
 
-The race state describes the situation at the beginning of the lap being
-evaluated:
+## Compound physics
 
-- current race lap;
-- number of laps remaining, including the current lap;
-- B's time gap to A;
-- A's current tire age;
-- B's current tire age.
-
-The race parameters describe the assumptions used to predict future timing:
-
-- base lap time;
-- linear and quadratic tire degradation;
-- pit-lane time loss;
-- traffic penalty for B's immediate undercut;
-- clean-air benefit when B stays out after A pits;
-- cold-tire warm-up penalty on the pit lap.
-
-Together, the state and parameters provide all the information needed to test
-different stopping schedules from the current lap to the checkered flag.
-
-### 2. Physical timing model
-
-This layer does not decide which strategy is best. It answers a narrower
-question: **if a car follows a particular pit schedule, how long will it take
-that car to reach the finish?**
-
-The normal lap time on tires of age `x` is:
+Each compound has its own pace and degradation curve:
 
 ```text
-lap_time(x) = base_time + alpha * x + beta * x^2
+lap_time(compound, age)
+    = compound.base_time
+    + compound.alpha * age
+    + compound.beta * age^2
 ```
 
-The linear term represents ordinary wear. The quadratic term represents the
-increasingly severe loss of performance associated with a tire cliff.
+`base_time` controls new-tire pace, `alpha` controls ordinary wear, and `beta`
+creates the late-stint tire cliff. Each compound also has its own warm-up
+penalty.
 
-If a car pits on a lap, that lap costs:
+A pit lap costs:
 
 ```text
-base_time + pit_loss + warmup_penalty
+new_compound.base_time + pit_loss + new_compound.warmup_penalty
 ```
 
-The following lap begins with tire age zero. The simulator adds every lap from
-the current point to the finish, so each proposed pit lap produces one total
-remaining race time.
+The following racing lap begins with tire age zero on the selected compound.
 
-### 3. Four strategic scenarios
+## Payoff matrix
 
-On every lap, the simulator constructs the following matrix:
+At every lap, the action matrix is:
 
-| Current-lap action | B pits | B stays out |
-|---|---:|---:|
-| **A pits** | Both pit | B attempts an overcut |
-| **A stays out** | B attempts an undercut | Both continue |
+| A \ B | Stay Out | Pit Medium | Pit Hard |
+|---|---:|---:|---:|
+| **Stay Out** | Continuation game | Medium undercut | Hard undercut |
+| **Pit Medium** | B's best overcut | Both Medium | A Medium/B Hard |
+| **Pit Hard** | B's best overcut | A Hard/B Medium | Both Hard |
 
-Every cell contains a **finish-line payoff**, not merely the time gained or
-lost on the current lap. Future pit stops and all remaining racing laps are
-included in the value.
+Every cell is a complete finish-line prediction, not only the current-lap
+gain. If both pit, the solver carries both selected compounds to the finish.
 
-#### Both pit
+If B pits while A stays out, B's current compound is fixed by the column. A
+then searches every remaining stop lap on both Medium and Hard and selects the
+lap-and-compound response producing the smallest payoff for B.
 
-A and B pit on the current lap. Both pay the normal pit and warm-up costs and
-then complete the race on fresh tires. Their finish times are compared after
-including the gap that existed when the decision was made.
+If A pits while B stays out, B searches every future stop lap on both Medium
+and Hard, including the clean-air benefit, and selects its greatest payoff.
 
-#### B attempts an overcut
+If both stay out, B considers every later lap and compound. For each candidate,
+A searches every later lap and compound for its best defense. This produces
+the continuation value used by the rolling horizon.
 
-A pits now while B stays out. B gains clean air for the laps before its own
-stop. The simulator tries every allowed future pit lap for B, carries each
-schedule to the finish, and selects the one producing the greatest payoff for
-B. That best result becomes the overcut cell.
+## Finish payoff
 
-#### B attempts an undercut
-
-B pits now, paying the normal stop costs plus the traffic penalty. A observes
-the stop and can counter on any later available lap. The simulator tries all
-of those A counter-stop laps and carries each one to the finish. A selects the
-counter-strategy producing the smallest payoff for B. That worst-case result
-for B becomes the undercut cell.
-
-#### Both continue
-
-Neither car pits on the current lap. The cell represents the future game: B
-tests its possible later stops, and A selects its strongest response to each
-one. B then retains the future plan with the greatest guaranteed payoff.
-
-### 4. Finish-line payoff
-
-All four scenarios use the same payoff convention. Let:
-
-- `T_A` be A's simulated time from the current lap to the finish;
-- `T_B` be B's simulated time from the current lap to the finish;
-- `gap` be B's current time behind A.
-
-The payoff is:
+Let `T_A` and `T_B` be the two simulated remaining race times and `gap` be B's
+current deficit:
 
 ```text
 payoff = T_A - (gap + T_B)
 ```
 
-The gap is added to B's remaining time because B reaches the current reference
-point later than A. The result is interpreted as follows:
+For example, if A needs 100 seconds, B needs 97 seconds, and B is two seconds
+behind, the payoff is `100 - (2 + 97) = +1`: B wins by one second.
 
-- `payoff > 0`: B finishes ahead by that many seconds;
-- `payoff < 0`: A finishes ahead by the absolute value;
-- `payoff = 0`: the cars finish together.
+## Backward-induction decision
 
-For example, suppose A requires 100 seconds to finish, B requires 97 seconds,
-and B is currently 2 seconds behind:
+A chooses the smallest payoff in each B column. Thus B receives three
+guaranteed values:
 
 ```text
-payoff = 100 - (2 + 97) = +1 second
+value(Stay Out)   = minimum payoff in the Stay Out column
+value(Pit Medium) = minimum payoff in the Pit Medium column
+value(Pit Hard)   = minimum payoff in the Pit Hard column
 ```
 
-B is predicted to finish one second ahead.
+B chooses the largest of these three values. A negative winning value does not
+mean B wins; it means B chooses the strategy that minimizes its predicted
+loss. Exact ties favor staying out because waiting preserves optionality.
 
-## Detailed undercut payoff calculation
+If B stays out, both cars run the current lap, their tires age, the gap changes,
+and a new matrix is built. If B pits, the selected matrix branch supplies A's
+stop lap and compound and the simulation reports the predicted finish.
 
-When B considers pitting on the current lap, its matrix payoff is constructed
-by working forward to the finish and backward through A's response.
+## Detailed undercut calculation
 
-### Step 1: Simulate B to the finish
+Suppose B chooses `Pit Hard` now:
 
-With `N` laps remaining, B pits immediately. Its pit-lap time is:
+1. Simulate B's pit lap and every remaining lap on Hard.
+2. Test A pitting Medium on every future lap.
+3. Test A pitting Hard on every future lap.
+4. For every A response, calculate `T_A - (gap + T_B)`.
+5. A selects the response with the smallest payoff for B.
+6. Store that result in the `A Stay Out / B Pit Hard` cell.
 
-```text
-B pit lap = base_time + pit_loss + warmup_penalty + traffic_penalty
-```
-
-B then completes the other `N - 1` laps on fresh tires. Its total time is:
-
-```text
-T_B = B pit lap
-      + lap_time(0)
-      + lap_time(1)
-      + ...
-      + lap_time(N - 2)
-```
-
-### Step 2: Generate every rational response available to A
-
-A cannot undo B's current stop, but it can choose when to make its own stop.
-The simulator evaluates:
-
-```text
-A pits next lap
-A pits two laps from now
-A pits three laps from now
-...
-A pits on the last available lap
-```
-
-For a counter-stop delayed by `k` laps, A's total time is:
-
-```text
-T_A(k) = time on old tires before the stop
-         + pit-lap time
-         + time on fresh tires after the stop
-```
-
-The old-tire section uses A's current tire age and continues increasing it by
-one on each lap. The fresh-tire section restarts at age zero after the stop.
-
-### Step 3: Calculate a finish payoff for every A response
-
-For each possible counter-stop `k`, the simulator calculates:
-
-```text
-P(k) = T_A(k) - (gap + T_B)
-```
-
-This produces a list of complete finish-line outcomes, one for each strategy
-A could choose after observing B's stop.
-
-### Step 4: Select A's optimal defense
-
-A wants B's finish advantage to be as small as possible. Therefore, A chooses:
-
-```text
-k* = the counter-stop lap that minimizes P(k)
-```
-
-The undercut payoff entered into the matrix is:
-
-```text
-undercut payoff = P(k*)
-```
-
-This is the core backward-induction idea: B must evaluate pitting now under the
-assumption that A will respond optimally, rather than assuming a convenient or
-fixed A pit lap.
-
-For example, suppose B's effective finish time, including its current gap, is
-927.0 seconds:
-
-| A's counter-strategy | A finish time | B payoff |
-|---|---:|---:|
-| Pit next lap | 926.0 s | -1.0 s |
-| Pit in two laps | 927.5 s | +0.5 s |
-| Pit in three laps | 929.0 s | +2.0 s |
-
-A chooses to pit next lap because `-1.0` is the smallest payoff for B. The
-undercut cell is therefore `-1.0 s`, meaning A is predicted to defend the lead
-by one second under its optimal counter-strategy.
-
-## Solving the payoff matrix
-
-After calculating all four cells, the simulator determines the value of B's
-two current choices.
-
-If B pits, A chooses between pitting immediately and staying out to counter
-later:
-
-```text
-value of B pit = min(both-pit payoff, undercut payoff)
-```
-
-If B stays out, A chooses between pitting immediately and continuing:
-
-```text
-value of B stay = min(overcut payoff, continuation payoff)
-```
-
-A uses `min` because A wants the smallest possible payoff for B. B then chooses
-the action with the larger guaranteed result:
-
-```text
-B decision = max(value of B pit, value of B stay)
-```
-
-This does not necessarily mean B will be predicted to win. If both values are
-negative, B selects the action leading to the smaller predicted loss. Exact
-ties favor staying out, preserving the option to reconsider next lap.
-
-## Rolling-horizon simulation
-
-The matrix is rebuilt at the start of every lap.
-
-If B's optimal choice is to stay out:
-
-1. Both cars complete the current lap on their existing tires.
-2. Both tire ages increase by one.
-3. Their individual lap times update the live gap.
-4. The number of remaining laps decreases.
-5. A new payoff matrix is generated from the new state.
-
-If B's optimal choice is to pit:
-
-1. The rolling loop stops.
-2. A's best counter-stop lap is reported.
-3. The complete finish times determine the predicted winner.
-4. The absolute payoff becomes the predicted finish margin.
-
-The final output therefore includes both the decision process—one matrix per
-lap—and the resulting pit trigger, optimal defensive response, predicted
-winner, and finish-line gap.
-
-## Run
-
-From this directory:
-
-```bash
-python3 main.py
-```
-
-All race and tire assumptions can be changed from the command line:
-
-```bash
-python3 main.py --lap 42 --laps 16 --gap 1.4 --age-a 20 --age-b 17 \
-  --alpha 0.05 --beta 0.002 --pit-loss 22 --traffic-penalty 3 \
-  --clean-air-bonus 0.5 --warmup-penalty 1.5
-```
-
-For a full option list, run `python3 main.py --help`.
+The same process constructs the Medium undercut cell. This preserves A's
+freedom to stop on any remaining lap; there is no artificial five-lap response
+limit.
 
 ## Real-race preset: Singapore 2019
 
-The included `singapore-2019` scenario represents the start of lap 19 of the
-2019 Singapore Grand Prix:
+The `singapore-2019` preset begins at the start of lap 19, after the first 18
+laps have already happened:
 
-- Car A: race leader Charles Leclerc;
-- Car B: strategic chaser Sebastian Vettel;
+- Car A: Charles Leclerc;
+- Car B: Sebastian Vettel;
 - 43 laps remaining in the 61-lap race;
-- both cars on 18-lap-old starting soft tires;
-- B approximately 3.502 seconds behind A.
+- both on 18-lap-old Soft tires;
+- B approximately 3.502 seconds behind.
 
-Run it with:
+In reality Vettel stopped for Hard on lap 19, Leclerc stopped for Hard on lap
+20, and Vettel completed the undercut. Vettel eventually won by 2.641 seconds.
 
-```bash
-python3 main.py --scenario singapore-2019
-```
+### How the compound parameters were chosen
 
-List all available presets with:
+| Compound | Base | Alpha | Beta | Warm-up |
+|---|---:|---:|---:|---:|
+| Soft | 105.000 s | 0.130 | 0.00600 | 0.5 s |
+| Medium | 105.150 s | 0.050 | 0.00080 | 1.0 s |
+| Hard | 105.400 s | 0.025 | 0.00035 | 1.5 s |
 
-```bash
-python3 main.py --list-scenarios
-```
+These are transparent modeling assumptions, not official Pirelli telemetry:
 
-In the actual race, Vettel stopped on lap 19 and Leclerc stopped on lap 20.
-Vettel's undercut put him ahead, and he won the race by 2.641 seconds. The
-official lap analysis and pit-stop summary establish the laps, lap times, and
-stop sequence. The simulator coefficients are deliberately simplified and
-calibrated to the reported roughly four-second one-lap undercut swing.
+- Soft at age 18 gives about 109.3 seconds, close to the managed 109-second
+  pre-stop laps in the official analysis.
+- Medium starts 0.15 seconds slower than new Soft and has moderate wear.
+- Hard starts 0.40 seconds slower and has the largest warm-up cost, but its low
+  wear curve gives about 107.0 seconds at age 41. It can therefore model the
+  long final stint without inheriting Soft's unrealistic cliff.
+- The ordering is deliberate: Soft is fastest but fragile, Medium is balanced,
+  and Hard is slowest initially but durable.
 
-This preset is a pit-window case study, not an exact race replay. The real race
-included traffic, pace management, driver instructions, fuel effects, and
-three late safety-car periods that the current model does not represent.
+The exact coefficients should eventually be estimated from clean,
+fuel-corrected stints. Circuit temperature, driver pace, traffic, and tire set
+condition would all matter in a production model.
 
-There is also one fundamental tire simplification: the real Ferraris changed
-from worn soft tires to hard tires, whereas the current simulator applies the
-same degradation coefficients before and after a stop. With the supplied
-calibration, the model recommends a later stop than Vettel's actual lap-19
-stop because it incorrectly projects the fresh set with the old set's wear
-curve across the long run to lap 61. This mismatch makes the preset a useful
-validation case and identifies compound-specific degradation as the clearest
-next physics improvement; the preset is not tuned to force the historical
-decision.
-
-Command-line values can override individual preset assumptions. For example:
-
-```bash
-python3 main.py --scenario singapore-2019 --traffic-penalty 1.5
-```
+With these assumptions, the solver chooses `Vettel: Pit Hard` on lap 19. It
+predicts Leclerc's strongest defense is to cover with Hard on lap 19, whereas
+Ferrari actually stopped him one lap later. This is a simplified strategic
+comparison rather than an exact pit-wall replay; the real race also included
+traffic, team communication, pace management, and three late safety cars.
 
 Sources:
 
@@ -367,18 +177,15 @@ Sources:
 - [Formula 1 undercut analysis](https://www.formula1.com/en/latest/article/jolyon-palmers-analysis-singapore-and-the-art-of-undercutting.1NgVyVsZnHTDEA9wi0s5lW)
 - [Official Formula 1 result](https://www.formula1.com/en/results/2019/races/1014/singapore/race-result)
 
-## Summary of model assumptions
+## Run
 
-- A pit lap costs `base_time + pit_loss + warmup_penalty`; the next racing lap
-  begins at tire age zero.
-- An immediate B undercut includes the traffic penalty. A evaluates every
-  later counter-stop and chooses the payoff least favorable to B.
-- If A pits while B stays out, B evaluates every later stop and receives the
-  clean-air bonus for each intervening lap.
-- If both stay out, B chooses a future stop and A selects its best response.
-- In the matrix solution, A minimizes B's payoff within each B action; B then
-  chooses the action with the larger guaranteed payoff. Exact ties favor
-  staying out because it preserves B's option to act on the next lap.
+```bash
+python3 main.py --scenario singapore-2019
+```
+
+Run the original synthetic defaults with `python3 main.py`. List presets with
+`python3 main.py --list-scenarios` and options with `python3 main.py --help`.
+Individual command-line values can override scenario assumptions.
 
 ## Test
 

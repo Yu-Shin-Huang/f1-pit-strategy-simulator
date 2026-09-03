@@ -1,6 +1,7 @@
 """Command-line entry point for the F1 pit strategy simulator."""
 
 import argparse
+from dataclasses import replace
 
 from models import RaceParameters, RaceState
 from scenarios import SCENARIOS, get_scenario
@@ -24,7 +25,6 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument("--pit-loss", type=float)
     command.add_argument("--traffic-penalty", type=float)
     command.add_argument("--clean-air-bonus", type=float)
-    command.add_argument("--warmup-penalty", type=float)
     return command
 
 
@@ -42,20 +42,18 @@ def main() -> None:
     def selected(value: float | int | None, fallback: float | int) -> float | int:
         return fallback if value is None else value
 
-    parameters = RaceParameters(
-        base_time=selected(args.base_time, default_parameters.base_time),
-        alpha=selected(args.alpha, default_parameters.alpha),
-        beta=selected(args.beta, default_parameters.beta),
+    soft = replace(
+        default_parameters.soft,
+        base_time=selected(args.base_time, default_parameters.soft.base_time),
+        alpha=selected(args.alpha, default_parameters.soft.alpha),
+        beta=selected(args.beta, default_parameters.soft.beta),
+    )
+    parameters = replace(
+        default_parameters,
+        soft=soft,
         pit_loss=selected(args.pit_loss, default_parameters.pit_loss),
-        traffic_penalty=selected(
-            args.traffic_penalty, default_parameters.traffic_penalty
-        ),
-        clean_air_bonus=selected(
-            args.clean_air_bonus, default_parameters.clean_air_bonus
-        ),
-        warmup_penalty=selected(
-            args.warmup_penalty, default_parameters.warmup_penalty
-        ),
+        traffic_penalty=selected(args.traffic_penalty, default_parameters.traffic_penalty),
+        clean_air_bonus=selected(args.clean_air_bonus, default_parameters.clean_air_bonus),
     )
     state = RaceState(
         selected(args.lap, default_state.current_lap),

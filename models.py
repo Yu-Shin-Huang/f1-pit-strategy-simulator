@@ -1,32 +1,59 @@
 """Data models for the F1 pit strategy game."""
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
+from enum import Enum
+
+
+class TireCompound(str, Enum):
+    SOFT = "Soft"
+    MEDIUM = "Medium"
+    HARD = "Hard"
+
+
+@dataclass(frozen=True)
+class TireParameters:
+    base_time: float
+    alpha: float
+    beta: float
+    warmup_penalty: float
 
 
 @dataclass(frozen=True)
 class RaceParameters:
-    base_time: float = 90.0
-    alpha: float = 0.05
-    beta: float = 0.002
+    soft: TireParameters = field(
+        default_factory=lambda: TireParameters(90.0, 0.05, 0.002, 0.5)
+    )
+    medium: TireParameters = field(
+        default_factory=lambda: TireParameters(90.4, 0.035, 0.001, 1.0)
+    )
+    hard: TireParameters = field(
+        default_factory=lambda: TireParameters(90.8, 0.02, 0.0004, 1.5)
+    )
     pit_loss: float = 22.0
     traffic_penalty: float = 3.0
     clean_air_bonus: float = 0.5
-    warmup_penalty: float = 1.5
+    available_pit_compounds: tuple[TireCompound, ...] = (
+        TireCompound.MEDIUM,
+        TireCompound.HARD,
+    )
+
+    def tire(self, compound: TireCompound) -> TireParameters:
+        return {
+            TireCompound.SOFT: self.soft,
+            TireCompound.MEDIUM: self.medium,
+            TireCompound.HARD: self.hard,
+        }[compound]
 
 
 @dataclass(frozen=True)
 class RaceState:
-    """State at the start of a lap in the final pit window.
-
-    ``gap`` is B's time behind A in seconds (negative if B has moved ahead).
-    ``laps_remaining`` includes the lap about to be run.
-    """
-
     current_lap: int
     laps_remaining: int
     gap: float
     tire_age_a: int
     tire_age_b: int
+    compound_a: TireCompound = TireCompound.SOFT
+    compound_b: TireCompound = TireCompound.SOFT
 
     def __post_init__(self) -> None:
         if self.current_lap < 1:
@@ -37,7 +64,6 @@ class RaceState:
             raise ValueError("tire ages must be non-negative")
 
     def advance_one_lap(self, lap_time_a: float, lap_time_b: float) -> "RaceState":
-        """Return the next-lap state after both cars stay out."""
         if self.laps_remaining <= 1:
             raise ValueError("cannot advance beyond the final lap")
         return replace(
@@ -51,16 +77,42 @@ class RaceState:
 
 
 @dataclass(frozen=True)
+class Action:
+    compound: TireCompound | None = None
+
+    @property
+    def is_pit(self) -> bool:
+        return self.compound is not None
+
+    @property
+    def label(self) -> str:
+        return "Stay Out" if self.compound is None else f"Pit {self.compound.value}"
+
+
+STAY_OUT = Action()
+
+
+@dataclass(frozen=True)
+class CellOutcome:
+    payoff: float
+    a_stop_offset: int | None = None
+    a_compound: TireCompound | None = None
+    b_stop_offset: int | None = None
+    b_compound: TireCompound | None = None
+
+
+@dataclass(frozen=True)
 class PayoffMatrix:
-    mutual_pit: float
-    overcut: float
-    undercut: float
-    both_stay: float
+    actions_a: tuple[Action, ...]
+    actions_b: tuple[Action, ...]
+    cells: dict[tuple[Action, Action], CellOutcome]
+
+    def outcome(self, action_a: Action, action_b: Action) -> CellOutcome:
+        return self.cells[(action_a, action_b)]
 
 
 @dataclass(frozen=True)
 class Decision:
-    b_action: str
-    a_response: str
-    payoff: float
-    a_counter_offset: int | None = None
+    b_action: Action
+    a_response: Action
+    outcome: CellOutcome

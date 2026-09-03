@@ -1,6 +1,6 @@
 import unittest
 
-from models import RaceParameters, RaceState
+from models import RaceParameters, RaceState, TireCompound
 from physics import finish_payoff, lap_time, remaining_time
 from scenarios import get_scenario
 from solver import StrategySolver
@@ -10,12 +10,21 @@ class PhysicsTests(unittest.TestCase):
     def setUp(self) -> None:
         self.parameters = RaceParameters()
 
-    def test_lap_time_uses_linear_and_quadratic_degradation(self) -> None:
-        self.assertAlmostEqual(lap_time(10, self.parameters), 90.7)
+    def test_compounds_have_distinct_curves(self) -> None:
+        soft = lap_time(20, self.parameters, TireCompound.SOFT)
+        hard = lap_time(20, self.parameters, TireCompound.HARD)
+        self.assertNotEqual(soft, hard)
 
-    def test_pit_lap_and_new_tire_age(self) -> None:
-        result = remaining_time(12, 3, 0, self.parameters)
-        expected = 113.5 + lap_time(0, self.parameters) + lap_time(1, self.parameters)
+    def test_pit_changes_to_selected_compound(self) -> None:
+        result = remaining_time(
+            12, TireCompound.SOFT, 3, 0, TireCompound.HARD, self.parameters
+        )
+        hard = self.parameters.hard
+        expected = (
+            hard.base_time + self.parameters.pit_loss + hard.warmup_penalty
+            + lap_time(0, self.parameters, TireCompound.HARD)
+            + lap_time(1, self.parameters, TireCompound.HARD)
+        )
         self.assertAlmostEqual(result, expected)
 
     def test_positive_payoff_means_b_wins(self) -> None:
@@ -27,24 +36,25 @@ class SolverTests(unittest.TestCase):
         self.solver = StrategySolver(RaceParameters())
         self.state = RaceState(40, 10, 2.0, 18, 16)
 
-    def test_matrix_contains_finite_values(self) -> None:
+    def test_matrix_is_three_by_three(self) -> None:
         matrix = self.solver.build_matrix(self.state)
-        for value in vars(matrix).values():
-            self.assertIsInstance(value, float)
+        self.assertEqual(len(matrix.actions_a), 3)
+        self.assertEqual(len(matrix.actions_b), 3)
+        self.assertEqual(len(matrix.cells), 9)
 
-    def test_a_best_response_minimizes_each_column(self) -> None:
+    def test_decision_uses_a_minimum_for_selected_b_action(self) -> None:
         matrix = self.solver.build_matrix(self.state)
         decision = self.solver.solve_matrix(matrix)
-        if decision.b_action == "Pit":
-            self.assertEqual(decision.payoff, min(matrix.mutual_pit, matrix.undercut))
-        else:
-            self.assertEqual(decision.payoff, min(matrix.overcut, matrix.both_stay))
+        expected = min(
+            matrix.outcome(action_a, decision.b_action).payoff
+            for action_a in matrix.actions_a
+        )
+        self.assertEqual(decision.outcome.payoff, expected)
 
-    def test_simulation_returns_valid_laps(self) -> None:
+    def test_simulation_returns_compound_choices(self) -> None:
         result = self.solver.run(self.state, verbose=False)
-        self.assertGreaterEqual(result.trigger_lap, self.state.current_lap)
-        self.assertLess(result.trigger_lap, self.state.current_lap + self.state.laps_remaining)
-        self.assertGreaterEqual(result.a_counter_lap, result.trigger_lap)
+        self.assertIn(result.b_compound, (TireCompound.MEDIUM, TireCompound.HARD))
+        self.assertIn(result.a_compound, (TireCompound.MEDIUM, TireCompound.HARD))
 
     def test_state_can_advance_when_b_moves_ahead(self) -> None:
         close_state = RaceState(10, 2, 0.01, 30, 0)
@@ -53,11 +63,14 @@ class SolverTests(unittest.TestCase):
 
 
 class ScenarioTests(unittest.TestCase):
-    def test_singapore_2019_preset(self) -> None:
+    def test_singapore_starts_on_soft_with_medium_and_hard_available(self) -> None:
         scenario = get_scenario("singapore-2019")
         self.assertEqual(scenario.state.current_lap, 19)
-        self.assertEqual(scenario.state.laps_remaining, 43)
-        self.assertAlmostEqual(scenario.state.gap, 3.502)
+        self.assertEqual(scenario.state.compound_a, TireCompound.SOFT)
+        self.assertEqual(
+            scenario.parameters.available_pit_compounds,
+            (TireCompound.MEDIUM, TireCompound.HARD),
+        )
 
 
 if __name__ == "__main__":

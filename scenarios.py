@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from models import RaceParameters, RaceState
+from models import RaceParameters, RaceState, TireParameters
 
 
 @dataclass(frozen=True)
@@ -29,13 +29,12 @@ SINGAPORE_2019 = RaceScenario(
         tire_age_b=18,
     ),
     parameters=RaceParameters(
-        base_time=105.5,
-        alpha=0.12,
-        beta=0.006,
+        soft=TireParameters(105.0, 0.13, 0.006, 0.5),
+        medium=TireParameters(105.15, 0.050, 0.0008, 1.0),
+        hard=TireParameters(105.40, 0.025, 0.00035, 1.5),
         pit_loss=22.0,
-        traffic_penalty=0.5,
+        traffic_penalty=0.3,
         clean_air_bonus=0.5,
-        warmup_penalty=1.5,
     ),
     actual_outcome=(
         "Vettel pitted on lap 19, Leclerc responded on lap 20, and Vettel's "
@@ -47,9 +46,14 @@ SINGAPORE_2019 = RaceScenario(
         "nearest second, so treat it as an approximation.",
         "Both Ferraris started on soft tires, modeled here as age 18 at the "
         "start of lap 19.",
-        "The 105.5-second base and degradation coefficients approximate the "
-        "roughly four-second old-tire/new-tire swing described by F1's race "
-        "analysis; they are model calibration values, not official telemetry.",
+        "Soft is calibrated to approximately 109.3 seconds at age 18, near "
+        "the managed pre-stop pace in the official lap analysis.",
+        "Medium is initially 0.15 seconds slower than a new soft with moderate "
+        "linear wear and a small quadratic cliff.",
+        "Hard is initially 0.40 seconds slower than a new soft, but its low "
+        "wear curve reaches only about 107.0 seconds at age 41.",
+        "These compound curves are transparent model assumptions, not official "
+        "Pirelli telemetry.",
         "Traffic, clean-air, and warm-up values are simplified estimates.",
         "Late safety cars are intentionally excluded because the simulator "
         "models a deterministic green-flag pit window.",
@@ -65,4 +69,3 @@ def get_scenario(name: str) -> RaceScenario:
         return SCENARIOS[name]
     except KeyError as error:
         raise ValueError(f"unknown scenario: {name}") from error
-
