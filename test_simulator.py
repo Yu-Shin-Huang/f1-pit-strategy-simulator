@@ -42,19 +42,32 @@ class SolverTests(unittest.TestCase):
         self.assertEqual(len(matrix.actions_b), 3)
         self.assertEqual(len(matrix.cells), 9)
 
-    def test_decision_uses_a_minimum_for_selected_b_action(self) -> None:
+    def test_second_car_maximizes_selected_first_car_row(self) -> None:
         matrix = self.solver.build_matrix(self.state)
         decision = self.solver.solve_matrix(matrix)
-        expected = min(
-            matrix.outcome(action_a, decision.b_action).payoff
-            for action_a in matrix.actions_a
+        expected = max(
+            matrix.outcome(decision.first_car_action, action_b).payoff
+            for action_b in matrix.actions_b
         )
         self.assertEqual(decision.outcome.payoff, expected)
 
+    def test_first_car_minimizes_second_cars_best_response(self) -> None:
+        matrix = self.solver.build_matrix(self.state)
+        decision = self.solver.solve_matrix(matrix)
+        row_values = [
+            max(matrix.outcome(action_a, action_b).payoff for action_b in matrix.actions_b)
+            for action_a in matrix.actions_a
+        ]
+        self.assertEqual(decision.outcome.payoff, min(row_values))
+
     def test_simulation_returns_compound_choices(self) -> None:
         result = self.solver.run(self.state, verbose=False)
-        self.assertIn(result.b_compound, (TireCompound.MEDIUM, TireCompound.HARD))
-        self.assertIn(result.a_compound, (TireCompound.MEDIUM, TireCompound.HARD))
+        self.assertIn(
+            result.second_car_compound, (TireCompound.MEDIUM, TireCompound.HARD)
+        )
+        self.assertIn(
+            result.first_car_compound, (TireCompound.MEDIUM, TireCompound.HARD)
+        )
 
     def test_state_can_advance_when_b_moves_ahead(self) -> None:
         close_state = RaceState(10, 2, 0.01, 30, 0)
@@ -71,6 +84,13 @@ class ScenarioTests(unittest.TestCase):
             scenario.parameters.available_pit_compounds,
             (TireCompound.MEDIUM, TireCompound.HARD),
         )
+
+    def test_singapore_uses_first_car_then_second_car_order(self) -> None:
+        scenario = get_scenario("singapore-2019")
+        solver = StrategySolver(scenario.parameters)
+        decision = solver.solve_matrix(solver.build_matrix(scenario.state))
+        self.assertEqual(decision.first_car_action.compound, TireCompound.HARD)
+        self.assertEqual(decision.second_car_response.compound, TireCompound.HARD)
 
 
 if __name__ == "__main__":

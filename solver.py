@@ -17,12 +17,12 @@ from physics import finish_payoff, lap_time, remaining_time
 
 @dataclass(frozen=True)
 class SimulationResult:
-    trigger_lap: int
-    b_compound: TireCompound
-    a_stop_lap: int
-    a_compound: TireCompound
+    first_car_stop_lap: int
+    first_car_compound: TireCompound
+    second_car_stop_lap: int
+    second_car_compound: TireCompound
     predicted_gap: float
-    b_wins: bool
+    second_car_wins: bool
 
 
 class StrategySolver:
@@ -134,22 +134,38 @@ class StrategySolver:
 
     @staticmethod
     def solve_matrix(matrix: PayoffMatrix) -> Decision:
-        guaranteed = []
-        for action_b in matrix.actions_b:
-            action_a = min(matrix.actions_a, key=lambda candidate: (
-                matrix.outcome(candidate, action_b).payoff, candidate.label
-            ))
-            guaranteed.append(Decision(
-                action_b, action_a, matrix.outcome(action_a, action_b)
-            ))
-        return max(guaranteed, key=lambda item: (
-            item.outcome.payoff, not item.b_action.is_pit
-        ))
+        """Solve the sequential game: first car commits, second car responds."""
+        first_car_choices = []
+        for first_action in matrix.actions_a:
+            second_response = max(
+                matrix.actions_b,
+                key=lambda candidate: (
+                    matrix.outcome(first_action, candidate).payoff,
+                    not candidate.is_pit,
+                ),
+            )
+            first_car_choices.append(
+                Decision(
+                    first_action,
+                    second_response,
+                    matrix.outcome(first_action, second_response),
+                )
+            )
+
+        # The first car minimizes the second car's best achievable payoff.
+        # On an exact tie, staying out preserves the first car's optionality.
+        return min(
+            first_car_choices,
+            key=lambda item: (
+                item.outcome.payoff,
+                item.first_car_action.is_pit,
+            ),
+        )
 
     @staticmethod
     def format_matrix(matrix: PayoffMatrix) -> str:
         width = 16
-        rows = ["A \\ B".ljust(width) + "".join(
+        rows = ["First \\ Second".ljust(width) + "".join(
             action.label.rjust(width) for action in matrix.actions_b
         )]
         for action_a in matrix.actions_a:
@@ -173,32 +189,37 @@ class StrategySolver:
                 )
                 print(self.format_matrix(matrix))
                 print(
-                    f"Choice: B {decision.b_action.label}; A best response: "
-                    f"{decision.a_response.label} ({decision.outcome.payoff:+.3f} s)"
+                    f"First car chooses {decision.first_car_action.label}; "
+                    f"second car responds {decision.second_car_response.label} "
+                    f"({decision.outcome.payoff:+.3f} s)"
                 )
 
-            if decision.b_action.is_pit or state.laps_remaining == 1:
+            if (
+                decision.first_car_action.is_pit
+                or decision.second_car_response.is_pit
+                or state.laps_remaining == 1
+            ):
                 outcome = decision.outcome
-                b_compound = decision.b_action.compound or outcome.b_compound
-                a_compound = outcome.a_compound
                 result = SimulationResult(
-                    state.current_lap,
-                    b_compound,
                     state.current_lap + (outcome.a_stop_offset or 0),
-                    a_compound,
+                    outcome.a_compound,
+                    state.current_lap + (outcome.b_stop_offset or 0),
+                    outcome.b_compound,
                     abs(outcome.payoff),
                     outcome.payoff > 0,
                 )
                 if verbose:
-                    winner = "Car B" if result.b_wins else "Car A"
+                    winner = (
+                        "Second car" if result.second_car_wins else "First car"
+                    )
                     print("\n=== Final Strategy Summary ===")
                     print(
-                        f"Car B: pit on lap {result.trigger_lap} for "
-                        f"{result.b_compound.value}"
+                        f"First car: pit on lap {result.first_car_stop_lap} for "
+                        f"{result.first_car_compound.value}"
                     )
                     print(
-                        f"Car A: pit on lap {result.a_stop_lap} for "
-                        f"{result.a_compound.value}"
+                        f"Second car: pit on lap {result.second_car_stop_lap} for "
+                        f"{result.second_car_compound.value}"
                     )
                     print(f"Predicted winner: {winner} by {result.predicted_gap:.3f} s")
                 return result

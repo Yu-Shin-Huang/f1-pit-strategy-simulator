@@ -1,7 +1,7 @@
 # F1 Pit Strategy Game Theory Simulator
 
-A dependency-free Python simulation of the final pit window between Car A
-(leader) and Car B (chaser). Both begin on Soft tires and may choose `Stay
+A dependency-free Python simulation of the final pit window between the first
+car (leader) and second car (chaser). Both begin on Soft tires and may choose `Stay
 Out`, `Pit Medium`, or `Pit Hard`. The solver rebuilds the game each lap until
 B's rational choice is to stop.
 
@@ -60,7 +60,7 @@ The following racing lap begins with tire age zero on the selected compound.
 
 At every lap, the action matrix is:
 
-| A \ B | Stay Out | Pit Medium | Pit Hard |
+| First car \ Second car | Stay Out | Pit Medium | Pit Hard |
 |---|---:|---:|---:|
 | **Stay Out** | Continuation game | Medium undercut | Hard undercut |
 | **Pit Medium** | B's best overcut | Both Medium | A Medium/B Hard |
@@ -69,47 +69,58 @@ At every lap, the action matrix is:
 Every cell is a complete finish-line prediction, not only the current-lap
 gain. If both pit, the solver carries both selected compounds to the finish.
 
-If B pits while A stays out, B's current compound is fixed by the column. A
-then searches every remaining stop lap on both Medium and Hard and selects the
-lap-and-compound response producing the smallest payoff for B.
+If the second car pits while the first car stays out, the second car's compound
+is fixed by the column. The first car's future schedule is evaluated across
+every remaining stop lap on Medium and Hard.
 
-If A pits while B stays out, B searches every future stop lap on both Medium
-and Hard, including the clean-air benefit, and selects its greatest payoff.
+If the first car pits while the second car stays out, the second car searches
+every future stop lap on both Medium and Hard, including the clean-air benefit,
+and selects its greatest payoff.
 
-If both stay out, B considers every later lap and compound. For each candidate,
-A searches every later lap and compound for its best defense. This produces
+If both stay out, the second car considers every later lap and compound. For
+each candidate, the first car searches every later lap and compound for its
+best defense. This produces
 the continuation value used by the rolling horizon.
 
 ## Finish payoff
 
-Let `T_A` and `T_B` be the two simulated remaining race times and `gap` be B's
+Let `T_first` and `T_second` be the two simulated remaining race times and `gap` be the second car's
 current deficit:
 
 ```text
-payoff = T_A - (gap + T_B)
+payoff = T_first - (gap + T_second)
 ```
 
-For example, if A needs 100 seconds, B needs 97 seconds, and B is two seconds
-behind, the payoff is `100 - (2 + 97) = +1`: B wins by one second.
+For example, if the first car needs 100 seconds, the second needs 97 seconds,
+and the second car is two seconds behind, the payoff is `100 - (2 + 97) = +1`:
+the second car wins by one second.
 
 ## Backward-induction decision
 
-A chooses the smallest payoff in each B column. Thus B receives three
-guaranteed values:
+The game is sequential. The first car reaches the pit decision first. For each
+possible first-car action, the second car observes that action and selects the
+largest payoff in that row:
 
 ```text
-value(Stay Out)   = minimum payoff in the Stay Out column
-value(Pit Medium) = minimum payoff in the Pit Medium column
-value(Pit Hard)   = minimum payoff in the Pit Hard column
+response_value(first action)
+    = maximum payoff across the second car's responses in that row
 ```
 
-B chooses the largest of these three values. A negative winning value does not
-mean B wins; it means B chooses the strategy that minimizes its predicted
-loss. Exact ties favor staying out because waiting preserves optionality.
+The first car anticipates those best responses and selects the row with the
+smallest response value:
 
-If B stays out, both cars run the current lap, their tires age, the gap changes,
-and a new matrix is built. If B pits, the selected matrix branch supplies A's
-stop lap and compound and the simulation reports the predicted finish.
+```text
+decision = minimum across the three first-car row values
+```
+
+This is `min(first car) max(second car) payoff`. A negative result favors the
+first car; a positive result favors the second car. Exact response ties favor
+staying out because waiting preserves optionality.
+
+Only when both selected actions are `Stay Out` do both cars run another lap and
+rebuild the matrix. If either car pits, the selected cell supplies both cars'
+current or future stop schedules and the simulation reports the predicted
+finish.
 
 ## Detailed undercut calculation
 

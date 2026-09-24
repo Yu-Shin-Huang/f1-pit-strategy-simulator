@@ -113,6 +113,6 @@ class PayoffMatrix:
 
 @dataclass(frozen=True)
 class Decision:
-    b_action: Action
-    a_response: Action
+    first_car_action: Action
+    second_car_response: Action
     outcome: CellOutcome
