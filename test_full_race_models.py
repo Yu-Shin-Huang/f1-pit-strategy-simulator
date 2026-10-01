@@ -24,9 +24,9 @@ def sample_config(**overrides) -> FullRaceConfig:
         "pit_loss": 20.0,
         "lap_1_fuel_time_loss": 5.0,
         "compound_models": (
-            CompoundModel(TireCompound.SOFT, 0.0, 0.10, 0.005, 0.5),
-            CompoundModel(TireCompound.MEDIUM, 0.2, 0.05, 0.001, 1.0),
-            CompoundModel(TireCompound.HARD, 0.5, 0.02, 0.0004, 1.5),
+            CompoundModel(TireCompound.SOFT, 0.0, 0.10, 0.005, (0.5,)),
+            CompoundModel(TireCompound.MEDIUM, 0.2, 0.05, 0.001, (0.7, 0.3)),
+            CompoundModel(TireCompound.HARD, 0.5, 0.02, 0.0004, (1.0, 0.5)),
         ),
         "tire_sets": (
             TireSet("S1", TireCompound.SOFT),
@@ -81,7 +81,16 @@ class StrategyStateTests(unittest.TestCase):
         self.assertFalse(state.remaining_tires.contains("M2"))
         self.assertEqual(state.compounds_used, frozenset({TireCompound.MEDIUM}))
         self.assertEqual(state.stops_completed, 0)
-        self.assertEqual(state.warmup_laps_remaining, 0)
+        self.assertEqual(state.warmup_step, 2)
+
+    def test_warmup_profiles_are_part_of_compound_model(self) -> None:
+        config = sample_config()
+        hard = config.compound_model(TireCompound.HARD)
+        self.assertEqual(hard.warmup_profile, (1.0, 0.5))
+
+    def test_negative_warmup_profile_value_is_rejected(self) -> None:
+        with self.assertRaisesRegex(ValueError, "warm-up"):
+            CompoundModel(TireCompound.HARD, 0.5, 0.02, 0.0004, (1.0, -0.1))
 
     def test_equal_states_are_hashable(self) -> None:
         config = sample_config()
@@ -141,7 +150,7 @@ class LegalActionTests(unittest.TestCase):
             remaining_tires=state.remaining_tires,
             compounds_used=state.compounds_used,
             stops_completed=1,
-            warmup_laps_remaining=state.warmup_laps_remaining,
+            warmup_step=state.warmup_step,
         )
         self.assertEqual(legal_race_actions(config, state), (StayOut(),))
 

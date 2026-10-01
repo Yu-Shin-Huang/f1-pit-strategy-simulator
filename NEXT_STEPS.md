@@ -116,7 +116,7 @@ current tire age
 remaining tire-set inventory
 compounds already used
 completed stops
-warm-up state
+current warm-up profile step
 ```
 
 Elapsed race time is not part of the state. The dynamic program returns the
@@ -142,7 +142,7 @@ If a car pits at the end of lap `L`:
 2. Pit-lane loss is added.
 3. The selected tire set is consumed.
 4. Lap `L + 1` begins on the new compound at age zero.
-5. The new compound's warm-up penalty applies to the out-lap.
+5. The new compound's discrete warm-up profile begins on the out-lap.
 
 This convention should replace the simplified one-window assumption that
 assigns the pit lap to the new compound.
@@ -194,7 +194,7 @@ The expanded state should include:
 - tire-set inventory, including new and used sets;
 - compounds already used;
 - completed pit stops;
-- current fuel load;
+- shared lap-dependent fuel effect;
 - current race-control state;
 - gaps to relevant traffic groups.
 
@@ -624,20 +624,21 @@ beyond a strong deterministic base strategy.
 
 - Add a `FullRaceConfig` containing race length, track base time, pit loss,
   maximum stops, fuel effect, and dry-compound requirements.
-- Add immutable compound parameters for Soft, Medium, and Hard.
+- Add immutable compound parameters for Soft, Medium, and Hard, including a
+  per-lap warm-up penalty profile.
 - Add a `TireSet` model containing compound, initial age, and new/used status.
 - Add a hashable tire inventory suitable for dynamic-programming cache keys.
 - Validate impossible inputs such as negative tire age or an empty inventory.
 
 Implemented in `full_race_models.py`. Fuel is a shared environment input named
 `lap_1_fuel_time_loss`; it is identical for every car and is not part of an
-individual strategy state.
+individual strategy state. Fuel quantity is not chosen by teams.
 
 #### 1.2 Define the planning state — Complete
 
 - Add an immutable `StrategyState`.
 - Store current lap, compound, tire age, inventory, compounds used, completed
-  stops, and warm-up state.
+  stops, and the current warm-up profile step.
 - Exclude accumulated elapsed time from the state.
 - Verify that equal states produce equal hashes and cache keys.
 
@@ -653,7 +654,7 @@ individual strategy state.
 
 - Calculate compound-specific degradation.
 - Add the fuel-load effect for the current lap.
-- Apply compound-specific warm-up on the out-lap.
+- Apply the compound's per-lap warm-up profile beginning on the out-lap.
 - Keep this physics independent of the planner.
 - Add unit tests with hand-calculated lap times.
 

@@ -18,14 +18,13 @@ class CompoundModel:
     pace_offset: float
     alpha: float
     beta: float
-    warmup_loss: float
-    warmup_laps: int = 1
+    warmup_profile: tuple[float, ...] = ()
 
     def __post_init__(self) -> None:
         if self.alpha < 0 or self.beta < 0:
             raise ValueError("tire degradation coefficients must be non-negative")
-        if self.warmup_loss < 0 or self.warmup_laps < 0:
-            raise ValueError("tire warm-up values must be non-negative")
+        if any(penalty < 0 for penalty in self.warmup_profile):
+            raise ValueError("tire warm-up penalties must be non-negative")
 
 
 @dataclass(frozen=True, order=True)
@@ -150,7 +149,7 @@ class StrategyState:
     remaining_tires: TireInventory
     compounds_used: frozenset[TireCompound]
     stops_completed: int
-    warmup_laps_remaining: int
+    warmup_step: int
 
     def __post_init__(self) -> None:
         if self.lap < 1:
@@ -161,7 +160,7 @@ class StrategyState:
             raise ValueError("the fitted tire cannot also remain in inventory")
         if self.current_tire.compound not in self.compounds_used:
             raise ValueError("the current compound must be marked as used")
-        if self.stops_completed < 0 or self.warmup_laps_remaining < 0:
+        if self.stops_completed < 0 or self.warmup_step < 0:
             raise ValueError("stop and warm-up counters must be non-negative")
 
 
@@ -208,7 +207,8 @@ def create_initial_state(
         remaining_tires=inventory.without(starting_tire.set_id),
         compounds_used=frozenset({starting_tire.compound}),
         stops_completed=0,
-        warmup_laps_remaining=0,
+        # Starting tires are assumed to have been prepared before the race.
+        warmup_step=len(config.compound_model(starting_tire.compound).warmup_profile),
     )
 
 

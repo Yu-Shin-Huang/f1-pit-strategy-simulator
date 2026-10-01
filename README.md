@@ -211,3 +211,17 @@ configuration, physical tire-set inventory, a hashable planning state,
 starting-tire selection, and legal `Stay Out`/`Pit(set)` actions. The next
 milestone is compound and shared-fuel lap physics; no full-race optimizer is
 active yet. See `NEXT_STEPS.md` for the incremental plan.
+
+### Intentional full-race simplifications
+
+- **Fuel:** every car starts with the same sufficient race fuel. The
+  environment applies one shared lap-dependent time penalty that decreases as
+  the race progresses. Teams cannot choose fuel quantity or fuel strategy.
+- **Tire warm-up:** temperature is not simulated continuously. Each compound
+  uses a discrete per-lap penalty profile, such as Hard `(1.0, 0.5)`, meaning
+  one second is lost on the first out-lap and half a second on the next lap.
+  Starting tires are assumed to be prepared and skip this profile.
+
+These assumptions keep the first dynamic-programming state finite and
+inspectable. Car-specific fuel use and continuous tire temperature can be
+added later if they become important to the project experiments.
