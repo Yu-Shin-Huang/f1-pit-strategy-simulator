@@ -620,62 +620,395 @@ beyond a strong deterministic base strategy.
 
 ### Phase 1: Deterministic dynamic-programming planner
 
-- Define pre-race configuration, tire sets, and race rules.
-- Start before lap 1 and optimize the starting compound.
-- Implement memoized state, legal actions, transitions, and terminal checks.
-- Track compound, tire age, tire inventory, and completed stops.
-- Recover the fastest complete strategy.
-- Validate against exhaustive search on very short races.
+#### 1.1 Define full-race input models
+
+- Add a `FullRaceConfig` containing race length, track base time, pit loss,
+  maximum stops, fuel effect, and dry-compound requirements.
+- Add immutable compound parameters for Soft, Medium, and Hard.
+- Add a `TireSet` model containing compound, initial age, and new/used status.
+- Add a hashable tire inventory suitable for dynamic-programming cache keys.
+- Validate impossible inputs such as negative tire age or an empty inventory.
+
+#### 1.2 Define the planning state
+
+- Add an immutable `StrategyState`.
+- Store current lap, compound, tire age, inventory, compounds used, completed
+  stops, and warm-up state.
+- Exclude accumulated elapsed time from the state.
+- Verify that equal states produce equal hashes and cache keys.
+
+#### 1.3 Define legal actions
+
+- Add `Stay Out`.
+- Generate one pit action for each available physical tire set.
+- Prevent use of an unavailable set.
+- Enforce the configured maximum number of stops.
+- Allow same-compound stops when another set exists.
+
+#### 1.4 Implement lap physics
+
+- Calculate compound-specific degradation.
+- Add the fuel-load effect for the current lap.
+- Apply compound-specific warm-up on the out-lap.
+- Keep this physics independent of the planner.
+- Add unit tests with hand-calculated lap times.
+
+#### 1.5 Implement state transitions
+
+- Implement the `Stay Out` transition.
+- Implement pitting at the end of the current lap.
+- Complete the current lap on the old tire.
+- Add pit-lane loss and consume the selected tire set.
+- Begin the following lap on the new tire at age zero.
+- Add transition tests for lap, tire age, inventory, stops, and compounds used.
+
+#### 1.6 Implement terminal legality
+
+- Finish successfully after the configured race distance.
+- Reject strategies that fail the minimum-compound rule.
+- Reject impossible or exhausted-inventory states.
+- Return zero future cost for a legal finish.
+- Return infinity for an illegal finish.
+
+#### 1.7 Implement the memoized Bellman function
+
+- Enumerate legal actions from a state.
+- Calculate immediate cost and the next state.
+- Recursively calculate the best future cost.
+- Cache the result for every state.
+- Use deterministic tie-breaking so repeated runs return the same plan.
+
+#### 1.8 Optimize the starting compound
+
+- Create an initial state for every legal starting tire set.
+- Consume the selected starting set.
+- Run the Bellman function from each initial state.
+- Select the starting tire with the lowest total race time.
+
+#### 1.9 Recover and display the best strategy
+
+- Store the best action for each visited state.
+- Follow the stored policy from lap 1 to the finish.
+- Produce stints, compounds, pit laps, stint lengths, and stop count.
+- Report total race time, pit loss, and estimated degradation loss.
+
+#### 1.10 Validate against exhaustive search
+
+- Build three- to six-lap test races.
+- Enumerate every legal strategy without dynamic programming.
+- Compare the DP result with exhaustive search.
+- Add hand-calculated tests for starting-tire and stop-lap decisions.
+- Measure cache hits and number of evaluated states.
+
+#### Phase 1 completion gate
+
+Phase 1 is complete when the planner selects the correct legal strategy for
+all small exhaustive test races and returns a reproducible full-race plan from
+lap 1 without modifying the existing two-car simulator.
 
 ### Phase 2: Full deterministic environment
 
-- Continue racing after every pit stop.
-- Support one-, two-, and three-stop strategies.
-- Return alternative strategies and pit windows.
-- Add fuel-load evolution and configurable car pace.
-- Replay the selected strategy lap by lap to verify DP totals.
+#### 2.1 Create a lap-by-lap environment
+
+- Add an environment-owned car state separate from planner state.
+- Implement reset, observe, validate action, step, and finish operations.
+- Make the environment the only component allowed to mutate race state.
+
+#### 2.2 Replay a DP strategy
+
+- Feed the recovered plan into a fixed-plan controller.
+- Execute it from lap 1 through the finish.
+- Verify compounds, tire ages, inventory, and stops after every lap.
+- Assert that replayed total time matches the DP value.
+
+#### 2.3 Support repeated pit stops
+
+- Continue the race after every stop.
+- Verify one-, two-, and three-stop plans.
+- Enforce inventory and compound rules during execution, not only planning.
+
+#### 2.4 Add configurable car pace
+
+- Add car and driver clean-air pace offsets.
+- Keep these offsets separate from tire degradation.
+- Verify that equal strategies preserve the configured pace difference.
+
+#### 2.5 Return alternative strategies
+
+- Retain the best `K` plans rather than only the optimum.
+- Remove exact duplicate strategies.
+- Report time lost relative to the fastest plan.
+
+#### 2.6 Calculate pit windows
+
+- Re-evaluate nearby stop laps around the optimum.
+- Define windows by time-loss thresholds such as 0.25 and 1.0 seconds.
+- Report narrow and broad windows for every planned stop.
+
+#### Phase 2 completion gate
+
+Phase 2 is complete when every returned plan can be replayed through the same
+environment with an identical predicted time and all illegal actions are
+rejected consistently.
 
 ### Phase 3: Three cars and non-LLM controllers
 
-- Add three teams with one car each.
-- Implement positions, gaps, and pit-exit order.
-- Add fixed-plan and rule-based controllers.
-- Connect the existing sequential game-theory logic to DP continuation values.
-- Keep the environment deterministic during initial validation.
+#### 3.1 Generalize the environment to three cars
+
+- Give every car its own pace, tires, inventory, and strategy state.
+- Advance all cars through the same race clock.
+- Maintain cumulative elapsed time for each car.
+
+#### 3.2 Calculate positions and gaps
+
+- Sort active cars by completed distance and elapsed time.
+- Calculate gaps to the car ahead and behind.
+- Update order after pit stops and normal laps.
+- Add tie-breaking for equal times.
+
+#### 3.3 Define the controller interface
+
+- Create a standard observation object.
+- Create a standard structured action object.
+- Validate actions before applying them.
+- Ensure controllers cannot directly modify the environment.
+
+#### 3.4 Add the fixed-plan controller
+
+- Load the DP strategy before the race.
+- Follow its pit laps and compounds exactly.
+- Use it as the first multi-car baseline.
+
+#### 3.5 Add the rule-based controller
+
+- Add tire-age and degradation stop rules.
+- Add simple undercut-cover logic.
+- Add legal fallback actions when the intended set is unavailable.
+- Log which rule produced every decision.
+
+#### 3.6 Define sequential pit-entry timing
+
+- Process cars in track order at pit entry.
+- Let later cars observe earlier decisions under the initial simplified rule.
+- Record exactly what information each controller received.
+- Add a reaction-time threshold later if needed.
+
+#### 3.7 Connect game theory to continuation values
+
+- Build the current action matrix for relevant competing cars.
+- Use full-race DP values for the future portion of each cell.
+- Preserve the first-car-acts, following-car-responds order.
+- Compare game-theory decisions with fixed and rule-based decisions.
+
+#### Phase 3 completion gate
+
+Phase 3 is complete when three cars can finish a deterministic race using
+different controllers, with reproducible positions, gaps, pit histories, and
+legal tire strategies.
 
 ### Phase 4: Race-control states
 
-- Add manually specified VSC and Safety Car periods.
-- Implement reduced pit loss, reduced degradation, and field compression.
-- Add probabilistic events after deterministic behavior is tested.
+#### 4.1 Add race-control state
+
+- Define `GREEN`, `VSC`, and `SAFETY_CAR`.
+- Include current state and expected duration in observations.
+- Add deterministic event schedules to race configuration.
+
+#### 4.2 Implement VSC behavior
+
+- Apply controlled lap-time deltas.
+- Reduce tire degradation.
+- Preserve relative gaps approximately.
+- Reduce effective pit loss.
+
+#### 4.3 Implement Safety Car behavior
+
+- Apply Safety Car lap times and low degradation.
+- Compress gaps and form a queue.
+- Preserve ordering rules through pit cycles.
+- Implement restart state and restart gaps.
+
+#### 4.4 Add race-control strategy rules
+
+- Let controllers compare stopping now with staying out.
+- Allow a Safety Car to change stop count and compound sequence.
+- Replan the remaining race after each state transition.
+
+#### 4.5 Validate scripted scenarios
+
+- Test no event, early VSC, late VSC, early Safety Car, and late Safety Car.
+- Verify event durations, reduced pit loss, field compression, and restarts.
+
+#### Phase 4 completion gate
+
+Phase 4 is complete when every scripted race-control scenario is deterministic,
+replayable, and produces correct pit-loss and gap transformations.
 
 ### Phase 5: Traffic and overtaking
 
-- Track simplified field positions or traffic groups.
-- Add dirty air and pit-exit traffic.
-- Begin with deterministic passing cost.
-- Progress to attacker-versus-defender pass probabilities.
+#### 5.1 Add close-following state
+
+- Define the gap at which cars begin interacting.
+- Apply a track-specific dirty-air penalty.
+- Track time and tire cost while following.
+
+#### 5.2 Add pit-exit traffic
+
+- Predict rejoin position for each pit action.
+- Identify the car or traffic group immediately ahead.
+- Replace the fixed traffic penalty with simulated following loss.
+
+#### 5.3 Implement deterministic overtaking
+
+- Calculate effective attack from pace, tires, DRS, attacker rating, defender
+  rating, and circuit difficulty.
+- Compare it with a passing threshold.
+- Swap positions when the threshold is exceeded.
+- Verify catching and passing are separate processes.
+
+#### 5.4 Implement failed-attempt effects
+
+- Apply time loss for unsuccessful attempts.
+- Optionally increase tire wear or temperature cost.
+- Prevent impossible repeated passes within one lap.
+
+#### 5.5 Add probabilistic passing mode
+
+- Convert effective attack into a logistic pass probability.
+- Use seeded random draws.
+- Retain deterministic expected-value mode for optimization and testing.
+
+#### 5.6 Calibrate circuit difficulty
+
+- Begin with transparent synthetic parameters.
+- Later fit passing difficulty and dirty-air effects from historical data.
+
+#### Phase 5 completion gate
+
+Phase 5 is complete when a faster car can catch without automatically passing,
+track difficulty changes pass outcomes, and seeded runs are reproducible.
 
 ### Phase 6: Stochastic evaluation
 
-- Add parameter distributions and Monte Carlo evaluation.
-- Add seeded crashes and event timing.
-- Report expected outcomes and probabilities rather than only one predicted
-  finish gap.
+#### 6.1 Create seeded random-event infrastructure
+
+- Use one explicit race seed.
+- Separate random streams for race control, crashes, and passing if practical.
+- Store seeds in every result for exact replay.
+
+#### 6.2 Add event distributions
+
+- Add circuit-specific VSC and Safety Car occurrence rates.
+- Add duration distributions.
+- Prevent logically incompatible simultaneous events.
+
+#### 6.3 Add crash and retirement risk
+
+- Begin with exogenous seeded crash probabilities.
+- Later condition risk on worn tires, close racing, weather, and pace mode.
+- Define whether an incident triggers VSC or Safety Car.
+
+#### 6.4 Add uncertain physics
+
+- Sample degradation, warm-up, and pace within configured ranges.
+- Distinguish what teams know from the environment's true sampled values.
+
+#### 6.5 Build the Monte Carlo runner
+
+- Run the same controller matchup across many seeds.
+- Execute matchups in both favorable and unfavorable starting orders.
+- Aggregate results without losing individual-race logs.
+
+#### 6.6 Report distributions
+
+- Report win rate, average finish, expected gap, DNF rate, and variance.
+- Report confidence intervals where appropriate.
+- Compare expected race time with probability of winning.
+
+#### Phase 6 completion gate
+
+Phase 6 is complete when a batch can be reproduced from its seed list and its
+summary metrics match the underlying individual results.
 
 ### Phase 7: Independent AI agents
 
-- Give every team an isolated plan, memory, and observations.
-- Require structured, validated actions.
-- Compare agents with fixed, rule-based, and game-theory baselines.
-- Evaluate adaptation, consistency, legality, and race performance.
+#### 7.1 Confirm the course agent requirement
+
+- Determine whether the professor specifically requires LLM agents.
+- Record permitted models, APIs, budgets, and evaluation expectations.
+
+#### 7.2 Define the agent contract
+
+- Provide the same observations used by non-LLM controllers.
+- Require a strict structured action schema.
+- Allow a short decision explanation without letting it control physics.
+- Define timeout, invalid-output, and fallback behavior.
+
+#### 7.3 Add pre-race agent planning
+
+- Ask each agent for starting tire, main plan, pit windows, and contingencies.
+- Validate the plan against inventory and rules.
+- Store it in that team's private memory.
+
+#### 7.4 Isolate team agents
+
+- Give each team separate context and race history.
+- Prevent access to other teams' private plans and estimates.
+- Permit only public observations and environment-provided information.
+
+#### 7.5 Add per-lap agent decisions
+
+- Send the current observation and relevant memory.
+- Parse and validate the returned action.
+- Apply a deterministic fallback for invalid or late responses.
+- Log the observation, response, explanation, and final action.
+
+#### 7.6 Compare with baselines
+
+- Race agents against fixed-plan controllers.
+- Race agents against rule-based controllers.
+- Race agents against game-theory controllers.
+- Rotate starting positions and car characteristics.
+
+#### 7.7 Evaluate reasoning and behavior
+
+- Measure legality, adaptation, consistency, and performance.
+- Check whether explanations match actions.
+- Identify overreaction, excessive stopping, and failure to cover rivals.
+
+#### Phase 7 completion gate
+
+Phase 7 is complete when three isolated agents can plan and finish reproducible
+races through the same validated interface used by all baseline controllers.
 
 ### Phase 8: Optional extensions
 
-- Add weather and wet-weather compounds.
-- Add a fourth team.
-- Add learned passing and crash models.
-- Add richer communication or team-personality experiments.
+#### 8.1 Weather
+
+- Add dry, damp, wet, and drying track states.
+- Add Intermediate and Wet compounds.
+- Add forecast uncertainty and crossover calculations.
+
+#### 8.2 Fourth team
+
+- Measure performance and state-space growth before enabling it.
+- Extend observations and traffic without changing controller contracts.
+
+#### 8.3 Learned environment models
+
+- Fit passing, degradation, and crash models from historical data.
+- Keep synthetic fallback parameters for reproducible tests.
+
+#### 8.4 Richer agent experiments
+
+- Test aggressive, conservative, and position-defending objectives.
+- Test limited communication or misinformation only if allowed by the course.
+- Compare homogeneous and heterogeneous agent models.
+
+#### Phase 8 completion gate
+
+Optional work is complete only when it preserves the deterministic core tests
+and produces measurable experimental value rather than complexity alone.
 
 ## Immediate recommendation
 
