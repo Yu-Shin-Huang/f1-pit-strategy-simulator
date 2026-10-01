@@ -650,13 +650,17 @@ individual strategy state. Fuel quantity is not chosen by teams.
 - Enforce the configured maximum number of stops.
 - Allow same-compound stops when another set exists.
 
-#### 1.4 Implement lap physics
+#### 1.4 Implement lap physics — Complete
 
 - Calculate compound-specific degradation.
 - Add the fuel-load effect for the current lap.
 - Apply the compound's per-lap warm-up profile beginning on the out-lap.
 - Keep this physics independent of the planner.
 - Add unit tests with hand-calculated lap times.
+
+Implemented in `full_race_physics.py`. It returns an inspectable breakdown of
+track base time, shared fuel loss, compound offset, degradation, and warm-up.
+Pit loss and state mutation remain reserved for Step 1.5.
 
 #### 1.5 Implement state transitions
 

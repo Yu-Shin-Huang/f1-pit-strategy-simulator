@@ -21,6 +21,7 @@ class CompoundModel:
     warmup_profile: tuple[float, ...] = ()
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "warmup_profile", tuple(self.warmup_profile))
         if self.alpha < 0 or self.beta < 0:
             raise ValueError("tire degradation coefficients must be non-negative")
         if any(penalty < 0 for penalty in self.warmup_profile):

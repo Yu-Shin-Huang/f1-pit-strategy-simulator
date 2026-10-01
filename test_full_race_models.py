@@ -92,6 +92,13 @@ class StrategyStateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "warm-up"):
             CompoundModel(TireCompound.HARD, 0.5, 0.02, 0.0004, (1.0, -0.1))
 
+    def test_warmup_profile_is_canonical_and_hashable(self) -> None:
+        model = CompoundModel(
+            TireCompound.HARD, 0.5, 0.02, 0.0004, [1.0, 0.5]
+        )
+        self.assertEqual(model.warmup_profile, (1.0, 0.5))
+        hash(model)
+
     def test_equal_states_are_hashable(self) -> None:
         config = sample_config()
         first = create_initial_state(config, SelectStartingTire("S1"))
