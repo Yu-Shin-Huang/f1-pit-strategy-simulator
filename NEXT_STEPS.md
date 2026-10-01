@@ -10,6 +10,45 @@ can stay out, pit for Medium, or pit for Hard.
 The next goal is to evolve this into a full-race strategy model that can plan
 before the race and continuously revise the plan as the race develops.
 
+## Course-project direction
+
+The final project will be a multi-agent Formula 1 race strategy simulator with
+three teams initially and an optional fourth team later. Each team controls one
+car. The race environment owns the physics and random events; team controllers
+only choose legal strategic actions.
+
+The final research question is:
+
+> How effectively can independent strategy agents adapt their pre-race plans
+> to tire degradation, competitor stops, traffic, Safety Cars, and unexpected
+> race events?
+
+The project should be built from the environment outward. An LLM should not be
+introduced until the physics, transitions, legal actions, and non-LLM strategy
+baselines are correct. Otherwise, unexpected results cannot be attributed
+cleanly to either agent reasoning or simulator behavior.
+
+The development progression is:
+
+```text
+Deterministic single-car dynamic-programming planner
+                         |
+                         v
+Validated multi-stop race environment
+                         |
+                         v
+Three-car environment with rule-based controllers
+                         |
+                         v
+Sequential game-theory controller
+                         |
+                         v
+VSC, Safety Car, traffic, passing, and uncertainty
+                         |
+                         v
+Independent AI team agents using the same action interface
+```
+
 ## Target architecture
 
 ```text
@@ -26,7 +65,7 @@ Pre-race inputs and tire inventory
           Live race-state updates
                  |
                  v
- Rolling game-theory optimization each lap
+ Rule-based or game-theory optimization each lap
                  |
                  v
  Revised stops, compounds, and race outcome
@@ -35,6 +74,112 @@ Pre-race inputs and tire inventory
 The pre-race plan is a baseline, not a commitment. The live solver should
 recalculate after tire behavior, traffic, weather, or race-control conditions
 depart from the original assumptions.
+
+## Environment and controller boundary
+
+The environment is authoritative. It calculates:
+
+- lap times and fuel effects;
+- tire degradation and warm-up;
+- positions, gaps, pit loss, and traffic;
+- legal tire use and remaining tire sets;
+- VSC and Safety Car transitions;
+- passing, crashes, retirements, and final classification.
+
+A team controller cannot change those results directly. It receives an
+observation and returns an action. This interface should remain the same for a
+fixed plan, rule-based logic, game theory, or an LLM:
+
+```text
+observation -> team controller -> validated action -> environment transition
+```
+
+This separation lets the project compare different decision makers fairly.
+
+## Initial dynamic-programming planner
+
+The first implementation milestone is a deterministic, single-car,
+green-flag planner. It should answer:
+
+> Starting before lap 1, what legal starting tire, number of stops, compound
+> sequence, and set of pit laps minimizes total race time?
+
+### Planner state
+
+A memoized state should contain only information that changes the optimal
+future:
+
+```text
+current lap
+current compound
+current tire age
+remaining tire-set inventory
+compounds already used
+completed stops
+warm-up state
+```
+
+Elapsed race time is not part of the state. The dynamic program returns the
+minimum remaining time from that state.
+
+### Planner actions
+
+```text
+Stay Out
+Pit Soft, if a legal set is available
+Pit Medium, if a legal set is available
+Pit Hard, if a legal set is available
+```
+
+The starting compound is evaluated before lap 1 by creating one initial state
+for every legal starting set.
+
+### Transition convention
+
+If a car pits at the end of lap `L`:
+
+1. It completes lap `L` on its current tire.
+2. Pit-lane loss is added.
+3. The selected tire set is consumed.
+4. Lap `L + 1` begins on the new compound at age zero.
+5. The new compound's warm-up penalty applies to the out-lap.
+
+This convention should replace the simplified one-window assumption that
+assigns the pit lap to the new compound.
+
+### Bellman recurrence
+
+Let `V(state)` be the minimum time required to finish:
+
+```text
+V(state) = min over legal actions(
+    immediate lap and pit cost
+    + V(next_state)
+)
+```
+
+At the finish, return zero for a legal strategy and infinity for a strategy
+that violates compound-use or tire-inventory rules. Cache each state so the
+same future is not recomputed through multiple strategy paths.
+
+The planner should store both the best value and action so it can reconstruct:
+
+- starting compound;
+- number of stops;
+- pit laps;
+- compound sequence;
+- stint lengths;
+- total predicted race time.
+
+After the best plan is correct, retain the best several plans and calculate
+pit windows using time-loss tolerances rather than arbitrary lap ranges.
+
+### Planner validation
+
+Begin with races of approximately five laps where every legal strategy can be
+enumerated. Compare dynamic-programming results against exhaustive search and
+hand-calculated results. Tests must cover tire aging, warm-up, set consumption,
+compound rules, maximum stops, starting-tire choice, and strategy recovery.
 
 ## 1. Full-race and multiple-stop strategy
 
@@ -320,27 +465,183 @@ Recommended methods:
 - Monte Carlo tree search or approximate value functions if traffic and field
   interactions make exact search impractical.
 
+## Multi-team race architecture
+
+After the single-car planner and environment are validated, introduce three
+teams with one car each. Four teams can be added after performance and state
+complexity are understood.
+
+Before the race, each controller receives public race information and produces
+a structured main plan:
+
+```json
+{
+  "starting_compound": "MEDIUM",
+  "planned_stops": [
+    {
+      "target_lap": 24,
+      "window_start": 21,
+      "window_end": 27,
+      "new_compound": "HARD"
+    }
+  ],
+  "contingencies": {
+    "early_safety_car": "Consider Hard after lap 8",
+    "high_degradation": "Convert to two stops",
+    "undercut_threat": "Cover when the following car is close"
+  }
+}
+```
+
+This plan is a baseline, not a forced script. During the race, the controller
+may preserve, adjust, or abandon it.
+
+Each lap, a team receives a structured observation containing only information
+it is permitted to know:
+
+```text
+lap and laps remaining
+own position and gaps
+current compound and tire age
+estimated degradation
+remaining tire inventory
+race-control state
+visible competitor compounds and previous actions
+predicted pit-exit position and traffic
+```
+
+It returns a validated action:
+
+```text
+Stay Out
+Pit available compound
+Optional pace mode: Conserve, Normal, or Push
+```
+
+Public information includes positions, approximate gaps, visible compounds,
+pit stops, and race-control status. Private information includes a team's own
+plan, tire inventory details, internal estimates, and controller memory.
+
+## Decision timing and information
+
+The simulator must define when a team can observe another team's stop.
+
+The preferred final model is track-order sequential decision-making:
+
+```text
+First car reaches pit entry and acts
+                 |
+                 v
+Second car observes the action if there is enough reaction time
+                 |
+                 v
+Third car acts with the information available at its pit-entry time
+```
+
+Initially, it is acceptable to let following cars observe all earlier cars'
+same-lap actions. A later reaction-time rule can make close cars decide
+effectively simultaneously while cars farther behind can react.
+
+The information rule must be fixed before comparing controllers so no agent
+receives future information unavailable to its competitors.
+
+## Non-LLM controllers before AI-agent integration
+
+Build several controllers against the same observation/action interface:
+
+### Fixed-plan controller
+
+Follows the dynamic-programming pre-race plan regardless of race events. This
+is the simplest baseline.
+
+### Rule-based reactive controller
+
+Uses inspectable rules such as:
+
+```text
+Cover a close rival's stop
+Pit under VSC when the reduced loss is worthwhile
+Switch to two stops when observed degradation exceeds a threshold
+Fit Soft for a sufficiently short final sprint
+```
+
+### Game-theory controller
+
+Extends the current sequential first-car/second-car reasoning. It predicts
+competitor responses and selects the action with the best continuation value
+from the full-race planner.
+
+### Optional planning or reinforcement-learning controller
+
+Can be added if the course values comparison between AI methods. It should use
+the same observations, actions, and environment as every other controller.
+
+These controllers validate the environment and provide meaningful baselines
+before an LLM agent is introduced.
+
+## Final independent AI team agents
+
+Each team agent should have its own isolated context, observation history,
+pre-race plan, and memory. The same underlying model may control multiple
+teams, but a single shared prompt must not decide all cars together.
+
+The LLM should return structured actions rather than directly calculating or
+editing the physical race state. The environment validates legality and then
+resolves the transition.
+
+The agent's primary objective should emphasize finishing position while also
+accounting for time gap, retirement, and illegal strategy penalties. A smooth
+utility is preferable to position points alone when only three cars compete.
+
+Before finalizing the course proposal, confirm whether the professor requires
+LLM-based agents specifically or accepts planning, game-theory, or
+reinforcement-learning agents. The architecture supports all of them.
+
+## Experimental evaluation
+
+Use fixed random seeds so every controller can race under identical events.
+Compare:
+
+- finishing position and win rate;
+- total race time and gap to the winner;
+- DNF and illegal-action rate;
+- time gained or lost through pit decisions;
+- number and quality of deviations from the pre-race plan;
+- performance under no event, early Safety Car, late Safety Car, rival
+  undercut, high degradation, and traffic scenarios;
+- consistency across repeated races;
+- computation time and action validity.
+
+The primary comparison should be between fixed-plan, rule-based, game-theory,
+and final AI-agent controllers. This demonstrates whether an agent adds value
+beyond a strong deterministic base strategy.
+
 ## Recommended implementation order
 
-### Phase 1: Multi-stop engine
+### Phase 1: Deterministic dynamic-programming planner
 
-- Continue after a pit stop.
+- Define pre-race configuration, tire sets, and race rules.
+- Start before lap 1 and optimize the starting compound.
+- Implement memoized state, legal actions, transitions, and terminal checks.
 - Track compound, tire age, tire inventory, and completed stops.
-- Enforce legal compound use.
+- Recover the fastest complete strategy.
+- Validate against exhaustive search on very short races.
+
+### Phase 2: Full deterministic environment
+
+- Continue racing after every pit stop.
 - Support one-, two-, and three-stop strategies.
+- Return alternative strategies and pit windows.
+- Add fuel-load evolution and configurable car pace.
+- Replay the selected strategy lap by lap to verify DP totals.
 
-### Phase 2: Pre-race planner
+### Phase 3: Three cars and non-LLM controllers
 
-- Start before lap 1.
-- Make starting compound a legal optimization action.
-- Search stop counts, compound sequences, and pit windows.
-- Produce a primary plan and alternatives.
-
-### Phase 3: Pace foundations
-
-- Add fuel-load evolution.
-- Add car and driver clean-air pace offsets.
-- Fit compound curves from fuel-corrected historical stints.
+- Add three teams with one car each.
+- Implement positions, gaps, and pit-exit order.
+- Add fixed-plan and rule-based controllers.
+- Connect the existing sequential game-theory logic to DP continuation values.
+- Keep the environment deterministic during initial validation.
 
 ### Phase 4: Race-control states
 
@@ -355,17 +656,32 @@ Recommended methods:
 - Begin with deterministic passing cost.
 - Progress to attacker-versus-defender pass probabilities.
 
-### Phase 6: Broader uncertainty
+### Phase 6: Stochastic evaluation
 
 - Add parameter distributions and Monte Carlo evaluation.
-- Add weather and wet-weather compounds.
+- Add seeded crashes and event timing.
 - Report expected outcomes and probabilities rather than only one predicted
   finish gap.
 
+### Phase 7: Independent AI agents
+
+- Give every team an isolated plan, memory, and observations.
+- Require structured, validated actions.
+- Compare agents with fixed, rule-based, and game-theory baselines.
+- Evaluate adaptation, consistency, legality, and race performance.
+
+### Phase 8: Optional extensions
+
+- Add weather and wet-weather compounds.
+- Add a fourth team.
+- Add learned passing and crash models.
+- Add richer communication or team-personality experiments.
+
 ## Immediate recommendation
 
-Build the multi-stop engine first, followed by the pre-race planner. Those
-changes establish the state transitions required for starting-tire selection,
-Safety Car reactions, and strategy changes. Add deterministic Safety Car/VSC
-events next, then introduce probabilities after the underlying rules are
-verified.
+Build the deterministic single-car dynamic-programming planner first. Do not
+add LLM decision-making yet. Once the planner is correct, turn its transitions
+into a replayable full-race environment, then add three cars and non-LLM
+controllers. Safety Cars, traffic, and uncertainty should be verified before
+the final independent agents are attached to the stable observation/action
+interface.
