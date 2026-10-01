@@ -620,7 +620,7 @@ beyond a strong deterministic base strategy.
 
 ### Phase 1: Deterministic dynamic-programming planner
 
-#### 1.1 Define full-race input models
+#### 1.1 Define full-race input models — Complete
 
 - Add a `FullRaceConfig` containing race length, track base time, pit loss,
   maximum stops, fuel effect, and dry-compound requirements.
@@ -629,7 +629,11 @@ beyond a strong deterministic base strategy.
 - Add a hashable tire inventory suitable for dynamic-programming cache keys.
 - Validate impossible inputs such as negative tire age or an empty inventory.
 
-#### 1.2 Define the planning state
+Implemented in `full_race_models.py`. Fuel is a shared environment input named
+`lap_1_fuel_time_loss`; it is identical for every car and is not part of an
+individual strategy state.
+
+#### 1.2 Define the planning state — Complete
 
 - Add an immutable `StrategyState`.
 - Store current lap, compound, tire age, inventory, compounds used, completed
@@ -637,7 +641,7 @@ beyond a strong deterministic base strategy.
 - Exclude accumulated elapsed time from the state.
 - Verify that equal states produce equal hashes and cache keys.
 
-#### 1.3 Define legal actions
+#### 1.3 Define legal actions — Complete
 
 - Add `Stay Out`.
 - Generate one pit action for each available physical tire set.

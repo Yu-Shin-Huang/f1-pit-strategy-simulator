@@ -1,0 +1,150 @@
+import unittest
+
+from full_race_models import (
+    CompoundModel,
+    FullRaceConfig,
+    Pit,
+    RaceRules,
+    SelectStartingTire,
+    StayOut,
+    TireInventory,
+    TireSet,
+    create_initial_state,
+    legal_race_actions,
+    legal_starting_actions,
+)
+from models import TireCompound
+
+
+def sample_config(**overrides) -> FullRaceConfig:
+    values = {
+        "race_name": "Test Grand Prix",
+        "race_laps": 10,
+        "track_base_time": 90.0,
+        "pit_loss": 20.0,
+        "lap_1_fuel_time_loss": 5.0,
+        "compound_models": (
+            CompoundModel(TireCompound.SOFT, 0.0, 0.10, 0.005, 0.5),
+            CompoundModel(TireCompound.MEDIUM, 0.2, 0.05, 0.001, 1.0),
+            CompoundModel(TireCompound.HARD, 0.5, 0.02, 0.0004, 1.5),
+        ),
+        "tire_sets": (
+            TireSet("S1", TireCompound.SOFT),
+            TireSet("M1", TireCompound.MEDIUM),
+            TireSet("M2", TireCompound.MEDIUM, initial_age=2),
+            TireSet("H1", TireCompound.HARD),
+        ),
+        "rules": RaceRules(),
+    }
+    values.update(overrides)
+    return FullRaceConfig(**values)
+
+
+class FullRaceInputTests(unittest.TestCase):
+    def test_inventory_is_canonical_and_hashable(self) -> None:
+        first = TireInventory((
+            TireSet("M1", TireCompound.MEDIUM),
+            TireSet("H1", TireCompound.HARD),
+        ))
+        second = TireInventory(tuple(reversed(first.sets)))
+        self.assertEqual(first, second)
+        self.assertEqual(hash(first), hash(second))
+
+    def test_duplicate_tire_ids_are_rejected(self) -> None:
+        with self.assertRaisesRegex(ValueError, "unique"):
+            TireInventory((
+                TireSet("M1", TireCompound.MEDIUM),
+                TireSet("M1", TireCompound.HARD),
+            ))
+
+    def test_config_requires_enough_compounds(self) -> None:
+        with self.assertRaisesRegex(ValueError, "compound requirement"):
+            sample_config(tire_sets=(
+                TireSet("M1", TireCompound.MEDIUM),
+                TireSet("M2", TireCompound.MEDIUM),
+            ))
+
+    def test_shared_fuel_loss_belongs_to_config(self) -> None:
+        config = sample_config(lap_1_fuel_time_loss=6.0)
+        state = create_initial_state(config, SelectStartingTire("M1"))
+        self.assertEqual(config.lap_1_fuel_time_loss, 6.0)
+        self.assertFalse(hasattr(state, "fuel"))
+
+
+class StrategyStateTests(unittest.TestCase):
+    def test_starting_tire_is_consumed_without_warmup_or_stop(self) -> None:
+        config = sample_config()
+        state = create_initial_state(config, SelectStartingTire("M2"))
+        self.assertEqual(state.lap, 1)
+        self.assertEqual(state.current_tire.set_id, "M2")
+        self.assertEqual(state.current_tire_age, 2)
+        self.assertFalse(state.remaining_tires.contains("M2"))
+        self.assertEqual(state.compounds_used, frozenset({TireCompound.MEDIUM}))
+        self.assertEqual(state.stops_completed, 0)
+        self.assertEqual(state.warmup_laps_remaining, 0)
+
+    def test_equal_states_are_hashable(self) -> None:
+        config = sample_config()
+        first = create_initial_state(config, SelectStartingTire("S1"))
+        second = create_initial_state(config, SelectStartingTire("S1"))
+        self.assertEqual(first, second)
+        self.assertEqual(hash(first), hash(second))
+
+
+class LegalActionTests(unittest.TestCase):
+    def test_each_available_set_can_be_a_starting_tire(self) -> None:
+        actions = legal_starting_actions(sample_config())
+        self.assertEqual(
+            {action.set_id for action in actions}, {"S1", "M1", "M2", "H1"}
+        )
+
+    def test_unavailable_set_cannot_be_selected(self) -> None:
+        config = sample_config(tire_sets=(
+            TireSet("S1", TireCompound.SOFT),
+            TireSet("M1", TireCompound.MEDIUM),
+            TireSet("H1", TireCompound.HARD, available=False),
+        ))
+        self.assertNotIn(
+            SelectStartingTire("H1"), legal_starting_actions(config)
+        )
+        with self.assertRaisesRegex(ValueError, "available"):
+            create_initial_state(config, SelectStartingTire("H1"))
+
+    def test_actions_include_stay_out_and_each_remaining_set(self) -> None:
+        config = sample_config()
+        state = create_initial_state(config, SelectStartingTire("S1"))
+        actions = legal_race_actions(config, state)
+        self.assertTrue(any(isinstance(action, StayOut) for action in actions))
+        self.assertEqual(
+            {action.set_id for action in actions if isinstance(action, Pit)},
+            {"M1", "M2", "H1"},
+        )
+
+    def test_same_compound_stop_can_be_disabled(self) -> None:
+        config = sample_config(rules=RaceRules(allow_same_compound_stops=False))
+        state = create_initial_state(config, SelectStartingTire("M1"))
+        actions = legal_race_actions(config, state)
+        self.assertNotIn(Pit("M2"), actions)
+
+    def test_final_lap_does_not_offer_a_pit_action(self) -> None:
+        config = sample_config(race_laps=1)
+        state = create_initial_state(config, SelectStartingTire("S1"))
+        self.assertEqual(legal_race_actions(config, state), (StayOut(),))
+
+    def test_stop_limit_removes_pit_actions(self) -> None:
+        config = sample_config(rules=RaceRules(maximum_stops=1))
+        state = create_initial_state(config, SelectStartingTire("S1"))
+        state = type(state)(
+            lap=state.lap,
+            current_tire=state.current_tire,
+            current_tire_age=state.current_tire_age,
+            remaining_tires=state.remaining_tires,
+            compounds_used=state.compounds_used,
+            stops_completed=1,
+            warmup_laps_remaining=state.warmup_laps_remaining,
+        )
+        self.assertEqual(legal_race_actions(config, state), (StayOut(),))
+
+
+if __name__ == "__main__":
+    unittest.main()

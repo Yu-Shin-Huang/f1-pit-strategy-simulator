@@ -203,3 +203,11 @@ Individual command-line values can override scenario assumptions.
 ```bash
 python3 -m unittest -v
 ```
+
+## Full-race planner development
+
+Roadmap steps 1.1–1.3 are implemented in `full_race_models.py`: immutable race
+configuration, physical tire-set inventory, a hashable planning state,
+starting-tire selection, and legal `Stay Out`/`Pit(set)` actions. The next
+milestone is compound and shared-fuel lap physics; no full-race optimizer is
+active yet. See `NEXT_STEPS.md` for the incremental plan.
