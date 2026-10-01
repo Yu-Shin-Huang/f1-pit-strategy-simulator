@@ -210,9 +210,11 @@ Roadmap steps 1.1–1.3 are implemented in `full_race_models.py`: immutable race
 configuration, physical tire-set inventory, a hashable planning state,
 starting-tire selection, and legal `Stay Out`/`Pit(set)` actions. Step 1.4 is
 implemented in `full_race_physics.py`, with pure shared-fuel, degradation,
-warm-up, and lap-time breakdown functions. The next milestone is Step 1.5,
-state transitions; no full-race optimizer is active yet. See `NEXT_STEPS.md`
-for the incremental plan.
+warm-up, and lap-time breakdown functions. Step 1.5 is implemented in
+`full_race_transitions.py`: it applies legal stay-out and end-of-lap pit
+actions, returns their immediate cost, and creates the next immutable state.
+The next milestone is Step 1.6, terminal legality; no full-race optimizer is
+active yet. See `NEXT_STEPS.md` for the incremental plan.
 
 ### Intentional full-race simplifications
 

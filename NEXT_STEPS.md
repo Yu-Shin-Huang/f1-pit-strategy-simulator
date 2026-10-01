@@ -662,7 +662,7 @@ Implemented in `full_race_physics.py`. It returns an inspectable breakdown of
 track base time, shared fuel loss, compound offset, degradation, and warm-up.
 Pit loss and state mutation remain reserved for Step 1.5.
 
-#### 1.5 Implement state transitions
+#### 1.5 Implement state transitions — Complete
 
 - Implement the `Stay Out` transition.
 - Implement pitting at the end of the current lap.
@@ -670,6 +670,14 @@ Pit loss and state mutation remain reserved for Step 1.5.
 - Add pit-lane loss and consume the selected tire set.
 - Begin the following lap on the new tire at age zero.
 - Add transition tests for lap, tire age, inventory, stops, and compounds used.
+
+Implemented in `full_race_transitions.py`. Every transition returns both an
+inspectable immediate-time result and a new immutable planning state. A pit
+decision on lap `L` completes lap `L` on the old tire, adds pit-lane loss to
+that lap, consumes the selected physical tire set, and starts lap `L + 1` on
+that set at its configured initial age and the first warm-up step. Staying out
+advances the lap, tire age, and warm-up step without changing the inventory or
+stop count. Illegal actions are rejected through the shared legal-action rules.
 
 #### 1.6 Implement terminal legality
 

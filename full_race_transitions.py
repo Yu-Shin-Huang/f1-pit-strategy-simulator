@@ -1,0 +1,88 @@
+"""Immutable state transitions for full-race strategy actions."""
+
+from dataclasses import dataclass, replace
+
+from full_race_models import (
+    FullRaceConfig,
+    Pit,
+    RaceAction,
+    StayOut,
+    StrategyState,
+    legal_race_actions,
+)
+from full_race_physics import LapTimeBreakdown, calculate_lap_time
+
+
+@dataclass(frozen=True)
+class TransitionResult:
+    """Immediate timing and next state produced by one legal action."""
+
+    action: RaceAction
+    lap_time: LapTimeBreakdown
+    pit_loss: float
+    next_state: StrategyState
+
+    @property
+    def immediate_time(self) -> float:
+        return self.lap_time.total_time + self.pit_loss
+
+
+def advance_warmup_step(profile_length: int, current_step: int) -> int:
+    """Advance warm-up while canonicalizing every fully warm state."""
+    if profile_length < 0 or current_step < 0:
+        raise ValueError("warm-up profile length and step must be non-negative")
+    return min(current_step + 1, profile_length)
+
+
+def _stay_out_transition(
+    config: FullRaceConfig,
+    state: StrategyState,
+    action: StayOut,
+    lap_time: LapTimeBreakdown,
+) -> TransitionResult:
+    model = config.compound_model(state.current_tire.compound)
+    next_state = replace(
+        state,
+        lap=state.lap + 1,
+        current_tire_age=state.current_tire_age + 1,
+        warmup_step=advance_warmup_step(
+            len(model.warmup_profile), state.warmup_step
+        ),
+    )
+    return TransitionResult(action, lap_time, 0.0, next_state)
+
+
+def _pit_transition(
+    config: FullRaceConfig,
+    state: StrategyState,
+    action: Pit,
+    lap_time: LapTimeBreakdown,
+) -> TransitionResult:
+    selected_tire = state.remaining_tires.get(action.set_id)
+    next_state = StrategyState(
+        lap=state.lap + 1,
+        current_tire=selected_tire,
+        current_tire_age=selected_tire.initial_age,
+        remaining_tires=state.remaining_tires.without(selected_tire.set_id),
+        compounds_used=state.compounds_used | {selected_tire.compound},
+        stops_completed=state.stops_completed + 1,
+        warmup_step=0,
+    )
+    return TransitionResult(action, lap_time, config.pit_loss, next_state)
+
+
+def transition(
+    config: FullRaceConfig,
+    state: StrategyState,
+    action: RaceAction,
+) -> TransitionResult:
+    """Apply a legal action after calculating the current lap on the old tire."""
+    if action not in legal_race_actions(config, state):
+        raise ValueError("action is not legal from the current state")
+
+    lap_time = calculate_lap_time(config, state)
+    if isinstance(action, StayOut):
+        return _stay_out_transition(config, state, action, lap_time)
+    if isinstance(action, Pit):
+        return _pit_transition(config, state, action, lap_time)
+    raise TypeError(f"unsupported race action: {type(action).__name__}")
