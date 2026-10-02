@@ -225,6 +225,11 @@ active yet. See `NEXT_STEPS.md` for the incremental plan.
   uses a discrete per-lap penalty profile, such as Hard `(1.0, 0.5)`, meaning
   one second is lost on the first out-lap and half a second on the next lap.
   Starting tires are assumed to be prepared and skip this profile.
+- **Compound changes:** every ordinary dry-weather pit stop must select a
+  different compound from the fitted tire. Consecutive same-compound stints
+  such as Medium to Medium are excluded. A compound may be used again after an
+  intervening compound, such as Medium to Hard to Medium. Damage and
+  race-control exceptions are deferred until those events are modeled.
 
 These assumptions keep the first dynamic-programming state finite and
 inspectable. Car-specific fuel use and continuous tire temperature can be

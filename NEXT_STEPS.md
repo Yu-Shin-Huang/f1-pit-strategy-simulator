@@ -274,7 +274,7 @@ The planner should enumerate or optimize legal strategy families such as:
 Medium -> Hard
 Soft -> Hard
 Soft -> Medium -> Hard
-Medium -> Medium -> Soft
+Medium -> Hard -> Soft
 ```
 
 For every family, it searches feasible pit laps and calculates the race to the
@@ -287,7 +287,7 @@ The output should use pit windows where possible:
 Primary plan: Medium -> Hard
 Target stop: laps 23-27
 
-Alternative: Medium -> Medium -> Soft
+Alternative: Medium -> Hard -> Soft
 Target stops: laps 18-21 and 43-47
 ```
 
@@ -686,7 +686,14 @@ individual strategy state. Fuel quantity is not chosen by teams.
 - Generate one pit action for each available physical tire set.
 - Prevent use of an unavailable set.
 - Enforce the configured maximum number of stops.
-- Allow same-compound stops when another set exists.
+- Require every ordinary pit stop to change compound; never generate actions
+  such as `Medium -> Medium` in the simplified dry-race planner.
+
+This is an intentional state-space restriction. A plan may return to a
+compound later, such as `Medium -> Hard -> Medium`, but two consecutive stints
+cannot use the same compound. Exceptional same-compound replacements for tire
+damage, a puncture, or special race-control conditions are deferred until the
+environment explicitly models the event that justifies them.
 
 #### 1.4 Implement lap physics — Complete
 
@@ -725,6 +732,9 @@ stop count. Illegal actions are rejected through the shared legal-action rules.
   `race_laps + 1` as structurally invalid.
 - At a terminal state, require at least `minimum_compounds` distinct compounds
   in `compounds_used`.
+- Preserve the terminal compound check even though every generated pit action
+  changes compound: a zero-stop finish can still violate the minimum-compound
+  rule.
 - Keep inventory exhaustion legal if the car has a current tire; an empty
   remaining inventory does not itself invalidate a finished race.
 - Reject internally impossible states, including a current tire also appearing

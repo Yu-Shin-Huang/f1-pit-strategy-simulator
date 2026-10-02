@@ -94,14 +94,6 @@ class PitTransitionTests(unittest.TestCase):
         self.assertEqual(result.next_state.current_tire_age, 2)
         self.assertEqual(result.next_state.warmup_step, 0)
 
-    def test_same_compound_stop_preserves_single_used_compound(self) -> None:
-        config = sample_config()
-        state = create_initial_state(config, SelectStartingTire("M1"))
-        result = transition(config, state, Pit("M2"))
-        self.assertEqual(
-            result.next_state.compounds_used, frozenset({TireCompound.MEDIUM})
-        )
-
     def test_pit_transition_does_not_mutate_original_inventory(self) -> None:
         config = sample_config()
         original = create_initial_state(config, SelectStartingTire("S1"))
@@ -119,8 +111,8 @@ class IllegalAndTerminalTransitionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "not legal"):
                 transition(config, state, action)
 
-    def test_same_compound_stop_is_rejected_when_disabled(self) -> None:
-        config = sample_config(rules=RaceRules(allow_same_compound_stops=False))
+    def test_same_compound_stop_is_rejected(self) -> None:
+        config = sample_config()
         state = create_initial_state(config, SelectStartingTire("M1"))
         with self.assertRaisesRegex(ValueError, "not legal"):
             transition(config, state, Pit("M2"))

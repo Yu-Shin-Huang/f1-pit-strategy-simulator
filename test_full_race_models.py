@@ -136,11 +136,15 @@ class LegalActionTests(unittest.TestCase):
             {"M1", "M2", "H1"},
         )
 
-    def test_same_compound_stop_can_be_disabled(self) -> None:
-        config = sample_config(rules=RaceRules(allow_same_compound_stops=False))
+    def test_same_compound_stop_is_never_generated(self) -> None:
+        config = sample_config()
         state = create_initial_state(config, SelectStartingTire("M1"))
         actions = legal_race_actions(config, state)
         self.assertNotIn(Pit("M2"), actions)
+        self.assertEqual(
+            {action.set_id for action in actions if isinstance(action, Pit)},
+            {"S1", "H1"},
+        )
 
     def test_final_lap_does_not_offer_a_pit_action(self) -> None:
         config = sample_config(race_laps=1)
