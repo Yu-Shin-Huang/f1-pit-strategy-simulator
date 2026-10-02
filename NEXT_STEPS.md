@@ -326,6 +326,44 @@ times. Otherwise, a lighter car can conceal worsening tire performance.
 Separate pace offsets also allow the gap to evolve naturally when both cars
 use equivalent tires.
 
+### Physical tire age and effective tire wear
+
+The environment should keep two separate tire measurements:
+
+```text
+physical_tire_age: integer laps completed on the set
+effective_tire_wear: normal-lap-equivalent wear accumulated on the set
+```
+
+Physical age always increases by exactly one after a completed racing lap. It
+is used for stint reporting, rules, and warm-up progression. Degradation uses
+effective wear instead:
+
+```text
+degradation = alpha * effective_tire_wear
+              + beta * effective_tire_wear ** 2
+```
+
+Each driver pace mode has an immediate lap-time adjustment and a wear
+increment. Initial transparent values can be calibrated later:
+
+| Pace mode | Immediate pace adjustment | Wear added after the lap |
+| --- | ---: | ---: |
+| Conserve | +0.40 s | 0.80 |
+| Normal | 0.00 s | 1.00 |
+| Push | -0.50 s | 1.50 |
+
+The lap is timed using wear at the start of that lap plus the pace-mode
+adjustment. The environment then adds the selected mode's wear increment for
+future laps. This means pushing provides speed now but increases later
+degradation. Temperature, dirty air, lockups, and tire damage may later modify
+the wear increment for physical reasons.
+
+Phase 1 intentionally assumes `Normal` mode on every lap, so effective wear
+equals physical tire age and the current deterministic planner does not need a
+larger state. The separate wear field is introduced in the lap-by-lap
+environment, where push and conserve decisions become available.
+
 ## 7. Overtaking and defensive ability
 
 The current model equates lower cumulative time with finishing ahead. A larger
@@ -681,11 +719,21 @@ stop count. Illegal actions are rejected through the shared legal-action rules.
 
 #### 1.6 Implement terminal legality
 
-- Finish successfully after the configured race distance.
-- Reject strategies that fail the minimum-compound rule.
-- Reject impossible or exhausted-inventory states.
-- Return zero future cost for a legal finish.
-- Return infinity for an illegal finish.
+- Define a terminal state as `state.lap == race_laps + 1`, meaning every
+  configured racing lap has been completed.
+- Treat `state.lap <= race_laps` as non-terminal and reject any state beyond
+  `race_laps + 1` as structurally invalid.
+- At a terminal state, require at least `minimum_compounds` distinct compounds
+  in `compounds_used`.
+- Keep inventory exhaustion legal if the car has a current tire; an empty
+  remaining inventory does not itself invalidate a finished race.
+- Reject internally impossible states, including a current tire also appearing
+  in remaining inventory, unknown tire-set IDs, invalid ages or warm-up steps,
+  and stop counts inconsistent with consumed sets.
+- Return zero future cost for a legal finish and infinity for an illegal
+  finish, so the Bellman solver in Step 1.7 can compare branches directly.
+- Keep terminal classification separate from action generation and lap
+  physics, with focused tests for legal, illegal, and non-terminal states.
 
 #### 1.7 Implement the memoized Bellman function
 
@@ -750,13 +798,29 @@ lap 1 without modifying the existing two-car simulator.
 - Keep these offsets separate from tire degradation.
 - Verify that equal strategies preserve the configured pace difference.
 
-#### 2.5 Return alternative strategies
+#### 2.5 Add driver pace modes and effective tire wear
+
+- Keep physical tire age and effective tire wear as separate environment state.
+- Add `Conserve`, `Normal`, and `Push` driver modes.
+- Give each mode an immediate pace adjustment and a deterministic wear
+  increment.
+- Calculate degradation from effective wear while advancing physical age by
+  exactly one completed lap.
+- Apply the wear increment after timing the current lap, so it affects future
+  degradation rather than retroactively slowing the push lap.
+- Reset both age and wear to the selected set's configured initial values after
+  a pit stop.
+- Verify that an all-`Normal` replay exactly matches the Phase 1 DP result.
+- Test that pushing is faster immediately but slower later, while conserving
+  produces the inverse tradeoff.
+
+#### 2.6 Return alternative strategies
 
 - Retain the best `K` plans rather than only the optimum.
 - Remove exact duplicate strategies.
 - Report time lost relative to the fastest plan.
 
-#### 2.6 Calculate pit windows
+#### 2.7 Calculate pit windows
 
 - Re-evaluate nearby stop laps around the optimum.
 - Define windows by time-loss thresholds such as 0.25 and 1.0 seconds.
