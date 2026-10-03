@@ -171,8 +171,11 @@ The planner should store both the best value and action so it can reconstruct:
 - stint lengths;
 - total predicted race time.
 
-After the best plan is correct, retain the best several plans and calculate
-pit windows using time-loss tolerances rather than arbitrary lap ranges.
+After the best plan is correct, retain the best several exact action paths and
+calculate isolated pace-based pit windows using time-loss tolerances rather
+than arbitrary lap ranges. Do not treat nearby pit laps as tactically
+equivalent: once rivals exist, an earlier stop may be an undercut while a later
+stop with the same compound sequence may be an overcut.
 
 ### Planner validation
 
@@ -281,7 +284,7 @@ For every family, it searches feasible pit laps and calculates the race to the
 finish. Dynamic programming should reuse repeated future states rather than
 naively simulating every full decision sequence.
 
-The output should use pit windows where possible:
+The pre-race output should use isolated pace-based pit windows where possible:
 
 ```text
 Primary plan: Medium -> Hard
@@ -290,6 +293,11 @@ Target stop: laps 23-27
 Alternative: Medium -> Hard -> Soft
 Target stops: laps 18-21 and 43-47
 ```
+
+These windows describe similar single-car race times, not identical tactics.
+Every candidate retains its exact pit laps. Undercut, cover, and overcut are
+relative to a specific rival's stop and therefore are classified only by the
+multi-car live strategy layer.
 
 ## 5. Live rolling-horizon optimization
 
@@ -724,7 +732,7 @@ that set at its configured initial age and the first warm-up step. Staying out
 advances the lap, tire age, and warm-up step without changing the inventory or
 stop count. Illegal actions are rejected through the shared legal-action rules.
 
-#### 1.6 Implement terminal legality
+#### 1.6 Implement terminal legality — Complete
 
 - Define a terminal state as `state.lap == race_laps + 1`, meaning every
   configured racing lap has been completed.
@@ -745,13 +753,25 @@ stop count. Illegal actions are rejected through the shared legal-action rules.
 - Keep terminal classification separate from action generation and lap
   physics, with focused tests for legal, illegal, and non-terminal states.
 
-#### 1.7 Implement the memoized Bellman function
+Implemented in `full_race_terminal.py`. Configuration-specific validation
+rejects impossible tire, inventory, age, warm-up, compound, stop-count, and lap
+states. A legal finish returns zero future cost; a completed strategy that
+misses the minimum-compound rule returns infinity.
+
+#### 1.7 Implement the memoized Bellman function — Complete
 
 - Enumerate legal actions from a state.
 - Calculate immediate cost and the next state.
 - Recursively calculate the best future cost.
 - Cache the result for every state.
 - Use deterministic tie-breaking so repeated runs return the same plan.
+
+Implemented in `full_race_solver.py`. Each solver instance owns one race
+configuration and a state-to-result cache. It stores the minimum remaining
+time and exact best action for every visited state, uses terminal legality as
+the base case, exposes cache statistics, and preserves stable action ordering
+for equal-time choices. It deliberately returns one best continuation for now;
+exact alternative paths are added in Phase 2 without discarding pit timing.
 
 #### 1.8 Optimize the starting compound
 
@@ -826,15 +846,20 @@ lap 1 without modifying the existing two-car simulator.
 
 #### 2.6 Return alternative strategies
 
-- Retain the best `K` plans rather than only the optimum.
-- Remove exact duplicate strategies.
-- Report time lost relative to the fastest plan.
+- Retain the best `K` exact action paths rather than only the optimum.
+- Preserve exact pit laps even when candidates share a compound sequence.
+- Remove only exact duplicates; do not collapse earlier and later stops merely
+  because they use the same compounds.
+- Report compound family, exact timing, and time lost relative to the fastest
+  plan separately.
 
 #### 2.7 Calculate pit windows
 
 - Re-evaluate nearby stop laps around the optimum.
 - Define windows by time-loss thresholds such as 0.25 and 1.0 seconds.
-- Report narrow and broad windows for every planned stop.
+- Report narrow and broad isolated pace-based windows for every planned stop.
+- State explicitly that membership in one window means similar single-car
+  elapsed time, not tactical equivalence against a rival.
 
 #### Phase 2 completion gate
 
@@ -890,6 +915,12 @@ rejected consistently.
 - Use full-race DP values for the future portion of each cell.
 - Preserve the first-car-acts, following-car-responds order.
 - Compare game-theory decisions with fixed and rule-based decisions.
+- Keep exact pit timing in every continuation, even when compound sequences
+  match.
+- Classify `UNDERCUT`, `COVER`, `OVERCUT`, or `INDEPENDENT` only relative to a
+  named rival, its observed or predicted stop, and the cars' track order.
+- Allow two continuations from the same compound family to remain separate
+  tactical plans when their relative timing and interaction differ.
 
 #### Phase 3 completion gate
 

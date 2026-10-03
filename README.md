@@ -213,8 +213,11 @@ implemented in `full_race_physics.py`, with pure shared-fuel, degradation,
 warm-up, and lap-time breakdown functions. Step 1.5 is implemented in
 `full_race_transitions.py`: it applies legal stay-out and end-of-lap pit
 actions, returns their immediate cost, and creates the next immutable state.
-The next milestone is Step 1.6, terminal legality; no full-race optimizer is
-active yet. See `NEXT_STEPS.md` for the incremental plan.
+Steps 1.6 and 1.7 are implemented in `full_race_terminal.py` and
+`full_race_solver.py`: terminal legality supplies the Bellman base case, and a
+memoized solver calculates the fastest legal continuation and exact next
+action from any valid state. The next milestone is Step 1.8, optimizing across
+starting tire choices. See `NEXT_STEPS.md` for the incremental plan.
 
 ### Intentional full-race simplifications
 
