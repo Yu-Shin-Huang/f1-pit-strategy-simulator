@@ -1,239 +1,424 @@
-# F1 Pit Strategy Game Theory Simulator
+# F1 Full-Race Strategy and Multi-Agent Simulator
 
-A dependency-free Python simulation of the final pit window between the first
-car (leader) and second car (chaser). Both begin on Soft tires and may choose `Stay
-Out`, `Pit Medium`, or `Pit Hard`. The solver rebuilds the game each lap until
-B's rational choice is to stop.
+This project is growing from a two-car pit-window game into a complete Formula
+1 race-strategy simulator. The final system will run a shared race environment
+for several competing teams. Each team controller will create a pre-race plan,
+observe the race lap by lap, and decide whether to stay out, pit, change tire,
+push, or conserve.
 
-Payoffs are predicted finish-line gaps:
+The environment—not the team agents—owns the physical truth. It applies tire
+degradation, fuel effects, pit loss, traffic, overtaking, Safety Cars, VSCs,
+incidents, and legality. This allows fixed plans, rule-based controllers,
+game-theory controllers, and independent AI agents to compete through the same
+interface.
 
-- positive: Car B wins;
-- negative: Car A wins;
-- zero: dead heat.
+The project is currently building the deterministic single-car pre-race
+planner. Race models, lap physics, immutable transitions, terminal legality,
+and the memoized Bellman solver are implemented. The next step is to optimize
+across every legal starting tire.
 
-## System structure
-
-```text
-Race state and compound parameters
-                 |
-                 v
-       Compound-specific physics
-                 |
-                 v
-          Dynamic 3x3 matrix
-                 |
-                 v
-        Backward-induction choice
-                 |
-                 v
-       Advance one lap or pit now
-```
-
-The race state holds the current lap, remaining laps, signed gap, tire ages,
-and current compounds. Positive gap means B is behind A; negative means B has
-moved ahead.
-
-## Compound physics
-
-Each compound has its own pace and degradation curve:
+## High-level system
 
 ```text
-lap_time(compound, age)
-    = compound.base_time
-    + compound.alpha * age
-    + compound.beta * age^2
+                    RACE CONFIGURATION
+          track, laps, tires, rules, pit loss
+                            |
+                            v
+                 PRE-RACE STRATEGY PLANNER
+       choose starting tire, stops, compounds, pit laps
+                            |
+                            v
+                 baseline plans and contingencies
+                            |
+                            v
+        +---------------------------------------------+
+        |          AUTHORITATIVE RACE ENVIRONMENT     |
+        |                                             |
+        |  physics -> positions -> observations       |
+        |      ^                         |            |
+        |      |                         v            |
+        |  validated actions <- team controllers      |
+        |                                             |
+        |  repeat once per lap until classification   |
+        +---------------------------------------------+
+                            |
+                            v
+                  RESULTS AND EVALUATION
+       finish order, gaps, strategy changes, legality,
+          win rate, variance, and decision quality
 ```
 
-`base_time` controls new-tire pace, `alpha` controls ordinary wear, and `beta`
-creates the late-stint tire cliff. Each compound also has its own warm-up
-penalty.
+The simulator is constructed in layers so each layer can be tested before the
+next source of complexity is introduced.
 
-A pit lap costs:
+## 1. Race configuration and tire inventory
+
+`FullRaceConfig` contains shared race inputs:
+
+- Race distance and track base time
+- Pit-lane time loss
+- Shared fuel-load effect
+- Soft, Medium, and Hard performance models
+- Physical tire sets and their initial ages
+- Minimum-compound and maximum-stop rules
+
+Tires are physical sets, not unlimited compound labels. A set has a unique ID,
+compound, availability, and initial age. Selecting it consumes it from the
+remaining inventory.
+
+For the first deterministic model, every ordinary dry-weather pit stop must
+change compound. `Medium -> Medium` is not a legal action, while
+`Medium -> Hard -> Medium` is legal. Same-compound emergency replacements can
+be introduced later when punctures, damage, or special race-control events are
+modeled explicitly.
+
+## 2. Deterministic lap physics
+
+The current full-race lap calculation is:
 
 ```text
-new_compound.base_time + pit_loss + new_compound.warmup_penalty
+lap_time = track_base_time
+         + shared_fuel_penalty(lap)
+         + compound_pace_offset
+         + alpha * tire_age
+         + beta * tire_age^2
+         + warmup_penalty
 ```
 
-The following racing lap begins with tire age zero on the selected compound.
+Each compound has a different pace offset, linear degradation coefficient,
+quadratic degradation coefficient, and warm-up profile. The quadratic term
+allows degradation to accelerate late in a stint.
 
-## Payoff matrix
+The current pre-race model is deterministic: the same state always produces
+the same lap time. This makes strategies reproducible and permits dynamic
+programming to cache equivalent future states.
 
-At every lap, the action matrix is:
+### Simplified fuel
 
-| First car \ Second car | Stay Out | Pit Medium | Pit Hard |
-|---|---:|---:|---:|
-| **Stay Out** | Continuation game | Medium undercut | Hard undercut |
-| **Pit Medium** | B's best overcut | Both Medium | A Medium/B Hard |
-| **Pit Hard** | B's best overcut | A Hard/B Medium | Both Hard |
+Every car is assumed to start with enough fuel to finish. Fuel quantity is not
+a team decision. One shared time penalty is largest on lap 1 and decreases as
+fuel burns off, so all teams receive the same fuel effect.
 
-Every cell is a complete finish-line prediction, not only the current-lap
-gain. If both pit, the solver carries both selected compounds to the finish.
+### Simplified warm-up
 
-If the second car pits while the first car stays out, the second car's compound
-is fixed by the column. The first car's future schedule is evaluated across
-every remaining stop lap on Medium and Hard.
+Temperature is represented by a discrete compound-specific penalty profile.
+For example, Hard `(1.0, 0.5)` loses one second on its first racing lap and
+half a second on its second. Starting tires are assumed to be prepared and do
+not receive this out-lap penalty.
 
-If the first car pits while the second car stays out, the second car searches
-every future stop lap on both Medium and Hard, including the clean-air benefit,
-and selects its greatest payoff.
+## 3. State and action model
 
-If both stay out, the second car considers every later lap and compound. For
-each candidate, the first car searches every later lap and compound for its
-best defense. This produces
-the continuation value used by the rolling horizon.
-
-## Finish payoff
-
-Let `T_first` and `T_second` be the two simulated remaining race times and `gap` be the second car's
-current deficit:
+The dynamic-programming state stores only information that can change the best
+future strategy:
 
 ```text
-payoff = T_first - (gap + T_second)
+next lap to run
+current physical tire set
+current tire age
+remaining tire-set inventory
+compounds already used
+stops completed
+warm-up profile step
 ```
 
-For example, if the first car needs 100 seconds, the second needs 97 seconds,
-and the second car is two seconds behind, the payoff is `100 - (2 + 97) = +1`:
-the second car wins by one second.
+Accumulated elapsed time is not part of the state. The planner calculates the
+minimum remaining time from the state.
 
-## Backward-induction decision
-
-The game is sequential. The first car reaches the pit decision first. For each
-possible first-car action, the second car observes that action and selects the
-largest payoff in that row:
+The current race actions are:
 
 ```text
-response_value(first action)
-    = maximum payoff across the second car's responses in that row
+Stay Out
+Pit(selected physical tire set)
 ```
 
-The first car anticipates those best responses and selects the row with the
-smallest response value:
+The action generator rejects unavailable or consumed sets, final-lap stops,
+excess stops, and consecutive same-compound stints.
+
+## 4. Pit timing convention
+
+If a car chooses to pit on lap `L`:
+
+1. It completes lap `L` on its old tire.
+2. Pit-lane loss is added to lap `L`.
+3. The selected physical tire set is consumed.
+4. Lap `L + 1` starts on the selected tire at its configured initial age.
+5. The new tire begins at the first step of its warm-up profile.
+
+After every car completes lap `L`, a future multi-car environment will sort
+cumulative elapsed times to determine the order at the start of lap `L + 1`.
+
+## 5. Pre-race dynamic programming
+
+The first planner answers:
+
+> Before lap 1, which starting tire, compound sequence, number of stops, and
+> exact pit laps minimize legal total race time?
+
+For a state `s`, the Bellman recurrence is:
 
 ```text
-decision = minimum across the three first-car row values
+V(s) = minimum over legal actions a (
+           immediate_time(s, a) + V(next_state(s, a))
+       )
 ```
 
-This is `min(first car) max(second car) payoff`. A negative result favors the
-first car; a positive result favors the second car. Exact response ties favor
-staying out because waiting preserves optionality.
+The base case occurs after the final racing lap:
 
-Only when both selected actions are `Stay Out` do both cars run another lap and
-rebuild the matrix. If either car pits, the selected cell supplies both cars'
-current or future stop schedules and the simulation reports the predicted
-finish.
+```text
+V(legal finish)   = 0
+V(illegal finish) = infinity
+```
 
-## Detailed undercut calculation
+A legal finish has zero remaining time because the final lap was already
+charged by the transition into the terminal state. A finish that violates the
+minimum-compound rule receives infinity, causing that entire strategy branch
+to be rejected.
 
-Suppose B chooses `Pit Hard` now:
+The Bellman solver memoizes each immutable state and stores both its minimum
+remaining time and exact best action. Stable action ordering provides
+deterministic tie-breaking. If all continuations are illegal, the state has an
+infinite value and no best action.
 
-1. Simulate B's pit lap and every remaining lap on Hard.
-2. Test A pitting Medium on every future lap.
-3. Test A pitting Hard on every future lap.
-4. For every A response, calculate `T_A - (gap + T_B)`.
-5. A selects the response with the smallest payoff for B.
-6. Store that result in the `A Stay Out / B Pit Hard` cell.
+### Starting-tire optimization
 
-The same process constructs the Medium undercut cell. This preserves A's
-freedom to stop on any remaining lap; there is no artificial five-lap response
-limit.
+The next milestone will:
 
-## Real-race preset: Singapore 2019
+1. Create one lap-1 state for every legal starting tire set.
+2. Run the Bellman solver from each state.
+3. Add no separate starting cost because lap 1 is evaluated normally.
+4. Select the starting state with the lowest legal total time.
 
-The `singapore-2019` preset begins at the start of lap 19, after the first 18
-laps have already happened:
+## 6. How strategies are represented
 
-- Car A: Charles Leclerc;
-- Car B: Sebastian Vettel;
-- 43 laps remaining in the 61-lap race;
-- both on 18-lap-old Soft tires;
-- B approximately 3.502 seconds behind.
+The project distinguishes four related concepts:
 
-In reality Vettel stopped for Hard on lap 19, Leclerc stopped for Hard on lap
-20, and Vettel completed the undercut. Vettel eventually won by 2.641 seconds.
+| Concept | Example | Meaning |
+| --- | --- | --- |
+| Compound family | `Medium -> Hard` | Broad tire sequence and stop count |
+| Exact path | Pit Hard on lap 22 | Complete lap-by-lap decision sequence |
+| Isolated pace window | Laps 20-24 | Nearby stops with similar single-car times |
+| Tactical plan | Undercut on lap 20 | Rival-relative timing and intent |
 
-### How the compound parameters were chosen
+Exact pit timing is always retained. Stops on laps 20 and 24 are not discarded
+as duplicates merely because both produce `Medium -> Hard`.
 
-| Compound | Base | Alpha | Beta | Warm-up |
-|---|---:|---:|---:|---:|
-| Soft | 105.000 s | 0.130 | 0.00600 | 0.5 s |
-| Medium | 105.150 s | 0.050 | 0.00080 | 1.0 s |
-| Hard | 105.400 s | 0.025 | 0.00035 | 1.5 s |
+An undercut or overcut cannot be identified by a single-car planner. It only
+exists relative to a particular rival, current track order, and rival stop:
 
-These are transparent modeling assumptions, not official Pirelli telemetry:
+- **Undercut:** pit before the rival and use fresh-tire pace.
+- **Cover:** respond to the rival's stop to protect track position.
+- **Overcut:** stay out after the rival pits and stop later.
+- **Independent:** stop timing is not primarily a response to that rival.
 
-- Soft at age 18 gives about 109.3 seconds, close to the managed 109-second
-  pre-stop laps in the official analysis.
-- Medium starts 0.15 seconds slower than new Soft and has moderate wear.
-- Hard starts 0.40 seconds slower and has the largest warm-up cost, but its low
-  wear curve gives about 107.0 seconds at age 41. It can therefore model the
-  long final stint without inheriting Soft's unrealistic cliff.
-- The ordering is deliberate: Soft is fastest but fragile, Medium is balanced,
-  and Hard is slowest initially but durable.
+The multi-car game-theory layer will assign these labels. A pace-based pit
+window only says which laps have similar isolated elapsed time; it does not say
+that those laps are tactically equivalent.
 
-The exact coefficients should eventually be estimated from clean,
-fuel-corrected stints. Circuit temperature, driver pace, traffic, and tire set
-condition would all matter in a production model.
+## 7. Replayable race environment
 
-With these assumptions, the solver chooses `Vettel: Pit Hard` on lap 19. It
-predicts Leclerc's strongest defense is to cover with Hard on lap 19, whereas
-Ferrari actually stopped him one lap later. This is a simplified strategic
-comparison rather than an exact pit-wall replay; the real race also included
-traffic, team communication, pace management, and three late safety cars.
+After the pre-race planner is complete, its transitions will become a
+lap-by-lap environment with the following loop:
 
-Sources:
+```text
+environment builds observation
+             |
+             v
+team controller selects an action
+             |
+             v
+environment validates the action
+             |
+             v
+environment resolves physics and events
+             |
+             v
+positions, gaps, tires, and race history update
+```
 
-- [FIA race lap analysis](https://www.fia.com/sites/default/files/2019_15_sgp_f1_r0_timing_racelapanalysis_v01.pdf)
-- [FIA pit-stop summary](https://www.fia.com/sites/default/files/2019_15_sgp_f1_r0_timing_racepitstopsummary_v01.pdf)
-- [Formula 1 race report](https://www.formula1.com/en/latest/article/race-report-highlight-singapore-grand-prix-2019.6dwF1Ea7RzSbwtt8jwKzyZ)
-- [Formula 1 undercut analysis](https://www.formula1.com/en/latest/article/jolyon-palmers-analysis-singapore-and-the-art-of-undercutting.1NgVyVsZnHTDEA9wi0s5lW)
-- [Official Formula 1 result](https://www.formula1.com/en/results/2019/races/1014/singapore/race-result)
+The environment will be the only component allowed to mutate race state. A
+controller proposes an action but cannot directly set its lap time, tire wear,
+position, Safety Car state, or pass outcome.
 
-## Run
+The DP plan will first be replayed by a fixed-plan controller. Replayed total
+time must exactly match the planner before multiple cars are introduced.
+
+## 8. Physical tire age and effective wear
+
+The deterministic planner currently assumes Normal driving, so tire age and
+effective wear are equal. The later environment will separate them:
+
+```text
+physical_tire_age: completed physical laps
+effective_tire_wear: normal-lap-equivalent accumulated wear
+```
+
+Degradation will use effective wear:
+
+```text
+degradation = alpha * effective_tire_wear
+            + beta * effective_tire_wear^2
+```
+
+Driver modes will trade immediate pace against future wear:
+
+| Mode | Example pace effect | Example wear added |
+| --- | ---: | ---: |
+| Conserve | +0.40 s | 0.80 |
+| Normal | 0.00 s | 1.00 |
+| Push | -0.50 s | 1.50 |
+
+Physical age always advances by one completed lap. The selected mode's wear is
+added after timing the current lap, so pushing is faster now but increases
+future degradation.
+
+## 9. Multiple cars and strategy controllers
+
+The first multi-car version will use three cars, representing three teams with
+one car each. Every car will have its own pace, tire inventory, cumulative
+time, position, gaps, and private controller state.
+
+All controllers will implement the same contract:
+
+```text
+public observation -> controller -> structured action
+```
+
+Development will introduce controllers in this order:
+
+1. Fixed pre-race plan
+2. Rule-based adaptive strategy
+3. Game-theory strategy using full-race continuation values
+4. Independent AI team agents
+
+At each relevant pit decision, the game-theory controller will retain exact
+action timing, simulate rival responses, and use the full-race planner for the
+future portion of each choice. This is where undercut, cover, and overcut
+alternatives become meaningful.
+
+## 10. Race-control, traffic, and passing
+
+The environment will be extended in controlled stages:
+
+- `GREEN`, `VSC`, and `SAFETY_CAR` race-control states
+- Reduced pit loss under VSC or Safety Car
+- Field compression and restart behavior
+- Pit-exit traffic and dirty-air loss
+- Catching as a separate process from passing
+- Attacker, defender, DRS, tire, and circuit passing effects
+- Deterministic passing first, followed by seeded probabilities
+- Crashes, retirement, and incident-triggered race control
+
+This keeps strategy consequences inside the environment instead of using a
+fixed traffic penalty or assuming that a faster following car always passes.
+
+## 11. Uncertainty and team knowledge
+
+Pre-race planning uses estimated fixed parameters. The eventual stochastic
+environment will hold hidden actual conditions.
+
+Tire degradation parameters should not be resampled independently every lap.
+Instead, the environment can sample a coherent hidden tire-set or stint curve,
+then add smaller lap-to-lap variation. Track temperature, traffic, pushing,
+and damage can modify wear for explicit physical reasons.
+
+This creates a deliberate information boundary:
+
+- The environment knows the sampled true conditions.
+- A team begins with pre-race estimates.
+- The team observes lap times and public race conditions.
+- The team updates its beliefs and replans.
+
+All random processes will use stored seeds so races can be replayed exactly.
+Monte Carlo evaluation will compare win rate, finish position, gaps, DNF rate,
+variance, action legality, and adaptation quality.
+
+## 12. Independent AI agents
+
+AI agents are the final decision-making layer, not the physics engine. Each
+team agent will receive:
+
+- Its own pre-race plan and private history
+- Public positions, gaps, tire information, and race-control state
+- A validated set of legal actions
+- The same environment interface used by baseline controllers
+
+Agents will not see rival private plans or hidden environment parameters. They
+must return structured actions, while invalid or late outputs receive a
+deterministic fallback. Every observation, response, explanation, validated
+action, and outcome will be logged for course-project evaluation.
+
+## Development phases
+
+| Phase | Purpose | Status |
+| --- | --- | --- |
+| 1 | Deterministic single-car DP planner | Steps 1.1-1.7 complete |
+| 2 | Replayable deterministic environment | Planned |
+| 3 | Three cars and non-LLM controllers | Planned |
+| 4 | VSC and Safety Car states | Planned |
+| 5 | Traffic and overtaking | Planned |
+| 6 | Seeded stochastic evaluation | Planned |
+| 7 | Independent AI team agents | Planned |
+| 8 | Weather and optional extensions | Planned |
+
+The detailed incremental checklist is in `NEXT_STEPS.md`.
+
+## Current source layout
+
+| File | Responsibility |
+| --- | --- |
+| `full_race_models.py` | Configuration, tire inventory, state, and legal actions |
+| `full_race_physics.py` | Fuel, degradation, warm-up, and lap-time calculation |
+| `full_race_transitions.py` | Immutable stay-out and pit transitions |
+| `full_race_terminal.py` | State consistency and terminal legality |
+| `full_race_solver.py` | Memoized Bellman continuation solver |
+| `NEXT_STEPS.md` | Detailed implementation roadmap |
+| `models.py`, `physics.py`, `solver.py` | Original two-car pit-window prototype |
+| `scenarios.py`, `main.py` | Prototype scenarios and command-line runner |
+
+## Current intentional simplifications
+
+- One shared deterministic fuel effect; teams do not choose fuel loads.
+- Discrete warm-up penalties rather than continuous tire temperature.
+- Normal driving only in the Phase 1 planner.
+- Green-flag single-car optimization before traffic and race control.
+- No consecutive same-compound dry stints.
+- No random degradation in the deterministic planner.
+- No starting-tire optimization or full-plan display until Steps 1.8-1.9.
+
+These are staged modeling decisions, not claims about real F1 behavior.
+
+## Original pit-window prototype
+
+The repository still includes the original two-car sequential game. At each
+lap, the first car acts and the second car observes and responds using actions
+`Stay Out`, `Pit Medium`, or `Pit Hard`. Each matrix cell contains a predicted
+finish-line gap rather than an immediate lap gain.
+
+The `singapore-2019` preset starts at lap 19 with Charles Leclerc first and
+Sebastian Vettel second. It was used to develop compound-specific undercut,
+overcut, and backward-induction logic. It remains a useful prototype, but it
+does not yet use the new full-race Bellman planner.
+
+Run it with:
 
 ```bash
 python3 main.py --scenario singapore-2019
 ```
 
-Run the original synthetic defaults with `python3 main.py`. List presets with
-`python3 main.py --list-scenarios` and options with `python3 main.py --help`.
-Individual command-line values can override scenario assumptions.
+List prototype scenarios and options with:
 
-## Test
+```bash
+python3 main.py --list-scenarios
+python3 main.py --help
+```
+
+## Tests
+
+Run the complete test suite with:
 
 ```bash
 python3 -m unittest -v
 ```
 
-## Full-race planner development
-
-Roadmap steps 1.1–1.3 are implemented in `full_race_models.py`: immutable race
-configuration, physical tire-set inventory, a hashable planning state,
-starting-tire selection, and legal `Stay Out`/`Pit(set)` actions. Step 1.4 is
-implemented in `full_race_physics.py`, with pure shared-fuel, degradation,
-warm-up, and lap-time breakdown functions. Step 1.5 is implemented in
-`full_race_transitions.py`: it applies legal stay-out and end-of-lap pit
-actions, returns their immediate cost, and creates the next immutable state.
-Steps 1.6 and 1.7 are implemented in `full_race_terminal.py` and
-`full_race_solver.py`: terminal legality supplies the Bellman base case, and a
-memoized solver calculates the fastest legal continuation and exact next
-action from any valid state. The next milestone is Step 1.8, optimizing across
-starting tire choices. See `NEXT_STEPS.md` for the incremental plan.
-
-### Intentional full-race simplifications
-
-- **Fuel:** every car starts with the same sufficient race fuel. The
-  environment applies one shared lap-dependent time penalty that decreases as
-  the race progresses. Teams cannot choose fuel quantity or fuel strategy.
-- **Tire warm-up:** temperature is not simulated continuously. Each compound
-  uses a discrete per-lap penalty profile, such as Hard `(1.0, 0.5)`, meaning
-  one second is lost on the first out-lap and half a second on the next lap.
-  Starting tires are assumed to be prepared and skip this profile.
-- **Compound changes:** every ordinary dry-weather pit stop must select a
-  different compound from the fitted tire. Consecutive same-compound stints
-  such as Medium to Medium are excluded. A compound may be used again after an
-  intervening compound, such as Medium to Hard to Medium. Damage and
-  race-control exceptions are deferred until those events are modeled.
-
-These assumptions keep the first dynamic-programming state finite and
-inspectable. Car-specific fuel use and continuous tire temperature can be
-added later if they become important to the project experiments.
+The tests cover the original two-car game and the new full-race models,
+physics, transitions, terminal rules, and Bellman solver.
