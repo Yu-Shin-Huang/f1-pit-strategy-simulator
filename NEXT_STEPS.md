@@ -968,47 +968,105 @@ replayable, and produces correct pit-loss and gap transformations.
 
 ### Phase 5: Traffic and overtaking
 
-#### 5.1 Add close-following state
+This phase is deliberately staged. Dirty air, attack behavior, and passing are
+not added to the Phase 1 Bellman planner. First implement deterministic,
+inspectable interactions; introduce pass probability only after catching,
+following, and position changes are correct.
 
-- Define the gap at which cars begin interacting.
-- Apply a track-specific dirty-air penalty.
-- Track time and tire cost while following.
+#### 5.1 Define track interaction parameters
 
-#### 5.2 Add pit-exit traffic
+- Add a following threshold, initially around two seconds.
+- Add a DRS or attack-eligibility threshold, initially around one second.
+- Add track-specific maximum dirty-air pace loss and tire-wear increase.
+- Add expected DRS/attack gain, overtaking difficulty, defending advantage,
+  and number or quality of passing opportunities.
+- Allow tracks to favor the following car through strong DRS and passing zones
+  or favor the leading car through dirty air and defensive track position.
+- Begin with transparent synthetic values rather than claiming calibrated F1
+  measurements.
+
+#### 5.2 Add close-following and dirty-air effects
+
+- Keep clean-air pace as the baseline and apply interaction effects only when
+  the following car is inside the configured threshold.
+- Scale dirty-air strength continuously with gap instead of switching the full
+  penalty on at one boundary.
+- Add the resulting track-specific penalty to the following car's current lap
+  time.
+- Increase its effective tire-wear increment without changing physical tire
+  age.
+- Preserve the separation between physical age, effective wear, and the
+  temporary following penalty.
+- Test that the effect disappears outside the following range and grows as the
+  gap closes.
+
+#### 5.3 Add attack-mode eligibility
+
+- Make `Attack` available only when the following car is close enough to have
+  a realistic passing opportunity; keep `Normal` and `Conserve` separate.
+- Give Attack an immediate pace or energy-deployment benefit, extra effective
+  tire wear, and later an optional energy or error cost.
+- Apply dirty-air loss and Attack benefit together rather than assuming that
+  being within one second automatically produces a faster lap.
+- Treat the first implementation as a whole-lap expected effect; add
+  zone-specific DRS only if the simpler version is insufficient.
+- Do not guarantee a pass merely because Attack is selected.
+
+#### 5.4 Add pit-exit traffic
 
 - Predict rejoin position for each pit action.
 - Identify the car or traffic group immediately ahead.
 - Replace the fixed traffic penalty with simulated following loss.
+- Let predicted dirty-air loss and passing difficulty influence whether clean
+  air makes an undercut or overcut attractive.
 
-#### 5.3 Implement deterministic overtaking
+#### 5.5 Implement deterministic overtaking
 
-- Calculate effective attack from pace, tires, DRS, attacker rating, defender
-  rating, and circuit difficulty.
+- Calculate effective attack from clean-air pace advantage, tire advantage,
+  Attack mode, DRS benefit, attacker rating, defender rating, defending
+  advantage, and circuit difficulty.
 - Compare it with a passing threshold.
 - Swap positions when the threshold is exceeded.
+- Update the post-pass gap and any time cost explicitly.
 - Verify catching and passing are separate processes.
+- Test the same two cars at an attacker-favoring track and a
+  defender-favoring track.
 
-#### 5.4 Implement failed-attempt effects
+#### 5.6 Implement failed-attempt effects
 
 - Apply time loss for unsuccessful attempts.
-- Optionally increase tire wear or temperature cost.
+- Increase effective tire wear and optionally add an energy or error cost.
+- Allow a smaller disturbance to the defending car when appropriate.
 - Prevent impossible repeated passes within one lap.
+- Prevent cost-free Attack on every close-following lap.
 
-#### 5.5 Add probabilistic passing mode
+#### 5.7 Add probabilistic passing mode
 
 - Convert effective attack into a logistic pass probability.
 - Use seeded random draws.
 - Retain deterministic expected-value mode for optimization and testing.
+- Log the input score, probability, random draw, and result for replay and
+  explanation.
+- Keep the probability conditional on being in passing range; do not generate
+  passes between cars that have not first closed the gap.
 
-#### 5.6 Calibrate circuit difficulty
+#### 5.8 Calibrate circuit difficulty
 
 - Begin with transparent synthetic parameters.
-- Later fit passing difficulty and dirty-air effects from historical data.
+- Compare qualitative track profiles such as strong-DRS/low-difficulty and
+  high-dirty-air/high-difficulty circuits.
+- Later fit passing difficulty, DRS benefit, following loss, and dirty-air tire
+  wear from historical close-following and passing data.
+- Perform sensitivity tests so conclusions do not depend on one arbitrary
+  parameter set.
 
 #### Phase 5 completion gate
 
 Phase 5 is complete when a faster car can catch without automatically passing,
-track difficulty changes pass outcomes, and seeded runs are reproducible.
+close following compromises pace and effective tire wear, Attack creates a
+measurable benefit and cost, track characteristics can favor either the
+following or leading car, failed attempts have consequences, and seeded pass
+outcomes are reproducible.
 
 ### Phase 6: Stochastic evaluation
 
