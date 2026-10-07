@@ -791,12 +791,24 @@ solver evaluates every starting state, retains all three comparisons, ignores
 infinite illegal results when selecting the winner, and uses canonical set-ID
 order for deterministic exact ties.
 
-#### 1.9 Recover and display the best strategy
+#### 1.9 Recover and display the best strategy — Complete
 
 - Store the best action for each visited state.
 - Follow the stored policy from lap 1 to the finish.
 - Produce stints, compounds, pit laps, stint lengths, and stop count.
 - Report total race time, pit loss, and estimated degradation loss.
+
+Implemented in `full_race_plan.py`. Policy recovery follows the already-solved
+Bellman actions forward without re-optimizing them. It reconstructs and ranks
+the best conditional plan for each starting compound, preserves exact lap and
+physical-set choices, extracts pit stops and stints, and reports additive base,
+fuel, compound, degradation, warm-up, and pit-loss components.
+
+Every recovered plan is checked against its Bellman value and legal terminal
+state. The formatter shows all three starting-compound comparisons and a full
+lap-by-lap account of the overall winner. These are three conditional optima,
+not yet the globally best `K` paths; that broader alternative search remains
+in Phase 2.6.
 
 #### 1.10 Validate against exhaustive search
 

@@ -1,0 +1,98 @@
+import unittest
+from dataclasses import replace
+
+from full_race_models import CompoundModel, Pit, StayOut
+from full_race_optimizer import FullRaceOptimizer
+from full_race_plan import format_plan_comparison, recover_all_plans
+from models import TireCompound
+from test_full_race_solver import tied_three_lap_config
+
+
+class PlanRecoveryTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.optimizer = FullRaceOptimizer(tied_three_lap_config())
+        self.optimization = self.optimizer.optimize_starting_tire()
+        self.comparison = recover_all_plans(self.optimizer, self.optimization)
+
+    def test_all_three_conditional_starting_plans_are_recovered(self) -> None:
+        self.assertEqual(len(self.comparison.plans), 3)
+        self.assertEqual(
+            {plan.starting_compound for plan in self.comparison.plans},
+            set(TireCompound),
+        )
+
+    def test_equal_plans_preserve_canonical_starting_order(self) -> None:
+        self.assertEqual(
+            tuple(plan.starting_tire_set_id for plan in self.comparison.plans),
+            ("H1", "M1", "S1"),
+        )
+        self.assertEqual(self.comparison.best_plan.starting_tire_set_id, "H1")
+
+    def test_exact_policy_and_pit_convention_are_recovered(self) -> None:
+        plan = self.comparison.best_plan
+        self.assertEqual(len(plan.laps), 3)
+        self.assertEqual(plan.laps[0].action, StayOut())
+        self.assertEqual(plan.laps[1].action, Pit("M1"))
+        self.assertEqual(plan.laps[1].tire_set_id, "H1")
+        self.assertEqual(plan.laps[2].tire_set_id, "M1")
+        self.assertEqual(plan.pit_laps, (2,))
+        self.assertEqual(plan.pit_stops[0].new_tire_starts_on_lap, 3)
+
+    def test_stint_boundaries_and_tire_ages_are_correct(self) -> None:
+        first, second = self.comparison.best_plan.stints
+        self.assertEqual(
+            (first.start_lap, first.end_lap, first.laps_completed), (1, 2, 2)
+        )
+        self.assertEqual((first.initial_tire_age, first.final_tire_age), (0, 2))
+        self.assertEqual(
+            (second.start_lap, second.end_lap, second.laps_completed), (3, 3, 1)
+        )
+        self.assertEqual((second.initial_tire_age, second.final_tire_age), (0, 1))
+
+    def test_time_breakdown_matches_bellman_value(self) -> None:
+        plan = self.comparison.best_plan
+        self.assertEqual(plan.predicted_total_time, 305.0)
+        self.assertEqual(plan.time_summary.track_base_time, 300.0)
+        self.assertEqual(plan.time_summary.pit_loss, 5.0)
+        self.assertEqual(plan.time_summary.total_time, plan.predicted_total_time)
+        self.assertEqual(plan.laps[-1].cumulative_time, plan.predicted_total_time)
+
+    def test_starting_warmup_is_waived_and_pitted_tire_warms_up(self) -> None:
+        config = tied_three_lap_config()
+        models = tuple(
+            CompoundModel(
+                model.compound,
+                model.pace_offset,
+                model.alpha,
+                model.beta,
+                (1.0,),
+            )
+            for model in config.compound_models
+        )
+        optimizer = FullRaceOptimizer(replace(config, compound_models=models))
+        comparison = recover_all_plans(optimizer)
+        for plan in comparison.plans:
+            self.assertEqual(plan.laps[0].time_breakdown.warmup_loss, 0.0)
+            self.assertEqual(plan.stints[1].warmup_loss, 1.0)
+
+    def test_recovery_is_deterministic_and_does_not_mutate_inputs(self) -> None:
+        config_snapshot = self.optimizer.config
+        optimization_snapshot = self.optimization
+        second = recover_all_plans(self.optimizer, self.optimization)
+        self.assertEqual(second, self.comparison)
+        self.assertEqual(self.optimizer.config, config_snapshot)
+        self.assertEqual(self.optimization, optimization_snapshot)
+
+    def test_formatter_contains_comparison_strategy_and_timing(self) -> None:
+        output = format_plan_comparison(self.comparison)
+        self.assertIn("FULL-RACE STARTING STRATEGY COMPARISON", output)
+        self.assertIn("Start Hard (H1)", output)
+        self.assertIn("Strategy: Hard -> Medium", output)
+        self.assertIn("Pit lap 2", output)
+        self.assertIn("new tire starts lap 3", output)
+        self.assertIn("Time breakdown", output)
+        self.assertIn("Total:            305.000 s", output)
+
+
+if __name__ == "__main__":
+    unittest.main()

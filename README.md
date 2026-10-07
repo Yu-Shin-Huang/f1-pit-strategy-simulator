@@ -14,8 +14,9 @@ interface.
 
 The project is currently building the deterministic single-car pre-race
 planner. Race models, lap physics, immutable transitions, terminal legality,
-the memoized Bellman solver, and starting-tire optimization are implemented.
-The next step is to recover and display the complete optimal strategy.
+the memoized Bellman solver, starting-tire optimization, and complete plan
+recovery are implemented. The next step is to validate the planner against
+independent exhaustive search on small races.
 
 ## High-level system
 
@@ -216,6 +217,16 @@ The multi-car game-theory layer will assign these labels. A pace-based pit
 window only says which laps have similar isolated elapsed time; it does not say
 that those laps are tactically equivalent.
 
+### Recovered Phase 1 plans
+
+The planner follows the cached Bellman policy for all three starting choices
+and produces one conditional optimum for starting Soft, Medium, and Hard. It
+ranks those plans, marks the overall winner, and reports exact lap actions,
+physical tire sets, pit laps, stint boundaries, tire ages, cumulative times,
+and an additive physics breakdown. These three results are not yet the global
+best three paths because two near-optimal paths may share one starting
+compound; the best-`K` extension remains planned for Phase 2.
+
 ## 7. Replayable race environment
 
 After the pre-race planner is complete, its transitions will become a
@@ -353,7 +364,7 @@ action, and outcome will be logged for course-project evaluation.
 
 | Phase | Purpose | Status |
 | --- | --- | --- |
-| 1 | Deterministic single-car DP planner | Steps 1.1-1.8 complete |
+| 1 | Deterministic single-car DP planner | Steps 1.1-1.9 complete |
 | 2 | Replayable deterministic environment | Planned |
 | 3 | Three cars and non-LLM controllers | Planned |
 | 4 | VSC and Safety Car states | Planned |
@@ -374,6 +385,7 @@ The detailed incremental checklist is in `NEXT_STEPS.md`.
 | `full_race_terminal.py` | State consistency and terminal legality |
 | `full_race_solver.py` | Memoized Bellman continuation solver |
 | `full_race_optimizer.py` | Compare and select prepared starting tire sets |
+| `full_race_plan.py` | Recover, validate, rank, and format complete plans |
 | `NEXT_STEPS.md` | Detailed implementation roadmap |
 | `models.py`, `physics.py`, `solver.py` | Original two-car pit-window prototype |
 | `scenarios.py`, `main.py` | Prototype scenarios and command-line runner |
@@ -388,7 +400,8 @@ The detailed incremental checklist is in `NEXT_STEPS.md`.
 - Green-flag single-car optimization before traffic and race control.
 - No consecutive same-compound dry stints.
 - No random degradation in the deterministic planner.
-- No complete plan reconstruction or display until Step 1.9.
+- Three conditional starting-compound optima, but not yet the global best `K`
+  exact strategy paths.
 
 These are staged modeling decisions, not claims about real F1 behavior.
 
