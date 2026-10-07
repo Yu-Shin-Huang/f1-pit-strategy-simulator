@@ -14,8 +14,8 @@ interface.
 
 The project is currently building the deterministic single-car pre-race
 planner. Race models, lap physics, immutable transitions, terminal legality,
-and the memoized Bellman solver are implemented. The next step is to optimize
-across every legal starting tire.
+the memoized Bellman solver, and starting-tire optimization are implemented.
+The next step is to recover and display the complete optimal strategy.
 
 ## High-level system
 
@@ -181,12 +181,14 @@ infinite value and no best action.
 
 ### Starting-tire optimization
 
-The next milestone will:
+The implemented starting optimizer:
 
-1. Create one lap-1 state for every legal starting tire set.
-2. Run the Bellman solver from each state.
-3. Add no separate starting cost because lap 1 is evaluated normally.
-4. Select the starting state with the lowest legal total time.
+1. Requires one available new Soft, Medium, and Hard set for Phase 1.
+2. Creates one lap-1 state for every legal starting tire set.
+3. Uses formation-lap preparation to waive starting-tire warm-up penalties.
+4. Runs one shared Bellman solver from all three initial states.
+5. Adds no separate starting cost because lap 1 is evaluated normally.
+6. Retains every comparison and selects the lowest finite total time.
 
 ## 6. How strategies are represented
 
@@ -351,7 +353,7 @@ action, and outcome will be logged for course-project evaluation.
 
 | Phase | Purpose | Status |
 | --- | --- | --- |
-| 1 | Deterministic single-car DP planner | Steps 1.1-1.7 complete |
+| 1 | Deterministic single-car DP planner | Steps 1.1-1.8 complete |
 | 2 | Replayable deterministic environment | Planned |
 | 3 | Three cars and non-LLM controllers | Planned |
 | 4 | VSC and Safety Car states | Planned |
@@ -371,6 +373,7 @@ The detailed incremental checklist is in `NEXT_STEPS.md`.
 | `full_race_transitions.py` | Immutable stay-out and pit transitions |
 | `full_race_terminal.py` | State consistency and terminal legality |
 | `full_race_solver.py` | Memoized Bellman continuation solver |
+| `full_race_optimizer.py` | Compare and select prepared starting tire sets |
 | `NEXT_STEPS.md` | Detailed implementation roadmap |
 | `models.py`, `physics.py`, `solver.py` | Original two-car pit-window prototype |
 | `scenarios.py`, `main.py` | Prototype scenarios and command-line runner |
@@ -380,10 +383,12 @@ The detailed incremental checklist is in `NEXT_STEPS.md`.
 - One shared deterministic fuel effect; teams do not choose fuel loads.
 - Discrete warm-up penalties rather than continuous tire temperature.
 - Normal driving only in the Phase 1 planner.
+- Exactly one available new Soft, Medium, and Hard set in the Phase 1
+  starting optimizer.
 - Green-flag single-car optimization before traffic and race control.
 - No consecutive same-compound dry stints.
 - No random degradation in the deterministic planner.
-- No starting-tire optimization or full-plan display until Steps 1.8-1.9.
+- No complete plan reconstruction or display until Step 1.9.
 
 These are staged modeling decisions, not claims about real F1 behavior.
 

@@ -773,12 +773,23 @@ the base case, exposes cache statistics, and preserves stable action ordering
 for equal-time choices. It deliberately returns one best continuation for now;
 exact alternative paths are added in Phase 2 without discarding pit timing.
 
-#### 1.8 Optimize the starting compound
+#### 1.8 Optimize the starting compound — Complete
 
 - Create an initial state for every legal starting tire set.
 - Consume the selected starting set.
 - Run the Bellman function from each initial state.
 - Select the starting tire with the lowest total race time.
+
+Implemented in `full_race_optimizer.py`. The initial Phase 1 inventory is
+restricted to exactly one available new set of each dry compound: one Soft,
+one Medium, and one Hard. The underlying tire models retain support for used
+and additional physical sets so this restriction can be relaxed later.
+
+All three starting sets are prepared during the formation lap and therefore
+begin fully warm; no warm-up penalty is charged on lap 1. One shared Bellman
+solver evaluates every starting state, retains all three comparisons, ignores
+infinite illegal results when selecting the winner, and uses canonical set-ID
+order for deterministic exact ties.
 
 #### 1.9 Recover and display the best strategy
 
