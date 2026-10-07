@@ -15,8 +15,9 @@ interface.
 The project is currently building the deterministic single-car pre-race
 planner. Race models, lap physics, immutable transitions, terminal legality,
 the memoized Bellman solver, starting-tire optimization, and complete plan
-recovery are implemented. The next step is to validate the planner against
-independent exhaustive search on small races.
+recovery are implemented and independently verified against exhaustive search
+on small races. Phase 1 is complete; the next work begins Phase 2 by creating
+a replayable deterministic race environment.
 
 ## High-level system
 
@@ -227,6 +228,16 @@ and an additive physics breakdown. These three results are not yet the global
 best three paths because two near-optimal paths may share one starting
 compound; the best-`K` extension remains planned for Phase 2.
 
+### Independent exhaustive validation
+
+For races of at most six laps, a separate depth-first enumerator evaluates
+every legal exact action sequence without Bellman values or memoization. It
+compares the fastest time and exact path against Bellman for each starting
+compound and for the overall winner. The six-lap guard prevents accidentally
+running exponential enumeration on a full Grand Prix. Validation reports also
+record the number of legal strategies, Bellman evaluated states, and cache
+hits.
+
 ## 7. Replayable race environment
 
 After the pre-race planner is complete, its transitions will become a
@@ -364,7 +375,7 @@ action, and outcome will be logged for course-project evaluation.
 
 | Phase | Purpose | Status |
 | --- | --- | --- |
-| 1 | Deterministic single-car DP planner | Steps 1.1-1.9 complete |
+| 1 | Deterministic single-car DP planner | Complete (Steps 1.1-1.10) |
 | 2 | Replayable deterministic environment | Planned |
 | 3 | Three cars and non-LLM controllers | Planned |
 | 4 | VSC and Safety Car states | Planned |
@@ -386,6 +397,7 @@ The detailed incremental checklist is in `NEXT_STEPS.md`.
 | `full_race_solver.py` | Memoized Bellman continuation solver |
 | `full_race_optimizer.py` | Compare and select prepared starting tire sets |
 | `full_race_plan.py` | Recover, validate, rank, and format complete plans |
+| `full_race_validation.py` | Exhaustively verify small-race Bellman results |
 | `NEXT_STEPS.md` | Detailed implementation roadmap |
 | `models.py`, `physics.py`, `solver.py` | Original two-car pit-window prototype |
 | `scenarios.py`, `main.py` | Prototype scenarios and command-line runner |

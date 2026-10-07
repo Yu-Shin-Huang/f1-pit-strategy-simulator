@@ -810,7 +810,7 @@ lap-by-lap account of the overall winner. These are three conditional optima,
 not yet the globally best `K` paths; that broader alternative search remains
 in Phase 2.6.
 
-#### 1.10 Validate against exhaustive search
+#### 1.10 Validate against exhaustive search — Complete
 
 - Build three- to six-lap test races.
 - Enumerate every legal strategy without dynamic programming.
@@ -818,11 +818,24 @@ in Phase 2.6.
 - Add hand-calculated tests for starting-tire and stop-lap decisions.
 - Measure cache hits and number of evaluated states.
 
+Implemented in `full_race_validation.py`. For races of at most six laps, a
+separate depth-first enumerator visits every legal exact action path without
+memoization or Bellman continuation values. It discards rule-breaking terminal
+finishes, preserves deterministic action order, and compares the exhaustive
+best time and exact action sequence with Bellman for every starting compound
+and for the overall starting-tire winner.
+
+The validation report records legal strategy counts, Bellman evaluated states,
+and cache hits. Tests cover hand-calculated timing, race lengths three through
+six, nontrivial compound degradation and warm-up, illegal terminal paths, the
+exponential-run safety limit, deterministic exact paths, and immutability.
+
 #### Phase 1 completion gate
 
-Phase 1 is complete when the planner selects the correct legal strategy for
-all small exhaustive test races and returns a reproducible full-race plan from
-lap 1 without modifying the existing two-car simulator.
+Phase 1 is complete. The planner selects the same legal strategy as independent
+exhaustive search for all tested three- to six-lap races, returns reproducible
+conditional plans from lap 1, and leaves the existing two-car simulator
+unchanged.
 
 ### Phase 2: Full deterministic environment
 
