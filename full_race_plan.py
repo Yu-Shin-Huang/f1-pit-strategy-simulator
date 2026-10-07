@@ -282,7 +282,10 @@ def _action_label(action: RaceAction) -> str:
     return f"Pit {action.set_id}"
 
 
-def format_plan_comparison(comparison: FullRacePlanComparison) -> str:
+def format_plan_comparison(
+    comparison: FullRacePlanComparison,
+    include_lap_by_lap: bool = True,
+) -> str:
     """Return a deterministic human-readable summary of all recovered plans."""
     lines = ["FULL-RACE STARTING STRATEGY COMPARISON", ""]
     best_time = comparison.best_plan.predicted_total_time
@@ -330,14 +333,14 @@ def format_plan_comparison(comparison: FullRacePlanComparison) -> str:
             f"  Warm-up:          {best.time_summary.warmup_loss:.3f} s",
             f"  Pit loss:         {best.time_summary.pit_loss:.3f} s",
             f"  Total:            {best.predicted_total_time:.3f} s",
-            "",
-            "Lap-by-lap policy",
         ]
     )
-    for lap in best.laps:
-        lines.append(
-            f"  Lap {lap.lap}: {lap.compound.value} {lap.tire_set_id}, "
-            f"age {lap.tire_age_at_start}, {_action_label(lap.action)}, "
-            f"{lap.total_time:.3f} s"
-        )
+    if include_lap_by_lap:
+        lines.extend(["", "Lap-by-lap policy"])
+        for lap in best.laps:
+            lines.append(
+                f"  Lap {lap.lap}: {lap.compound.value} {lap.tire_set_id}, "
+                f"age {lap.tire_age_at_start}, {_action_label(lap.action)}, "
+                f"{lap.total_time:.3f} s"
+            )
     return "\n".join(lines)

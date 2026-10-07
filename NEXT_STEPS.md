@@ -837,6 +837,15 @@ exhaustive search for all tested three- to six-lap races, returns reproducible
 conditional plans from lap 1, and leaves the existing two-car simulator
 unchanged.
 
+The completed planner is also exercised on a 61-lap historical case in
+`full_race_scenarios.py`. The 2019 Singapore green-flag model selects
+Hard-to-Medium with a lap-36 stop when the starting tire is free. Conditional
+on the historical Soft start, it selects Soft-to-Hard with a lap-18 stop,
+compared with Vettel's lap-19 and Leclerc's lap-20 stops. This full-distance
+case uses Bellman memoization, not exponential exhaustive enumeration, and is
+explicitly documented as a simplified counterfactual without traffic or race
+control.
+
 ### Phase 2: Full deterministic environment
 
 #### 2.1 Create a lap-by-lap environment

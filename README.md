@@ -238,6 +238,54 @@ running exponential enumeration on a full Grand Prix. Validation reports also
 record the number of legal strategies, Bellman evaluated states, and cache
 hits.
 
+## Historical full-distance case: Singapore 2019
+
+The first full-distance scenario is a deterministic green-flag model of the
+61-lap 2019 Singapore Grand Prix. Official records show Vettel stopping on lap
+19, Leclerc stopping on lap 20, and Vettel winning; the leading group used the
+Soft-to-Hard family.
+
+Run the concise full-race comparison with:
+
+```bash
+python3 full_race_main.py --scenario singapore-2019-full-race
+```
+
+Add every lap of the winning policy with:
+
+```bash
+python3 full_race_main.py --scenario singapore-2019-full-race --lap-by-lap
+```
+
+The current model produces:
+
+| Starting tire | Conditional optimal family | Pit lap | Predicted time |
+| --- | --- | ---: | ---: |
+| Hard | Hard -> Medium | 36 | 6559.588 s |
+| Medium | Medium -> Hard | 25 | 6560.189 s |
+| Soft | Soft -> Hard | 18 | 6567.625 s |
+
+The unconstrained counterfactual therefore selects Hard-to-Medium. Conditional
+on the historically used Soft start, it selects Soft-to-Hard and stops on lap
+18, close to the observed lap-19/lap-20 window. This comparison is more useful
+than forcing the model to reproduce history: the Hard-start result exposes the
+importance of future start rules, track position, traffic, dirty air,
+overtaking difficulty, and Safety Cars.
+
+Race distance, classification, and pit laps come from official F1 and FIA
+records. The base time, fuel effect, net pit loss, degradation coefficients,
+and warm-up profiles are transparent estimates informed by the official lap
+analysis, not official Pirelli or team telemetry. The modeled total excludes
+race-control and traffic effects and should not be compared directly with the
+classified elapsed time.
+
+Sources:
+
+- [Official F1 race result](https://www.formula1.com/en/results/2019/races/1014/singapore/race-result)
+- [Official FIA pit-stop summary](https://www.fia.com/sites/default/files/2019_15_sgp_f1_r0_timing_racepitstopsummary_v01.pdf)
+- [Official FIA race lap analysis](https://www.fia.com/sites/default/files/2019_15_sgp_f1_r0_timing_racelapanalysis_v01.pdf)
+- [F1 team reports confirming the Soft-Hard leading strategy](https://www.formula1.com/en/latest/article/what-the-teams-said-race-day-in-singapore-2019.4rRz5ZFx22xuAL6AeirgNK.4rRz5ZFx22xuAL6AeirgNK)
+
 ## 7. Replayable race environment
 
 After the pre-race planner is complete, its transitions will become a
@@ -398,6 +446,8 @@ The detailed incremental checklist is in `NEXT_STEPS.md`.
 | `full_race_optimizer.py` | Compare and select prepared starting tire sets |
 | `full_race_plan.py` | Recover, validate, rank, and format complete plans |
 | `full_race_validation.py` | Exhaustively verify small-race Bellman results |
+| `full_race_scenarios.py` | Historical full-distance inputs and source notes |
+| `full_race_main.py` | Command-line runner for the full-race planner |
 | `NEXT_STEPS.md` | Detailed implementation roadmap |
 | `models.py`, `physics.py`, `solver.py` | Original two-car pit-window prototype |
 | `scenarios.py`, `main.py` | Prototype scenarios and command-line runner |
