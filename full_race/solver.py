@@ -3,18 +3,18 @@
 import math
 from dataclasses import dataclass
 
-from full_race_models import (
+from full_race.models import (
     FullRaceConfig,
     RaceAction,
     StrategyState,
     legal_race_actions,
 )
-from full_race_terminal import (
+from full_race.terminal import (
     is_terminal,
     terminal_future_cost,
     validate_state_consistency,
 )
-from full_race_transitions import transition
+from full_race.transitions import transition
 
 
 @dataclass(frozen=True)

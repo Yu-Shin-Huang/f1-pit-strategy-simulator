@@ -3,7 +3,7 @@
 import math
 from dataclasses import dataclass
 
-from full_race_models import (
+from full_race.models import (
     FullRaceConfig,
     RaceAction,
     SelectStartingTire,
@@ -11,7 +11,7 @@ from full_race_models import (
     create_initial_state,
     legal_starting_actions,
 )
-from full_race_solver import FullRaceStrategySolver
+from full_race.solver import FullRaceStrategySolver
 from models import TireCompound
 
 

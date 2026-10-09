@@ -3,15 +3,15 @@
 import math
 from dataclasses import dataclass
 
-from full_race_models import Pit, RaceAction, StayOut, StrategyState
-from full_race_optimizer import (
+from full_race.models import Pit, RaceAction, StayOut, StrategyState
+from full_race.optimizer import (
     FullRaceOptimizer,
     StartingTireOptimization,
     StartingTireOption,
 )
-from full_race_physics import LapTimeBreakdown
-from full_race_terminal import is_terminal, terminal_future_cost
-from full_race_transitions import transition
+from full_race.physics import LapTimeBreakdown
+from full_race.terminal import is_terminal, terminal_future_cost
+from full_race.transitions import transition
 from models import TireCompound
 
 

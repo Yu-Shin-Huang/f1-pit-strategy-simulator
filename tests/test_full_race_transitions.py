@@ -1,7 +1,7 @@
 import unittest
 from dataclasses import replace
 
-from full_race_models import (
+from full_race.models import (
     Pit,
     RaceRules,
     SelectStartingTire,
@@ -9,10 +9,10 @@ from full_race_models import (
     create_initial_state,
     legal_race_actions,
 )
-from full_race_physics import calculate_lap_time
-from full_race_transitions import advance_warmup_step, transition
+from full_race.physics import calculate_lap_time
+from full_race.transitions import advance_warmup_step, transition
 from models import TireCompound
-from test_full_race_models import sample_config
+from tests.test_full_race_models import sample_config
 
 
 class WarmupTransitionTests(unittest.TestCase):

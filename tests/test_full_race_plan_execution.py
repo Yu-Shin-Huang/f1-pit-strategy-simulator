@@ -1,13 +1,13 @@
 import unittest
 
-from full_race_optimizer import FullRaceOptimizer
-from full_race_plan import recover_all_plans
-from full_race_plan_execution import (
+from full_race.optimizer import FullRaceOptimizer
+from full_race.plan import recover_all_plans
+from full_race.plan_execution import (
     execute_plan_comparison_in_environment,
     execute_plan_in_environment,
 )
-from full_race_scenarios import SINGAPORE_2019_FULL_RACE
-from test_full_race_solver import tied_three_lap_config
+from full_race.scenarios import SINGAPORE_2019_FULL_RACE
+from tests.test_full_race_solver import tied_three_lap_config
 
 
 class PlanEnvironmentExecutionTests(unittest.TestCase):

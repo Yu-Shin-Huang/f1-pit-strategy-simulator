@@ -249,13 +249,13 @@ Soft-to-Hard family.
 Run the concise full-race comparison with:
 
 ```bash
-python3 full_race_main.py --scenario singapore-2019-full-race
+python3 -m full_race --scenario singapore-2019-full-race
 ```
 
 Add every lap of the winning policy with:
 
 ```bash
-python3 full_race_main.py --scenario singapore-2019-full-race --lap-by-lap
+python3 -m full_race --scenario singapore-2019-full-race --lap-by-lap
 ```
 
 The current model produces:
@@ -452,21 +452,13 @@ The detailed incremental checklist is in `NEXT_STEPS.md`.
 
 ## Current source layout
 
-| File | Responsibility |
+| Location | Responsibility |
 | --- | --- |
-| `full_race_models.py` | Configuration, tire inventory, state, and legal actions |
-| `full_race_physics.py` | Fuel, degradation, warm-up, and lap-time calculation |
-| `full_race_transitions.py` | Immutable stay-out and pit transitions |
-| `full_race_terminal.py` | State consistency and terminal legality |
-| `full_race_solver.py` | Memoized Bellman continuation solver |
-| `full_race_optimizer.py` | Compare and select prepared starting tire sets |
-| `full_race_plan.py` | Recover, validate, rank, and format complete plans |
-| `full_race_validation.py` | Exhaustively verify small-race Bellman results |
-| `full_race_scenarios.py` | Historical full-distance inputs and source notes |
-| `full_race_main.py` | Command-line runner for the full-race planner |
-| `full_race_environment.py` | Authoritative lap execution and filtered observations |
-| `full_race_controllers.py` | Fixed-plan controller and deviation checks |
-| `full_race_plan_execution.py` | Verify plans execute exactly in the environment |
+| `full_race/models.py`, `physics.py`, `transitions.py`, `terminal.py` | Race data, lap physics, and state changes |
+| `full_race/solver.py`, `optimizer.py`, `plan.py`, `validation.py` | Bellman optimization, plan recovery, and independent validation |
+| `full_race/environment.py`, `controllers.py`, `plan_execution.py` | Race execution, controller decisions, and plan checks |
+| `full_race/scenarios.py`, `__main__.py` | Historical inputs and the `python3 -m full_race` runner |
+| `tests/` | Unit, integration, historical-scenario, and exhaustive-search tests |
 | `NEXT_STEPS.md` | Detailed implementation roadmap |
 | `models.py`, `physics.py`, `solver.py` | Original two-car pit-window prototype |
 | `scenarios.py`, `main.py` | Prototype scenarios and command-line runner |

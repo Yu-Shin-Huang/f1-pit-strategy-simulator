@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from full_race_models import CompoundModel, FullRaceConfig, StrategyState
+from full_race.models import CompoundModel, FullRaceConfig, StrategyState
 
 
 @dataclass(frozen=True)

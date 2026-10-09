@@ -2,9 +2,9 @@
 
 import argparse
 
-from full_race_optimizer import FullRaceOptimizer
-from full_race_plan import format_plan_comparison, recover_all_plans
-from full_race_scenarios import FULL_RACE_SCENARIOS, get_full_race_scenario
+from full_race.optimizer import FullRaceOptimizer
+from full_race.plan import format_plan_comparison, recover_all_plans
+from full_race.scenarios import FULL_RACE_SCENARIOS, get_full_race_scenario
 
 
 def build_parser() -> argparse.ArgumentParser:

@@ -1,18 +1,18 @@
 import unittest
 from dataclasses import replace
 
-from full_race_models import (
+from full_race.models import (
     CompoundModel,
     SelectStartingTire,
     StayOut,
     create_initial_state,
 )
-from full_race_validation import (
+from full_race.validation import (
     enumerate_legal_strategies,
     validate_bellman_against_exhaustive,
 )
 from models import TireCompound
-from test_full_race_solver import tied_three_lap_config
+from tests.test_full_race_solver import tied_three_lap_config
 
 
 class ExhaustiveEnumerationTests(unittest.TestCase):

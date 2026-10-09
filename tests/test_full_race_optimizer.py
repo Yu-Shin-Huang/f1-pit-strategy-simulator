@@ -1,10 +1,10 @@
 import unittest
 from dataclasses import replace
 
-from full_race_models import CompoundModel, TireSet
-from full_race_optimizer import FullRaceOptimizer, validate_phase_one_inventory
+from full_race.models import CompoundModel, TireSet
+from full_race.optimizer import FullRaceOptimizer, validate_phase_one_inventory
 from models import TireCompound
-from test_full_race_solver import tied_three_lap_config
+from tests.test_full_race_solver import tied_three_lap_config
 
 
 class PhaseOneInventoryTests(unittest.TestCase):

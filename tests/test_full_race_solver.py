@@ -2,7 +2,7 @@ import math
 import unittest
 from dataclasses import replace
 
-from full_race_models import (
+from full_race.models import (
     CompoundModel,
     FullRaceConfig,
     Pit,
@@ -12,7 +12,7 @@ from full_race_models import (
     TireSet,
     create_initial_state,
 )
-from full_race_solver import FullRaceStrategySolver
+from full_race.solver import FullRaceStrategySolver
 from models import TireCompound
 
 

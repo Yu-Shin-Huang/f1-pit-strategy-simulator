@@ -3,15 +3,15 @@
 import math
 from dataclasses import dataclass
 
-from full_race_controllers import FixedPlanController
-from full_race_environment import (
+from full_race.controllers import FixedPlanController
+from full_race.environment import (
     CarPerformanceParameters,
     EnvironmentResult,
     FullRaceEnvironment,
 )
-from full_race_models import FullRaceConfig, create_initial_state
-from full_race_plan import FullRacePlan, FullRacePlanComparison
-from full_race_transitions import transition
+from full_race.models import FullRaceConfig, create_initial_state
+from full_race.plan import FullRacePlan, FullRacePlanComparison
+from full_race.transitions import transition
 
 
 class PlanExecutionError(AssertionError):

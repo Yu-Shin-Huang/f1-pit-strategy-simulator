@@ -2,7 +2,7 @@
 
 import math
 
-from full_race_models import FullRaceConfig, StrategyState
+from full_race.models import FullRaceConfig, StrategyState
 
 
 def validate_state_consistency(

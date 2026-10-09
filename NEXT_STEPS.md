@@ -676,7 +676,7 @@ beyond a strong deterministic base strategy.
 - Add a hashable tire inventory suitable for dynamic-programming cache keys.
 - Validate impossible inputs such as negative tire age or an empty inventory.
 
-Implemented in `full_race_models.py`. Fuel is a shared environment input named
+Implemented in `full_race/models.py`. Fuel is a shared environment input named
 `lap_1_fuel_time_loss`; it is identical for every car and is not part of an
 individual strategy state. Fuel quantity is not chosen by teams.
 
@@ -711,7 +711,7 @@ environment explicitly models the event that justifies them.
 - Keep this physics independent of the planner.
 - Add unit tests with hand-calculated lap times.
 
-Implemented in `full_race_physics.py`. It returns an inspectable breakdown of
+Implemented in `full_race/physics.py`. It returns an inspectable breakdown of
 track base time, shared fuel loss, compound offset, degradation, and warm-up.
 Pit loss and state mutation remain reserved for Step 1.5.
 
@@ -724,7 +724,7 @@ Pit loss and state mutation remain reserved for Step 1.5.
 - Begin the following lap on the new tire at age zero.
 - Add transition tests for lap, tire age, inventory, stops, and compounds used.
 
-Implemented in `full_race_transitions.py`. Every transition returns both an
+Implemented in `full_race/transitions.py`. Every transition returns both an
 inspectable immediate-time result and a new immutable planning state. A pit
 decision on lap `L` completes lap `L` on the old tire, adds pit-lane loss to
 that lap, consumes the selected physical tire set, and starts lap `L + 1` on
@@ -753,7 +753,7 @@ stop count. Illegal actions are rejected through the shared legal-action rules.
 - Keep terminal classification separate from action generation and lap
   physics, with focused tests for legal, illegal, and non-terminal states.
 
-Implemented in `full_race_terminal.py`. Configuration-specific validation
+Implemented in `full_race/terminal.py`. Configuration-specific validation
 rejects impossible tire, inventory, age, warm-up, compound, stop-count, and lap
 states. A legal finish returns zero future cost; a completed strategy that
 misses the minimum-compound rule returns infinity.
@@ -766,7 +766,7 @@ misses the minimum-compound rule returns infinity.
 - Cache the result for every state.
 - Use deterministic tie-breaking so repeated runs return the same plan.
 
-Implemented in `full_race_solver.py`. Each solver instance owns one race
+Implemented in `full_race/solver.py`. Each solver instance owns one race
 configuration and a state-to-result cache. It stores the minimum remaining
 time and exact best action for every visited state, uses terminal legality as
 the base case, exposes cache statistics, and preserves stable action ordering
@@ -780,7 +780,7 @@ exact alternative paths are added in Phase 2 without discarding pit timing.
 - Run the Bellman function from each initial state.
 - Select the starting tire with the lowest total race time.
 
-Implemented in `full_race_optimizer.py`. The initial Phase 1 inventory is
+Implemented in `full_race/optimizer.py`. The initial Phase 1 inventory is
 restricted to exactly one available new set of each dry compound: one Soft,
 one Medium, and one Hard. The underlying tire models retain support for used
 and additional physical sets so this restriction can be relaxed later.
@@ -798,7 +798,7 @@ order for deterministic exact ties.
 - Produce stints, compounds, pit laps, stint lengths, and stop count.
 - Report total race time, pit loss, and estimated degradation loss.
 
-Implemented in `full_race_plan.py`. Policy recovery follows the already-solved
+Implemented in `full_race/plan.py`. Policy recovery follows the already-solved
 Bellman actions forward without re-optimizing them. It reconstructs and ranks
 the best conditional plan for each starting compound, preserves exact lap and
 physical-set choices, extracts pit stops and stints, and reports additive base,
@@ -818,7 +818,7 @@ in Phase 2.6.
 - Add hand-calculated tests for starting-tire and stop-lap decisions.
 - Measure cache hits and number of evaluated states.
 
-Implemented in `full_race_validation.py`. For races of at most six laps, a
+Implemented in `full_race/validation.py`. For races of at most six laps, a
 separate depth-first enumerator visits every legal exact action path without
 memoization or Bellman continuation values. It discards rule-breaking terminal
 finishes, preserves deterministic action order, and compares the exhaustive
@@ -838,7 +838,7 @@ conditional plans from lap 1, and leaves the existing two-car simulator
 unchanged.
 
 The completed planner is also exercised on a 61-lap historical case in
-`full_race_scenarios.py`. The 2019 Singapore green-flag model selects
+`full_race/scenarios.py`. The 2019 Singapore green-flag model selects
 Hard-to-Medium with a lap-36 stop when the starting tire is free. Conditional
 on the historical Soft start, it selects Soft-to-Hard with a lap-18 stop,
 compared with Vettel's lap-19 and Leclerc's lap-20 stops. This full-distance
@@ -854,7 +854,7 @@ control.
 - Implement reset, observe, validate action, step, and finish operations.
 - Make the environment the only component allowed to mutate race state.
 
-Implemented in `full_race_environment.py`. The environment executes exactly
+Implemented in `full_race/environment.py`. The environment executes exactly
 one complete lap per validated action, owns accumulated time and append-only
 history, distinguishes a physical finish from a legal finish, rejects actions
 without mutation, resets cleanly, and produces identical results for identical
@@ -882,8 +882,8 @@ non-neutral parameter cannot be silently ignored.
 - Verify compounds, tire ages, inventory, and stops after every lap.
 - Assert that the environment's total time matches the DP value.
 
-Implemented in `full_race_controllers.py` and
-`full_race_plan_execution.py`. The fixed-plan controller privately stores one
+Implemented in `full_race/controllers.py` and
+`full_race/plan_execution.py`. The fixed-plan controller privately stores one
 recovered Bellman plan, checks the own-team observation against the expected
 lap, tire set, compound, and age, and returns that lap's planned action. It
 never receives or modifies the environment's internal state.

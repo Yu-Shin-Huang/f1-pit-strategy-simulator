@@ -1,18 +1,18 @@
 import unittest
 from dataclasses import replace
 
-from full_race_environment import (
+from full_race.environment import (
     CarPerformanceParameters,
     FullRaceEnvironment,
 )
-from full_race_models import (
+from full_race.models import (
     Pit,
     SelectStartingTire,
     StayOut,
     create_initial_state,
 )
-from full_race_physics import calculate_lap_time
-from test_full_race_solver import tied_three_lap_config
+from full_race.physics import calculate_lap_time
+from tests.test_full_race_solver import tied_three_lap_config
 
 
 class CarPerformanceParameterTests(unittest.TestCase):

@@ -1,6 +1,6 @@
 import unittest
 
-from full_race_models import (
+from full_race.models import (
     CompoundModel,
     FullRaceConfig,
     Pit,

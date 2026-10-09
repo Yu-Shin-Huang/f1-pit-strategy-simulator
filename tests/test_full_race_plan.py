@@ -1,11 +1,11 @@
 import unittest
 from dataclasses import replace
 
-from full_race_models import CompoundModel, Pit, StayOut
-from full_race_optimizer import FullRaceOptimizer
-from full_race_plan import format_plan_comparison, recover_all_plans
+from full_race.models import CompoundModel, Pit, StayOut
+from full_race.optimizer import FullRaceOptimizer
+from full_race.plan import format_plan_comparison, recover_all_plans
 from models import TireCompound
-from test_full_race_solver import tied_three_lap_config
+from tests.test_full_race_solver import tied_three_lap_config
 
 
 class PlanRecoveryTests(unittest.TestCase):

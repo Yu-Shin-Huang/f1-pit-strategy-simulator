@@ -1,12 +1,12 @@
 import unittest
 from dataclasses import replace
 
-from full_race_controllers import FixedPlanController, PlanDeviationError
-from full_race_environment import FullRaceEnvironment
-from full_race_models import SelectStartingTire
-from full_race_optimizer import FullRaceOptimizer
-from full_race_plan import recover_all_plans
-from test_full_race_solver import tied_three_lap_config
+from full_race.controllers import FixedPlanController, PlanDeviationError
+from full_race.environment import FullRaceEnvironment
+from full_race.models import SelectStartingTire
+from full_race.optimizer import FullRaceOptimizer
+from full_race.plan import recover_all_plans
+from tests.test_full_race_solver import tied_three_lap_config
 
 
 class FixedPlanControllerTests(unittest.TestCase):

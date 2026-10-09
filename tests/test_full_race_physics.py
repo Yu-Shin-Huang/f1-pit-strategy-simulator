@@ -1,15 +1,15 @@
 import unittest
 from dataclasses import replace
 
-from full_race_models import SelectStartingTire, create_initial_state
-from full_race_physics import (
+from full_race.models import SelectStartingTire, create_initial_state
+from full_race.physics import (
     calculate_lap_time,
     shared_fuel_penalty,
     tire_degradation,
     warmup_penalty,
 )
 from models import TireCompound
-from test_full_race_models import sample_config
+from tests.test_full_race_models import sample_config
 
 
 class SharedFuelTests(unittest.TestCase):

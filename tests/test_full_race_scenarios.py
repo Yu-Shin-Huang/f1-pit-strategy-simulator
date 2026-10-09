@@ -1,8 +1,8 @@
 import unittest
 
-from full_race_optimizer import FullRaceOptimizer
-from full_race_plan import format_plan_comparison, recover_all_plans
-from full_race_scenarios import SINGAPORE_2019_FULL_RACE
+from full_race.optimizer import FullRaceOptimizer
+from full_race.plan import format_plan_comparison, recover_all_plans
+from full_race.scenarios import SINGAPORE_2019_FULL_RACE
 from models import TireCompound
 
 

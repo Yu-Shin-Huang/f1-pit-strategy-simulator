@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, replace
 
-from full_race_models import (
+from full_race.models import (
     FullRaceConfig,
     Pit,
     RaceAction,
@@ -10,7 +10,7 @@ from full_race_models import (
     StrategyState,
     legal_race_actions,
 )
-from full_race_physics import LapTimeBreakdown, calculate_lap_time
+from full_race.physics import LapTimeBreakdown, calculate_lap_time
 
 
 @dataclass(frozen=True)

@@ -3,7 +3,7 @@
 import math
 from dataclasses import dataclass
 
-from full_race_models import (
+from full_race.models import (
     FullRaceConfig,
     RaceAction,
     SelectStartingTire,
@@ -12,9 +12,9 @@ from full_race_models import (
     create_initial_state,
     legal_race_actions,
 )
-from full_race_physics import LapTimeBreakdown
-from full_race_terminal import is_terminal, terminal_future_cost
-from full_race_transitions import transition
+from full_race.physics import LapTimeBreakdown
+from full_race.terminal import is_terminal, terminal_future_cost
+from full_race.transitions import transition
 from models import TireCompound
 
 

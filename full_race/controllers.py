@@ -1,8 +1,8 @@
 """Deterministic baseline controllers for the full-race environment."""
 
-from full_race_environment import TeamRaceObservation
-from full_race_models import RaceAction, SelectStartingTire
-from full_race_plan import FullRacePlan
+from full_race.environment import TeamRaceObservation
+from full_race.models import RaceAction, SelectStartingTire
+from full_race.plan import FullRacePlan
 
 
 class PlanDeviationError(RuntimeError):

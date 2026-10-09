@@ -2,21 +2,21 @@ import math
 import unittest
 from dataclasses import replace
 
-from full_race_models import (
+from full_race.models import (
     Pit,
     SelectStartingTire,
     StayOut,
     TireSet,
     create_initial_state,
 )
-from full_race_terminal import (
+from full_race.terminal import (
     is_terminal,
     terminal_future_cost,
     validate_state_consistency,
 )
-from full_race_transitions import transition
+from full_race.transitions import transition
 from models import TireCompound
-from test_full_race_models import sample_config
+from tests.test_full_race_models import sample_config
 
 
 class TerminalLegalityTests(unittest.TestCase):
