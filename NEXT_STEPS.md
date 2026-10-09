@@ -857,7 +857,7 @@ control.
 Implemented in `full_race_environment.py`. The environment executes exactly
 one complete lap per validated action, owns accumulated time and append-only
 history, distinguishes a physical finish from a legal finish, rejects actions
-without mutation, resets cleanly, and deterministically replays identical
+without mutation, resets cleanly, and produces identical results for identical
 inputs.
 
 Information is deliberately separated into three levels:
@@ -875,12 +875,25 @@ modifiers for each future car. Phase 2.1 requires their neutral values
 (`0.0`, `1.0`, and `1.0`), so every car still has identical physics and a
 non-neutral parameter cannot be silently ignored.
 
-#### 2.2 Replay a DP strategy
+#### 2.2 Check planned strategies in the environment — Complete
 
 - Feed the recovered plan into a fixed-plan controller.
 - Execute it from lap 1 through the finish.
 - Verify compounds, tire ages, inventory, and stops after every lap.
-- Assert that replayed total time matches the DP value.
+- Assert that the environment's total time matches the DP value.
+
+Implemented in `full_race_controllers.py` and
+`full_race_plan_execution.py`. The fixed-plan controller privately stores one
+recovered Bellman plan, checks the own-team observation against the expected
+lap, tire set, compound, and age, and returns that lap's planned action. It
+never receives or modifies the environment's internal state.
+
+The execution checker starts the environment on the planned tire, submits one
+controller action per observation, and compares every executed lap, physics
+component, pit loss, cumulative time, resulting state, terminal legality, and
+final total with the plan. It raises immediately on drift rather than silently
+choosing a fallback. All three conditional starting plans pass both the small
+hand-calculated race and the 61-lap Singapore scenario.
 
 #### 2.3 Support repeated pit stops
 
@@ -914,7 +927,8 @@ non-neutral parameter cannot be silently ignored.
   degradation rather than retroactively slowing the push lap.
 - Reset both age and wear to the selected set's configured initial values after
   a pit stop.
-- Verify that an all-`Normal` replay exactly matches the Phase 1 DP result.
+- Verify that executing an all-`Normal` plan exactly matches the Phase 1 DP
+  result.
 - Test that pushing is faster immediately but slower later, while conserving
   produces the inverse tradeoff.
 
@@ -937,7 +951,7 @@ non-neutral parameter cannot be silently ignored.
 
 #### Phase 2 completion gate
 
-Phase 2 is complete when every returned plan can be replayed through the same
+Phase 2 is complete when every returned plan can execute through the same
 environment with an identical predicted time and all illegal actions are
 rejected consistently.
 

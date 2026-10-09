@@ -16,8 +16,9 @@ The deterministic single-car pre-race planner is complete. Race models, lap
 physics, immutable transitions, terminal legality, Bellman optimization,
 starting-tire comparison, plan recovery, and exhaustive verification are
 implemented. Phase 2.1 is also complete: a deterministic environment now
-executes validated actions one lap at a time. The next step replays recovered
-Bellman plans through that environment.
+executes validated actions one lap at a time. Phase 2.2 confirms that recovered
+Bellman plans successfully execute through the controller/environment
+interface with identical state and timing results.
 
 ## High-level system
 
@@ -286,7 +287,7 @@ Sources:
 - [Official FIA race lap analysis](https://www.fia.com/sites/default/files/2019_15_sgp_f1_r0_timing_racelapanalysis_v01.pdf)
 - [F1 team reports confirming the Soft-Hard leading strategy](https://www.formula1.com/en/latest/article/what-the-teams-said-race-day-in-singapore-2019.4rRz5ZFx22xuAL6AeirgNK.4rRz5ZFx22xuAL6AeirgNK)
 
-## 7. Replayable race environment
+## 7. Executable race environment
 
 The implemented Phase 2.1 environment wraps the shared transitions in the
 following lap-by-lap loop:
@@ -323,8 +324,11 @@ a place in the interface, but Phase 2.1 requires neutral values. They will be
 activated in Phase 2.4; the initial multi-car baseline will still give every
 team identical pace and tire behavior.
 
-The DP plan will first be replayed by a fixed-plan controller. Replayed total
-time must exactly match the planner before multiple cars are introduced.
+A fixed-plan controller now submits each stored Bellman action when its planned
+lap arrives. The environment does not know the pit schedule: it only validates
+and executes the controller's `Stay Out` or `Pit(set)` request. An execution
+checker confirms every lap, state transition, and total time against the plan
+before multiple cars are introduced.
 
 ## 8. Physical tire age and effective wear
 
@@ -436,7 +440,7 @@ action, and outcome will be logged for course-project evaluation.
 | Phase | Purpose | Status |
 | --- | --- | --- |
 | 1 | Deterministic single-car DP planner | Complete (Steps 1.1-1.10) |
-| 2 | Replayable deterministic environment | Step 2.1 complete |
+| 2 | Deterministic execution environment | Steps 2.1-2.2 complete |
 | 3 | Three cars and non-LLM controllers | Planned |
 | 4 | VSC and Safety Car states | Planned |
 | 5 | Traffic and overtaking | Planned |
@@ -461,6 +465,8 @@ The detailed incremental checklist is in `NEXT_STEPS.md`.
 | `full_race_scenarios.py` | Historical full-distance inputs and source notes |
 | `full_race_main.py` | Command-line runner for the full-race planner |
 | `full_race_environment.py` | Authoritative lap execution and filtered observations |
+| `full_race_controllers.py` | Fixed-plan controller and deviation checks |
+| `full_race_plan_execution.py` | Verify plans execute exactly in the environment |
 | `NEXT_STEPS.md` | Detailed implementation roadmap |
 | `models.py`, `physics.py`, `solver.py` | Original two-car pit-window prototype |
 | `scenarios.py`, `main.py` | Prototype scenarios and command-line runner |
