@@ -12,12 +12,12 @@ incidents, and legality. This allows fixed plans, rule-based controllers,
 game-theory controllers, and independent AI agents to compete through the same
 interface.
 
-The project is currently building the deterministic single-car pre-race
-planner. Race models, lap physics, immutable transitions, terminal legality,
-the memoized Bellman solver, starting-tire optimization, and complete plan
-recovery are implemented and independently verified against exhaustive search
-on small races. Phase 1 is complete; the next work begins Phase 2 by creating
-a replayable deterministic race environment.
+The deterministic single-car pre-race planner is complete. Race models, lap
+physics, immutable transitions, terminal legality, Bellman optimization,
+starting-tire comparison, plan recovery, and exhaustive verification are
+implemented. Phase 2.1 is also complete: a deterministic environment now
+executes validated actions one lap at a time. The next step replays recovered
+Bellman plans through that environment.
 
 ## High-level system
 
@@ -288,8 +288,8 @@ Sources:
 
 ## 7. Replayable race environment
 
-After the pre-race planner is complete, its transitions will become a
-lap-by-lap environment with the following loop:
+The implemented Phase 2.1 environment wraps the shared transitions in the
+following lap-by-lap loop:
 
 ```text
 environment builds observation
@@ -307,9 +307,21 @@ environment resolves physics and events
 positions, gaps, tires, and race history update
 ```
 
-The environment will be the only component allowed to mutate race state. A
+The environment is the only component allowed to advance race state. A
 controller proposes an action but cannot directly set its lap time, tire wear,
 position, Safety Car state, or pass outcome.
+
+Environment truth is not the same as public information. Internally, the
+environment retains the exact tire state required by physics. Its public
+snapshot exposes only the visible compound and physical laps in the current
+stint. The own-team observation additionally includes its physical set,
+inventory, total physical tire age, compounds used, elapsed time, and legal
+actions. Exact warm-up implementation and future degradation are not public.
+
+Car-specific clean-air pace, degradation, and warm-up parameters already have
+a place in the interface, but Phase 2.1 requires neutral values. They will be
+activated in Phase 2.4; the initial multi-car baseline will still give every
+team identical pace and tire behavior.
 
 The DP plan will first be replayed by a fixed-plan controller. Replayed total
 time must exactly match the planner before multiple cars are introduced.
@@ -424,7 +436,7 @@ action, and outcome will be logged for course-project evaluation.
 | Phase | Purpose | Status |
 | --- | --- | --- |
 | 1 | Deterministic single-car DP planner | Complete (Steps 1.1-1.10) |
-| 2 | Replayable deterministic environment | Planned |
+| 2 | Replayable deterministic environment | Step 2.1 complete |
 | 3 | Three cars and non-LLM controllers | Planned |
 | 4 | VSC and Safety Car states | Planned |
 | 5 | Traffic and overtaking | Planned |
@@ -448,6 +460,7 @@ The detailed incremental checklist is in `NEXT_STEPS.md`.
 | `full_race_validation.py` | Exhaustively verify small-race Bellman results |
 | `full_race_scenarios.py` | Historical full-distance inputs and source notes |
 | `full_race_main.py` | Command-line runner for the full-race planner |
+| `full_race_environment.py` | Authoritative lap execution and filtered observations |
 | `NEXT_STEPS.md` | Detailed implementation roadmap |
 | `models.py`, `physics.py`, `solver.py` | Original two-car pit-window prototype |
 | `scenarios.py`, `main.py` | Prototype scenarios and command-line runner |
@@ -457,6 +470,7 @@ The detailed incremental checklist is in `NEXT_STEPS.md`.
 - One shared deterministic fuel effect; teams do not choose fuel loads.
 - Discrete warm-up penalties rather than continuous tire temperature.
 - Normal driving only in the Phase 1 planner.
+- Neutral car pace, degradation, and warm-up modifiers for every car.
 - Exactly one available new Soft, Medium, and Hard set in the Phase 1
   starting optimizer.
 - Green-flag single-car optimization before traffic and race control.

@@ -848,11 +848,32 @@ control.
 
 ### Phase 2: Full deterministic environment
 
-#### 2.1 Create a lap-by-lap environment
+#### 2.1 Create a lap-by-lap environment — Complete
 
 - Add an environment-owned car state separate from planner state.
 - Implement reset, observe, validate action, step, and finish operations.
 - Make the environment the only component allowed to mutate race state.
+
+Implemented in `full_race_environment.py`. The environment executes exactly
+one complete lap per validated action, owns accumulated time and append-only
+history, distinguishes a physical finish from a legal finish, rejects actions
+without mutation, resets cleanly, and deterministically replays identical
+inputs.
+
+Information is deliberately separated into three levels:
+
+- authoritative environment truth contains the exact immutable strategy state
+  needed by physics;
+- the public snapshot exposes the visible compound, physical laps in the
+  current stint, stop count, lap, and finish status;
+- the own-team observation additionally exposes its physical set ID, total
+  tire age, remaining inventory, compounds used, legal actions, and elapsed
+  time, but not internal warm-up or future degradation calculations.
+
+`CarPerformanceParameters` reserves clean-air pace, degradation, and warm-up
+modifiers for each future car. Phase 2.1 requires their neutral values
+(`0.0`, `1.0`, and `1.0`), so every car still has identical physics and a
+non-neutral parameter cannot be silently ignored.
 
 #### 2.2 Replay a DP strategy
 
@@ -867,11 +888,19 @@ control.
 - Verify one-, two-, and three-stop plans.
 - Enforce inventory and compound rules during execution, not only planning.
 
-#### 2.4 Add configurable car pace
+#### 2.4 Activate configurable car performance
 
-- Add car and driver clean-air pace offsets.
-- Keep these offsets separate from tire degradation.
-- Verify that equal strategies preserve the configured pace difference.
+- Activate the car parameters introduced in Step 2.1: clean-air pace offset,
+  degradation multiplier, and warm-up multiplier.
+- Keep the initial multi-car baseline neutral for every team so all cars have
+  the same race pace and tire behavior.
+- Apply modifiers inside authoritative physics without revealing exact hidden
+  values through the public observation.
+- Keep general car pace separate from tire degradation and warm-up behavior.
+- Verify that all-neutral cars reproduce the reference physics exactly.
+- Add unequal parameters only as a later controlled experiment and verify that
+  equal strategies preserve pace differences while tire multipliers change
+  stint behavior.
 
 #### 2.5 Add driver pace modes and effective tire wear
 
