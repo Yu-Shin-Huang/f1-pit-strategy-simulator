@@ -7,12 +7,15 @@ from full_race.environment import (
 )
 from full_race.models import (
     Pit,
+    RaceRules,
     SelectStartingTire,
     StayOut,
+    TireSet,
     create_initial_state,
 )
 from full_race.physics import calculate_lap_time
-from tests.test_full_race_solver import tied_three_lap_config
+from models import TireCompound
+from tests.test_full_race_solver import forced_two_stop_config, tied_three_lap_config
 
 
 class CarPerformanceParameterTests(unittest.TestCase):
@@ -151,6 +154,111 @@ class EnvironmentFinishTests(unittest.TestCase):
                 environment.step(action)
             results.append(environment.result())
         self.assertEqual(results[0], results[1])
+
+
+class RepeatedPitStopTests(unittest.TestCase):
+    def test_two_stop_race_resets_tires_and_warmup_after_each_stop(self) -> None:
+        config = forced_two_stop_config()
+        environment = FullRaceEnvironment(config)
+        environment.reset(SelectStartingTire("S1"))
+
+        first_pit = environment.step(Pit("M1"))
+        self.assertEqual(first_pit.observation.public.lap, 2)
+        self.assertEqual(first_pit.observation.current_tire_set_id, "M1")
+        self.assertEqual(first_pit.observation.physical_tire_age, 0)
+        self.assertEqual(first_pit.observation.public.stops_completed, 1)
+        self.assertNotIn(
+            "M1",
+            {tire.set_id for tire in first_pit.observation.remaining_tire_sets},
+        )
+
+        medium_out_lap = environment.step(StayOut())
+        self.assertEqual(medium_out_lap.completed_lap.time_breakdown.warmup_loss, 0.4)
+        second_pit = environment.step(Pit("H1"))
+        self.assertEqual(second_pit.observation.public.lap, 4)
+        self.assertEqual(second_pit.observation.current_tire_set_id, "H1")
+        self.assertEqual(second_pit.observation.physical_tire_age, 0)
+        self.assertEqual(second_pit.observation.public.stops_completed, 2)
+        self.assertEqual(second_pit.observation.remaining_tire_sets, ())
+
+        hard_out_lap = environment.step(StayOut())
+        self.assertEqual(hard_out_lap.completed_lap.time_breakdown.warmup_loss, 0.6)
+        environment.step(StayOut())
+        environment.step(StayOut())
+        result = environment.result()
+        self.assertTrue(result.legal_finish)
+        self.assertEqual(result.final_state.stops_completed, 2)
+        self.assertEqual(sum(record.pit_loss for record in result.lap_history), 10.0)
+        self.assertEqual(
+            [record.lap for record in result.lap_history if isinstance(record.action, Pit)],
+            [1, 3],
+        )
+
+    def test_illegal_second_stop_leaves_environment_unchanged(self) -> None:
+        config = replace(
+            forced_two_stop_config(),
+            rules=RaceRules(minimum_distinct_dry_compounds=2, maximum_stops=1),
+        )
+        environment = FullRaceEnvironment(config)
+        environment.reset(SelectStartingTire("S1"))
+        environment.step(Pit("M1"))
+        before = environment.observe()
+        history_before = environment.history
+        elapsed_before = environment.elapsed_time
+
+        with self.assertRaisesRegex(ValueError, "not legal"):
+            environment.step(Pit("H1"))
+
+        self.assertEqual(environment.observe(), before)
+        self.assertEqual(environment.history, history_before)
+        self.assertEqual(environment.elapsed_time, elapsed_before)
+
+    def test_consumed_and_same_compound_sets_are_rejected(self) -> None:
+        base = forced_two_stop_config()
+        config = replace(
+            base,
+            tire_sets=base.tire_sets + (TireSet("M2", TireCompound.MEDIUM),),
+        )
+        environment = FullRaceEnvironment(config)
+        environment.reset(SelectStartingTire("M1"))
+        before = environment.observe()
+        with self.assertRaisesRegex(ValueError, "not legal"):
+            environment.step(Pit("M2"))
+        self.assertEqual(environment.observe(), before)
+
+        environment.reset(SelectStartingTire("S1"))
+        environment.step(Pit("M1"))
+        with self.assertRaisesRegex(ValueError, "not legal"):
+            environment.step(Pit("M1"))
+
+    def test_environment_can_execute_three_stops_with_four_physical_sets(self) -> None:
+        base = forced_two_stop_config()
+        config = replace(
+            base,
+            tire_sets=base.tire_sets + (TireSet("M2", TireCompound.MEDIUM),),
+            rules=RaceRules(minimum_distinct_dry_compounds=3, maximum_stops=3),
+        )
+        environment = FullRaceEnvironment(config)
+        environment.reset(SelectStartingTire("S1"))
+        for action in (
+            Pit("M1"),
+            Pit("H1"),
+            Pit("M2"),
+            StayOut(),
+            StayOut(),
+            StayOut(),
+        ):
+            environment.step(action)
+
+        result = environment.result()
+        self.assertTrue(result.legal_finish)
+        self.assertEqual(result.final_state.stops_completed, 3)
+        self.assertEqual(result.final_state.current_tire.set_id, "M2")
+        self.assertEqual(sum(record.pit_loss for record in result.lap_history), 15.0)
+        self.assertEqual(
+            [record.resulting_state.current_tire.set_id for record in result.lap_history[:3]],
+            ["M1", "H1", "M2"],
+        )
 
 
 if __name__ == "__main__":

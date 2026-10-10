@@ -440,7 +440,7 @@ action, and outcome will be logged for course-project evaluation.
 | Phase | Purpose | Status |
 | --- | --- | --- |
 | 1 | Deterministic single-car DP planner | Complete (Steps 1.1-1.10) |
-| 2 | Deterministic execution environment | Steps 2.1-2.2 complete |
+| 2 | Deterministic execution environment | Steps 2.1-2.3 complete |
 | 3 | Three cars and non-LLM controllers | Planned |
 | 4 | VSC and Safety Car states | Planned |
 | 5 | Traffic and overtaking | Planned |
@@ -449,6 +449,12 @@ action, and outcome will be logged for course-project evaluation.
 | 8 | Weather and optional extensions | Planned |
 
 The detailed incremental checklist is in `NEXT_STEPS.md`.
+
+Phase 2.3 verifies uninterrupted repeated pit stops. Bellman-generated
+two-stop plans using all three compounds execute with identical environment
+states and predicted times. The environment also supports a three-stop race
+when supplied with a fourth physical tire set, while the standard planner
+continues to use one new set per dry compound.
 
 ## Current source layout
 

@@ -895,11 +895,27 @@ final total with the plan. It raises immediately on drift rather than silently
 choosing a fallback. All three conditional starting plans pass both the small
 hand-calculated race and the 61-lap Singapore scenario.
 
-#### 2.3 Support repeated pit stops
+#### 2.3 Support repeated pit stops — Complete
 
 - Continue the race after every stop.
 - Verify one-, two-, and three-stop plans.
 - Enforce inventory and compound rules during execution, not only planning.
+
+The existing immutable transition and environment loop were intentionally
+general enough to continue after a stop. Phase 2.3 completes that behavior
+with dedicated repeated-stop verification. A six-lap Bellman case requires
+all three dry compounds, forcing two stops for every starting-tire choice;
+all three recovered plans execute through the controller and environment with
+matching lap states, histories, and final times.
+
+Environment tests verify tire-age and warm-up resets after each stop, physical
+set consumption, accumulated pit losses, stop counts, and uninterrupted race
+execution. Illegal reuse of a consumed set, consecutive same-compound stops,
+and stops beyond the configured limit are rejected without changing time,
+history, or state. A separate four-set environment case executes three stops
+to prove that the environment itself is not limited to the standard one-set-
+per-compound planner inventory. The ordinary Phase 1 optimizer still starts
+with exactly one new Soft, Medium, and Hard set.
 
 #### 2.4 Activate configurable car performance
 

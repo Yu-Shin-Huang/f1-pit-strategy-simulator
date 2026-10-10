@@ -36,6 +36,28 @@ def tied_three_lap_config() -> FullRaceConfig:
     )
 
 
+def forced_two_stop_config() -> FullRaceConfig:
+    """Small race where a legal finish requires all three dry compounds."""
+    return FullRaceConfig(
+        race_name="Two-Stop Environment Test",
+        race_laps=6,
+        track_base_time=100.0,
+        pit_loss=5.0,
+        lap_1_fuel_time_loss=0.0,
+        compound_models=(
+            CompoundModel(TireCompound.SOFT, 0.0, 0.0, 0.0, (0.2,)),
+            CompoundModel(TireCompound.MEDIUM, 0.0, 0.0, 0.0, (0.4, 0.1)),
+            CompoundModel(TireCompound.HARD, 0.0, 0.0, 0.0, (0.6,)),
+        ),
+        tire_sets=(
+            TireSet("S1", TireCompound.SOFT),
+            TireSet("M1", TireCompound.MEDIUM),
+            TireSet("H1", TireCompound.HARD),
+        ),
+        rules=RaceRules(minimum_distinct_dry_compounds=3, maximum_stops=2),
+    )
+
+
 class BellmanSolverTests(unittest.TestCase):
     def test_solver_finds_minimum_legal_time(self) -> None:
         config = tied_three_lap_config()
