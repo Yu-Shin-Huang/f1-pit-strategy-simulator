@@ -471,7 +471,7 @@ action, and outcome will be logged for course-project evaluation.
 | Phase | Purpose | Status |
 | --- | --- | --- |
 | 1 | Deterministic single-car DP planner | Complete (Steps 1.1-1.10) |
-| 2 | Deterministic execution environment | Steps 2.1-2.5 complete |
+| 2 | Deterministic execution environment | Steps 2.1-2.6 complete |
 | 3 | Three cars and non-LLM controllers | Planned |
 | 4 | VSC and Safety Car states | Planned |
 | 5 | Traffic and overtaking | Planned |
@@ -491,6 +491,21 @@ Phase 2.5 separates physical tire age from effective wear and makes Conserve,
 Normal, and Push configurable driver modes. Bellman can optimize the mode and
 pit decision together when all modes are enabled. Normal-only configurations
 preserve every earlier result, including the historical Singapore scenario.
+
+Phase 2.6 adds a memoized K-best Bellman solver. It returns true exact
+alternatives globally and conditional on every starting tire, preserving
+different pit laps, physical tire sets, and driver-mode sequences. Rank one is
+identical to the original solver, and every alternative uses the same plan
+builder and environment execution checks.
+
+Run the five fastest exact historical strategies with:
+
+```bash
+python3 -m full_race --scenario singapore-2019-full-race --top-k 5
+```
+
+The output separates the exact ranking from compound-family summaries and
+reports the K-best state and candidate counts.
 
 ## Current source layout
 

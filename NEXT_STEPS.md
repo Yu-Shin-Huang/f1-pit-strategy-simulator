@@ -983,7 +983,7 @@ used and new sets reset wear correctly, Bellman mode sequences match exhaustive
 enumeration, and mode-optimized plans execute with identical environment wear
 states and times.
 
-#### 2.6 Return alternative strategies
+#### 2.6 Return alternative strategies — Complete
 
 - Retain the best `K` exact action paths rather than only the optimum.
 - Preserve exact pit laps even when candidates share a compound sequence.
@@ -991,6 +991,26 @@ states and times.
   because they use the same compounds.
 - Report compound family, exact timing, and time lost relative to the fastest
   plan separately.
+
+Implemented with a separate memoized `KBestStrategySolver`, leaving the
+existing one-best Bellman solver unchanged. Each cached candidate is a linked
+continuation containing its first action, next state, and child rank, so full
+action tuples are reconstructed only for returned plans. Legal terminal states
+provide one empty zero-cost continuation; illegal finishes provide none. `K`
+must be between 1 and 50.
+
+The shared `build_plan_from_actions` function now constructs both ordinary and
+K-best plans, ensuring identical transition, tire, effective-wear, legality,
+and timing checks. Results contain up to K plans for every physical starting
+set plus the true global top K. Deduplication uses the starting set and entire
+lap-action sequence; plans with the same compounds but different pit laps,
+physical sets, or driver modes remain distinct.
+
+Output reports exact rank, delta to the fastest plan, compounds, pit laps,
+mode counts, family membership, evaluated states, cache hits, and candidate
+combinations. Tests prove rank one equals the original Bellman result, every
+returned plan executes exactly in the environment, and conditional top-K
+times and action sequences match exhaustive enumeration on a small race.
 
 #### 2.7 Calculate pit windows
 

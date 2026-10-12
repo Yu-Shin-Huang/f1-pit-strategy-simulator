@@ -9,6 +9,7 @@ from full_race.models import (
     create_initial_state,
     standard_pace_mode_models,
 )
+from full_race.plan import recover_k_best_plans
 from full_race.validation import (
     enumerate_legal_strategies,
     validate_bellman_against_exhaustive,
@@ -100,6 +101,30 @@ class BellmanExhaustiveComparisonTests(unittest.TestCase):
         snapshot = config
         validate_bellman_against_exhaustive(config)
         self.assertEqual(config, snapshot)
+
+    def test_k_best_conditional_paths_match_exhaustive_order(self) -> None:
+        config = tied_three_lap_config()
+        alternatives = recover_k_best_plans(config, k=5)
+        for ranking in alternatives.plans_by_starting_tire:
+            initial = create_initial_state(
+                config,
+                SelectStartingTire(ranking.starting_tire_set_id),
+            )
+            exhaustive = sorted(
+                enumerate_legal_strategies(config, initial),
+                key=lambda strategy: strategy.total_time,
+            )[:5]
+            self.assertEqual(
+                tuple(
+                    tuple(lap.action for lap in plan.laps)
+                    for plan in ranking.plans
+                ),
+                tuple(strategy.actions for strategy in exhaustive),
+            )
+            self.assertEqual(
+                tuple(plan.predicted_total_time for plan in ranking.plans),
+                tuple(strategy.total_time for strategy in exhaustive),
+            )
 
 
 if __name__ == "__main__":

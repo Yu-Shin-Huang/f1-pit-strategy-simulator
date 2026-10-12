@@ -14,7 +14,7 @@ from full_race.models import (
     create_initial_state,
     standard_pace_mode_models,
 )
-from full_race.solver import FullRaceStrategySolver
+from full_race.solver import FullRaceStrategySolver, KBestStrategySolver
 from full_race.transitions import transition
 from models import TireCompound
 
@@ -141,6 +141,78 @@ class BellmanSolverTests(unittest.TestCase):
 
         self.assertEqual(modes[0], DriverPaceMode.CONSERVE)
         self.assertEqual(modes[-1], DriverPaceMode.PUSH)
+
+
+class KBestSolverTests(unittest.TestCase):
+    def test_invalid_k_is_rejected(self) -> None:
+        for invalid in (0, -1, 51, 1.5, True):
+            with self.subTest(k=invalid):
+                with self.assertRaisesRegex(ValueError, "k must"):
+                    KBestStrategySolver(tied_three_lap_config(), invalid)
+
+    def test_legal_and_illegal_terminal_base_cases(self) -> None:
+        config = tied_three_lap_config()
+        legal = create_initial_state(config, SelectStartingTire("S1"))
+        legal = replace(
+            legal,
+            lap=4,
+            current_tire_age=3,
+            effective_wear_units=300,
+            compounds_used=frozenset({TireCompound.SOFT, TireCompound.HARD}),
+            stops_completed=1,
+            remaining_tires=legal.remaining_tires.without("H1"),
+        )
+        # The fitted tire must be one of the consumed sets for consistency.
+        legal = replace(legal, current_tire=config.available_inventory.get("H1"))
+        illegal = replace(
+            create_initial_state(config, SelectStartingTire("S1")),
+            lap=4,
+            current_tire_age=3,
+            effective_wear_units=300,
+        )
+        solver = KBestStrategySolver(config, 3)
+        self.assertEqual(len(solver.solve_state(legal)), 1)
+        self.assertEqual(solver.solve_state(legal)[0].remaining_time, 0.0)
+        self.assertEqual(solver.solve_state(illegal), ())
+
+    def test_rank_one_matches_existing_bellman_action_path(self) -> None:
+        config = tied_three_lap_config()
+        initial = create_initial_state(config, SelectStartingTire("H1"))
+        single = FullRaceStrategySolver(config)
+        state = initial
+        expected = []
+        while state.lap <= config.race_laps:
+            result = single.solve_state(state)
+            expected.append(result.best_action)
+            state = transition(config, state, result.best_action).next_state
+
+        k_best = KBestStrategySolver(config, 5)
+        candidates = k_best.solve_state(initial)
+        self.assertEqual(candidates[0].remaining_time, 305.0)
+        self.assertEqual(k_best.recover_actions(initial, 0), tuple(expected))
+
+    def test_driver_mode_sequences_remain_distinct_exact_paths(self) -> None:
+        config = replace(
+            tied_three_lap_config(),
+            race_laps=2,
+            rules=RaceRules(
+                minimum_distinct_dry_compounds=1,
+                maximum_stops=0,
+            ),
+            pace_mode_models=standard_pace_mode_models(),
+        )
+        initial = create_initial_state(config, SelectStartingTire("H1"))
+        solver = KBestStrategySolver(config, 5)
+        paths = tuple(
+            solver.recover_actions(initial, rank)
+            for rank in range(len(solver.solve_state(initial)))
+        )
+        self.assertEqual(len(paths), 5)
+        self.assertEqual(len(set(paths)), 5)
+        self.assertGreater(
+            len({tuple(action.mode for action in path) for path in paths}),
+            1,
+        )
 
 
 if __name__ == "__main__":

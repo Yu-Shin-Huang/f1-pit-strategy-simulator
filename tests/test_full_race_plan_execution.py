@@ -7,7 +7,7 @@ from full_race.models import (
     standard_pace_mode_models,
 )
 from full_race.optimizer import FullRaceOptimizer
-from full_race.plan import recover_all_plans
+from full_race.plan import recover_all_plans, recover_k_best_plans
 from full_race.plan_execution import (
     PlanExecutionError,
     execute_plan_comparison_in_environment,
@@ -123,6 +123,15 @@ class PlanEnvironmentExecutionTests(unittest.TestCase):
             ),
             tuple(lap.effective_wear_units_at_start for lap in plan.laps),
         )
+
+    def test_every_returned_k_best_plan_executes_exactly(self) -> None:
+        config = tied_three_lap_config()
+        alternatives = recover_k_best_plans(config, k=5)
+        for ranked in alternatives.global_plans:
+            with self.subTest(rank=ranked.rank):
+                self.assertTrue(
+                    execute_plan_in_environment(config, ranked.plan).matches
+                )
 
 
 if __name__ == "__main__":

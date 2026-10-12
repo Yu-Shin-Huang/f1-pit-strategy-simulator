@@ -3,7 +3,12 @@ from dataclasses import replace
 
 from full_race.models import CompoundModel, Pit, StayOut
 from full_race.optimizer import FullRaceOptimizer
-from full_race.plan import format_plan_comparison, recover_all_plans
+from full_race.plan import (
+    format_k_best_plans,
+    format_plan_comparison,
+    recover_all_plans,
+    recover_k_best_plans,
+)
 from models import TireCompound
 from tests.test_full_race_solver import tied_three_lap_config
 
@@ -92,6 +97,40 @@ class PlanRecoveryTests(unittest.TestCase):
         self.assertIn("new tire starts lap 3", output)
         self.assertIn("Time breakdown", output)
         self.assertIn("Total:            305.000 s", output)
+
+
+class KBestPlanRecoveryTests(unittest.TestCase):
+    def test_rank_one_matches_existing_global_best(self) -> None:
+        config = tied_three_lap_config()
+        existing = recover_all_plans(FullRaceOptimizer(config)).best_plan
+        alternatives = recover_k_best_plans(config, k=5)
+        first = alternatives.global_plans[0]
+        self.assertEqual(first.plan, existing)
+        self.assertEqual(first.time_delta_to_best, 0.0)
+
+    def test_conditional_and_global_rankings_preserve_exact_paths(self) -> None:
+        alternatives = recover_k_best_plans(tied_three_lap_config(), k=5)
+        self.assertEqual(len(alternatives.plans_by_starting_tire), 3)
+        self.assertEqual(len(alternatives.global_plans), 5)
+        exact_keys = {
+            (
+                ranked.plan.starting_tire_set_id,
+                tuple(lap.action for lap in ranked.plan.laps),
+            )
+            for ranked in alternatives.global_plans
+        }
+        self.assertEqual(len(exact_keys), len(alternatives.global_plans))
+        self.assertEqual(
+            tuple(ranked.rank for ranked in alternatives.global_plans),
+            (1, 2, 3, 4, 5),
+        )
+
+    def test_formatter_separates_exact_plans_and_families(self) -> None:
+        alternatives = recover_k_best_plans(tied_three_lap_config(), k=3)
+        output = format_k_best_plans(alternatives)
+        self.assertIn("TOP 3 EXACT STRATEGIES", output)
+        self.assertIn("STRATEGY FAMILIES", output)
+        self.assertIn("candidate combinations", output)
 
 
 if __name__ == "__main__":
