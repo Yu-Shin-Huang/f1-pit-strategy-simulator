@@ -4,6 +4,7 @@ import math
 from dataclasses import dataclass
 
 from full_race.models import (
+    CarPerformanceParameters,
     FullRaceConfig,
     RaceAction,
     StrategyState,
@@ -28,8 +29,13 @@ class BellmanResult:
 class FullRaceStrategySolver:
     """Solve minimum remaining race time and retain the optimal policy."""
 
-    def __init__(self, config: FullRaceConfig) -> None:
+    def __init__(
+        self,
+        config: FullRaceConfig,
+        car_performance: CarPerformanceParameters | None = None,
+    ) -> None:
         self.config = config
+        self.car_performance = car_performance or CarPerformanceParameters()
         self._cache: dict[StrategyState, BellmanResult] = {}
         self.cache_hits = 0
         self.evaluated_states = 0
@@ -67,7 +73,12 @@ class FullRaceStrategySolver:
         # legal_race_actions is deterministic: Stay Out first, followed by
         # canonical tire-set order. Strict comparison preserves that tie-break.
         for action in legal_race_actions(self.config, state):
-            outcome = transition(self.config, state, action)
+            outcome = transition(
+                self.config,
+                state,
+                action,
+                self.car_performance,
+            )
             future = self.solve_state(outcome.next_state)
             candidate_time = outcome.immediate_time + future.remaining_time
             if candidate_time < best_time:

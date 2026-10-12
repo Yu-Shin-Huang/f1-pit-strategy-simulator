@@ -18,7 +18,8 @@ starting-tire comparison, plan recovery, and exhaustive verification are
 implemented. Phase 2.1 is also complete: a deterministic environment now
 executes validated actions one lap at a time. Phase 2.2 confirms that recovered
 Bellman plans successfully execute through the controller/environment
-interface with identical state and timing results.
+interface with identical state and timing results. Phases 2.3 and 2.4 add
+verified repeated pit stops and deterministic car-specific performance.
 
 ## High-level system
 
@@ -83,14 +84,21 @@ The current full-race lap calculation is:
 lap_time = track_base_time
          + shared_fuel_penalty(lap)
          + compound_pace_offset
-         + alpha * tire_age
-         + beta * tire_age^2
-         + warmup_penalty
+         + car_clean_air_pace_offset
+         + (alpha * tire_age + beta * tire_age^2)
+             * car_degradation_multiplier
+         + warmup_penalty * car_warmup_multiplier
 ```
 
 Each compound has a different pace offset, linear degradation coefficient,
 quadratic degradation coefficient, and warm-up profile. The quadratic term
 allows degradation to accelerate late in a stint.
+
+Each car has a deterministic performance profile. A negative clean-air pace
+offset makes it faster on every lap, the degradation multiplier represents
+how strongly the car wears each compound, and the warm-up multiplier changes
+only its post-stop warm-up loss. The default profile is neutral (`0.0`, `1.0`,
+`1.0`), so existing reference results are unchanged.
 
 The current pre-race model is deterministic: the same state always produces
 the same lap time. This makes strategies reproducible and permits dynamic
@@ -319,10 +327,12 @@ stint. The own-team observation additionally includes its physical set,
 inventory, total physical tire age, compounds used, elapsed time, and legal
 actions. Exact warm-up implementation and future degradation are not public.
 
-Car-specific clean-air pace, degradation, and warm-up parameters already have
-a place in the interface, but Phase 2.1 requires neutral values. They will be
-activated in Phase 2.4; the initial multi-car baseline will still give every
-team identical pace and tire behavior.
+Car-specific clean-air pace, degradation, and warm-up parameters are active in
+both planning and execution. A recovered plan retains the profile used by
+Bellman optimization, and the execution checker rejects a mismatched profile.
+The exact values remain hidden from public observations. The initial multi-car
+baseline will still give every team the neutral profile so that unequal cars
+are introduced only as a controlled experiment.
 
 A fixed-plan controller now submits each stored Bellman action when its planned
 lap arrives. The environment does not know the pit schedule: it only validates
@@ -440,7 +450,7 @@ action, and outcome will be logged for course-project evaluation.
 | Phase | Purpose | Status |
 | --- | --- | --- |
 | 1 | Deterministic single-car DP planner | Complete (Steps 1.1-1.10) |
-| 2 | Deterministic execution environment | Steps 2.1-2.3 complete |
+| 2 | Deterministic execution environment | Steps 2.1-2.4 complete |
 | 3 | Three cars and non-LLM controllers | Planned |
 | 4 | VSC and Safety Car states | Planned |
 | 5 | Traffic and overtaking | Planned |

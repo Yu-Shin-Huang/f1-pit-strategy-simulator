@@ -5,11 +5,14 @@ from dataclasses import dataclass
 
 from full_race.controllers import FixedPlanController
 from full_race.environment import (
-    CarPerformanceParameters,
     EnvironmentResult,
     FullRaceEnvironment,
 )
-from full_race.models import FullRaceConfig, create_initial_state
+from full_race.models import (
+    CarPerformanceParameters,
+    FullRaceConfig,
+    create_initial_state,
+)
 from full_race.plan import FullRacePlan, FullRacePlanComparison
 from full_race.transitions import transition
 
@@ -75,15 +78,21 @@ def execute_plan_in_environment(
     if len(plan.laps) != config.race_laps:
         raise PlanExecutionError("plan length does not match configured race")
 
+    performance = car_performance or plan.car_performance
+    if performance != plan.car_performance:
+        raise PlanExecutionError(
+            "environment car performance differs from the plan profile"
+        )
+
     controller = FixedPlanController(plan)
-    environment = FullRaceEnvironment(config, car_performance)
+    environment = FullRaceEnvironment(config, performance)
     starting_action = controller.starting_tire_action()
     observation = environment.reset(starting_action)
     expected_state = create_initial_state(config, starting_action)
 
     for planned_lap in plan.laps:
         action = controller.choose_action(observation)
-        expected = transition(config, expected_state, action)
+        expected = transition(config, expected_state, action, performance)
         executed = environment.step(action)
         record = executed.completed_lap
 

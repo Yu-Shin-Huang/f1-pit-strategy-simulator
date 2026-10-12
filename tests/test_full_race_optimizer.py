@@ -1,8 +1,14 @@
 import unittest
 from dataclasses import replace
 
-from full_race.models import CompoundModel, TireSet
+from full_race.models import (
+    CarPerformanceParameters,
+    CompoundModel,
+    RaceRules,
+    TireSet,
+)
 from full_race.optimizer import FullRaceOptimizer, validate_phase_one_inventory
+from full_race.plan import recover_all_plans
 from models import TireCompound
 from tests.test_full_race_solver import tied_three_lap_config
 
@@ -115,6 +121,56 @@ class StartingTireOptimizationTests(unittest.TestCase):
         snapshot = config
         FullRaceOptimizer(config).optimize_starting_tire()
         self.assertEqual(config, snapshot)
+
+    def test_higher_degradation_multiplier_moves_soft_stop_earlier(self) -> None:
+        config = tied_three_lap_config()
+        pace = {
+            TireCompound.SOFT: 0.0,
+            TireCompound.MEDIUM: 0.5,
+            TireCompound.HARD: 0.7,
+        }
+        alpha = {
+            TireCompound.SOFT: 0.12,
+            TireCompound.MEDIUM: 0.02,
+            TireCompound.HARD: 0.01,
+        }
+        config = replace(
+            config,
+            race_laps=10,
+            pit_loss=2.0,
+            compound_models=tuple(
+                CompoundModel(compound, pace[compound], alpha[compound], 0.0)
+                for compound in TireCompound
+            ),
+            rules=RaceRules(
+                minimum_distinct_dry_compounds=2,
+                maximum_stops=1,
+            ),
+        )
+
+        gentle = recover_all_plans(
+            FullRaceOptimizer(
+                config,
+                CarPerformanceParameters(degradation_multiplier=0.5),
+            )
+        )
+        harsh = recover_all_plans(
+            FullRaceOptimizer(
+                config,
+                CarPerformanceParameters(degradation_multiplier=2.0),
+            )
+        )
+        gentle_soft = next(
+            plan
+            for plan in gentle.plans
+            if plan.starting_compound is TireCompound.SOFT
+        )
+        harsh_soft = next(
+            plan
+            for plan in harsh.plans
+            if plan.starting_compound is TireCompound.SOFT
+        )
+        self.assertLess(harsh_soft.pit_laps[0], gentle_soft.pit_laps[0])
 
 
 if __name__ == "__main__":

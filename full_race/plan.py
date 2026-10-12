@@ -3,7 +3,13 @@
 import math
 from dataclasses import dataclass
 
-from full_race.models import Pit, RaceAction, StayOut, StrategyState
+from full_race.models import (
+    CarPerformanceParameters,
+    Pit,
+    RaceAction,
+    StayOut,
+    StrategyState,
+)
 from full_race.optimizer import (
     FullRaceOptimizer,
     StartingTireOptimization,
@@ -70,6 +76,7 @@ class RaceTimeSummary:
     track_base_time: float
     fuel_penalty: float
     compound_pace_offset: float
+    car_pace_offset: float
     degradation_loss: float
     warmup_loss: float
     pit_loss: float
@@ -80,6 +87,7 @@ class RaceTimeSummary:
             self.track_base_time
             + self.fuel_penalty
             + self.compound_pace_offset
+            + self.car_pace_offset
             + self.degradation_loss
             + self.warmup_loss
             + self.pit_loss
@@ -92,6 +100,7 @@ class FullRacePlan:
 
     starting_tire_set_id: str
     starting_compound: TireCompound
+    car_performance: CarPerformanceParameters
     predicted_total_time: float
     laps: tuple[PlannedLap, ...]
     stints: tuple[PlannedStint, ...]
@@ -162,6 +171,9 @@ def _build_time_summary(laps: tuple[PlannedLap, ...]) -> RaceTimeSummary:
         compound_pace_offset=sum(
             lap.time_breakdown.compound_pace_offset for lap in laps
         ),
+        car_pace_offset=sum(
+            lap.time_breakdown.car_pace_offset for lap in laps
+        ),
         degradation_loss=sum(
             lap.time_breakdown.degradation_loss for lap in laps
         ),
@@ -188,7 +200,12 @@ def recover_plan(
         if result.best_action is None or not math.isfinite(result.remaining_time):
             raise RuntimeError("finite policy recovery reached no legal action")
 
-        outcome = transition(config, state, result.best_action)
+        outcome = transition(
+            config,
+            state,
+            result.best_action,
+            optimizer.car_performance,
+        )
         cumulative_time += outcome.immediate_time
         planned_laps.append(
             PlannedLap(
@@ -236,6 +253,7 @@ def recover_plan(
     return FullRacePlan(
         starting_tire_set_id=option.starting_action.set_id,
         starting_compound=option.initial_state.current_tire.compound,
+        car_performance=optimizer.car_performance,
         predicted_total_time=option.total_time,
         laps=laps,
         stints=_build_stints(laps),
@@ -329,6 +347,7 @@ def format_plan_comparison(
             f"  Track base:       {best.time_summary.track_base_time:.3f} s",
             f"  Fuel penalty:     {best.time_summary.fuel_penalty:.3f} s",
             f"  Compound offset:  {best.time_summary.compound_pace_offset:.3f} s",
+            f"  Car pace offset:  {best.time_summary.car_pace_offset:.3f} s",
             f"  Degradation:      {best.time_summary.degradation_loss:.3f} s",
             f"  Warm-up:          {best.time_summary.warmup_loss:.3f} s",
             f"  Pit loss:         {best.time_summary.pit_loss:.3f} s",

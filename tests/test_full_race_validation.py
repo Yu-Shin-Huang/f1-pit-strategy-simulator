@@ -2,6 +2,7 @@ import unittest
 from dataclasses import replace
 
 from full_race.models import (
+    CarPerformanceParameters,
     CompoundModel,
     SelectStartingTire,
     StayOut,
@@ -72,6 +73,18 @@ class BellmanExhaustiveComparisonTests(unittest.TestCase):
         report = validate_bellman_against_exhaustive(config)
         self.assertTrue(report.matches)
         self.assertTrue(all(result.matches for result in report.starting_tires))
+
+    def test_non_neutral_bellman_matches_exhaustive_search(self) -> None:
+        performance = CarPerformanceParameters(
+            clean_air_pace_offset=-0.15,
+            degradation_multiplier=1.2,
+            warmup_multiplier=0.8,
+        )
+        report = validate_bellman_against_exhaustive(
+            tied_three_lap_config(),
+            car_performance=performance,
+        )
+        self.assertTrue(report.matches)
 
     def test_validation_does_not_mutate_configuration(self) -> None:
         config = tied_three_lap_config()

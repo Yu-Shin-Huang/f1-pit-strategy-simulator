@@ -1,8 +1,10 @@
 import unittest
 
+from full_race.models import CarPerformanceParameters
 from full_race.optimizer import FullRaceOptimizer
 from full_race.plan import recover_all_plans
 from full_race.plan_execution import (
+    PlanExecutionError,
     execute_plan_comparison_in_environment,
     execute_plan_in_environment,
 )
@@ -63,6 +65,38 @@ class PlanEnvironmentExecutionTests(unittest.TestCase):
                 for check in result.plans
             )
         )
+
+    def test_non_neutral_plan_executes_with_its_own_profile(self) -> None:
+        config = forced_two_stop_config()
+        performance = CarPerformanceParameters(
+            clean_air_pace_offset=-0.1,
+            degradation_multiplier=1.15,
+            warmup_multiplier=0.8,
+        )
+        optimizer = FullRaceOptimizer(config, performance)
+        plan = recover_all_plans(optimizer).best_plan
+
+        result = execute_plan_in_environment(config, plan)
+
+        self.assertTrue(result.matches)
+        self.assertEqual(plan.car_performance, performance)
+        self.assertAlmostEqual(
+            plan.time_summary.car_pace_offset,
+            config.race_laps * -0.1,
+        )
+
+    def test_mismatched_execution_profile_is_rejected(self) -> None:
+        config = tied_three_lap_config()
+        performance = CarPerformanceParameters(clean_air_pace_offset=-0.1)
+        plan = recover_all_plans(
+            FullRaceOptimizer(config, performance)
+        ).best_plan
+        with self.assertRaisesRegex(PlanExecutionError, "differs"):
+            execute_plan_in_environment(
+                config,
+                plan,
+                CarPerformanceParameters(clean_air_pace_offset=0.1),
+            )
 
 
 if __name__ == "__main__":

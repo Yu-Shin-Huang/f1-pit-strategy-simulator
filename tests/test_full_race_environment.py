@@ -23,12 +23,24 @@ class CarPerformanceParameterTests(unittest.TestCase):
         environment = FullRaceEnvironment(tied_three_lap_config())
         self.assertEqual(environment.car_performance, CarPerformanceParameters())
 
-    def test_non_neutral_parameters_are_reserved_for_phase_two_four(self) -> None:
-        with self.assertRaisesRegex(ValueError, "Phase 2.4"):
-            FullRaceEnvironment(
-                tied_three_lap_config(),
-                CarPerformanceParameters(degradation_multiplier=1.1),
-            )
+    def test_non_neutral_parameters_change_authoritative_lap_time(self) -> None:
+        config = tied_three_lap_config()
+        performance = CarPerformanceParameters(clean_air_pace_offset=-0.2)
+        environment = FullRaceEnvironment(config, performance)
+        environment.reset(SelectStartingTire("H1"))
+        lap = environment.step(StayOut()).completed_lap
+        self.assertEqual(lap.time_breakdown.car_pace_offset, -0.2)
+        self.assertAlmostEqual(lap.total_time, 99.8)
+
+    def test_public_observation_does_not_expose_car_performance(self) -> None:
+        environment = FullRaceEnvironment(
+            tied_three_lap_config(),
+            CarPerformanceParameters(degradation_multiplier=1.1),
+        )
+        environment.reset(SelectStartingTire("H1"))
+        public = environment.public_observe()
+        self.assertFalse(hasattr(public, "car_performance"))
+        self.assertFalse(hasattr(public, "degradation_multiplier"))
 
     def test_invalid_performance_multipliers_are_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "positive"):

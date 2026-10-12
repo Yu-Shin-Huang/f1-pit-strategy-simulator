@@ -1,7 +1,11 @@
 import unittest
 from dataclasses import replace
 
-from full_race.models import SelectStartingTire, create_initial_state
+from full_race.models import (
+    CarPerformanceParameters,
+    SelectStartingTire,
+    create_initial_state,
+)
 from full_race.physics import (
     calculate_lap_time,
     shared_fuel_penalty,
@@ -74,6 +78,7 @@ class LapTimeTests(unittest.TestCase):
         self.assertEqual(result.track_base_time, 90.0)
         self.assertEqual(result.fuel_penalty, 4.5)
         self.assertEqual(result.compound_pace_offset, 0.2)
+        self.assertEqual(result.car_pace_offset, 0.0)
         self.assertAlmostEqual(result.degradation_loss, 0.6)
         self.assertEqual(result.warmup_loss, 0.3)
         self.assertAlmostEqual(result.total_time, 95.6)
@@ -94,6 +99,40 @@ class LapTimeTests(unittest.TestCase):
             result.degradation_loss,
             medium.alpha * 2 + medium.beta * 2**2,
         )
+
+    def test_car_performance_adjusts_only_its_owned_components(self) -> None:
+        config = sample_config(race_laps=10, lap_1_fuel_time_loss=5.0)
+        state = replace(
+            create_initial_state(config, SelectStartingTire("M1")),
+            lap=2,
+            current_tire_age=10,
+            warmup_step=1,
+        )
+        performance = CarPerformanceParameters(
+            clean_air_pace_offset=-0.15,
+            degradation_multiplier=0.9,
+            warmup_multiplier=1.2,
+        )
+
+        result = calculate_lap_time(config, state, performance)
+
+        self.assertEqual(result.track_base_time, 90.0)
+        self.assertEqual(result.fuel_penalty, 4.5)
+        self.assertEqual(result.compound_pace_offset, 0.2)
+        self.assertEqual(result.car_pace_offset, -0.15)
+        self.assertAlmostEqual(result.degradation_loss, 0.54)
+        self.assertAlmostEqual(result.warmup_loss, 0.36)
+        self.assertAlmostEqual(result.total_time, 95.45)
+
+    def test_prepared_starting_tire_waives_adjusted_warmup_too(self) -> None:
+        config = sample_config()
+        state = create_initial_state(config, SelectStartingTire("H1"))
+        result = calculate_lap_time(
+            config,
+            state,
+            CarPerformanceParameters(warmup_multiplier=4.0),
+        )
+        self.assertEqual(result.warmup_loss, 0.0)
 
 
 if __name__ == "__main__":

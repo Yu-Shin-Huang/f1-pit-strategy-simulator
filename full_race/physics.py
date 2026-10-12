@@ -2,7 +2,12 @@
 
 from dataclasses import dataclass
 
-from full_race.models import CompoundModel, FullRaceConfig, StrategyState
+from full_race.models import (
+    CarPerformanceParameters,
+    CompoundModel,
+    FullRaceConfig,
+    StrategyState,
+)
 
 
 @dataclass(frozen=True)
@@ -12,6 +17,7 @@ class LapTimeBreakdown:
     track_base_time: float
     fuel_penalty: float
     compound_pace_offset: float
+    car_pace_offset: float
     degradation_loss: float
     warmup_loss: float
 
@@ -21,6 +27,7 @@ class LapTimeBreakdown:
             self.track_base_time
             + self.fuel_penalty
             + self.compound_pace_offset
+            + self.car_pace_offset
             + self.degradation_loss
             + self.warmup_loss
         )
@@ -58,14 +65,24 @@ def warmup_penalty(model: CompoundModel, warmup_step: int) -> float:
 
 
 def calculate_lap_time(
-    config: FullRaceConfig, state: StrategyState
+    config: FullRaceConfig,
+    state: StrategyState,
+    car_performance: CarPerformanceParameters | None = None,
 ) -> LapTimeBreakdown:
     """Calculate one normal lap without pit loss or state mutation."""
+    performance = car_performance or CarPerformanceParameters()
     model = config.compound_model(state.current_tire.compound)
     return LapTimeBreakdown(
         track_base_time=config.track_base_time,
         fuel_penalty=shared_fuel_penalty(config, state.lap),
         compound_pace_offset=model.pace_offset,
-        degradation_loss=tire_degradation(model, state.current_tire_age),
-        warmup_loss=warmup_penalty(model, state.warmup_step),
+        car_pace_offset=performance.clean_air_pace_offset,
+        degradation_loss=(
+            tire_degradation(model, state.current_tire_age)
+            * performance.degradation_multiplier
+        ),
+        warmup_loss=(
+            warmup_penalty(model, state.warmup_step)
+            * performance.warmup_multiplier
+        ),
     )

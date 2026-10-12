@@ -5,9 +5,34 @@ planning state, and legal actions. Lap physics and state transitions belong to
 later steps.
 """
 
+import math
 from dataclasses import dataclass, field
 
 from models import TireCompound
+
+
+@dataclass(frozen=True)
+class CarPerformanceParameters:
+    """Deterministic characteristics of one car in clean air."""
+
+    clean_air_pace_offset: float = 0.0
+    degradation_multiplier: float = 1.0
+    warmup_multiplier: float = 1.0
+
+    def __post_init__(self) -> None:
+        values = (
+            self.clean_air_pace_offset,
+            self.degradation_multiplier,
+            self.warmup_multiplier,
+        )
+        if not all(math.isfinite(value) for value in values):
+            raise ValueError("car performance parameters must be finite")
+        if self.degradation_multiplier <= 0 or self.warmup_multiplier <= 0:
+            raise ValueError("car performance multipliers must be positive")
+
+    @property
+    def is_neutral(self) -> bool:
+        return self == CarPerformanceParameters()
 
 
 @dataclass(frozen=True)

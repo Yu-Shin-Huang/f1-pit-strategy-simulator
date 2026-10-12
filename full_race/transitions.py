@@ -3,6 +3,7 @@
 from dataclasses import dataclass, replace
 
 from full_race.models import (
+    CarPerformanceParameters,
     FullRaceConfig,
     Pit,
     RaceAction,
@@ -75,12 +76,13 @@ def transition(
     config: FullRaceConfig,
     state: StrategyState,
     action: RaceAction,
+    car_performance: CarPerformanceParameters | None = None,
 ) -> TransitionResult:
     """Apply a legal action after calculating the current lap on the old tire."""
     if action not in legal_race_actions(config, state):
         raise ValueError("action is not legal from the current state")
 
-    lap_time = calculate_lap_time(config, state)
+    lap_time = calculate_lap_time(config, state, car_performance)
     if isinstance(action, StayOut):
         return _stay_out_transition(config, state, action, lap_time)
     if isinstance(action, Pit):

@@ -1,9 +1,9 @@
 """Authoritative lap-by-lap environment for one deterministic car."""
 
-import math
 from dataclasses import dataclass
 
 from full_race.models import (
+    CarPerformanceParameters,
     FullRaceConfig,
     RaceAction,
     SelectStartingTire,
@@ -16,30 +16,6 @@ from full_race.physics import LapTimeBreakdown
 from full_race.terminal import is_terminal, terminal_future_cost
 from full_race.transitions import transition
 from models import TireCompound
-
-
-@dataclass(frozen=True)
-class CarPerformanceParameters:
-    """Future car-specific modifiers; Phase 2.1 uses the neutral profile."""
-
-    clean_air_pace_offset: float = 0.0
-    degradation_multiplier: float = 1.0
-    warmup_multiplier: float = 1.0
-
-    def __post_init__(self) -> None:
-        values = (
-            self.clean_air_pace_offset,
-            self.degradation_multiplier,
-            self.warmup_multiplier,
-        )
-        if not all(math.isfinite(value) for value in values):
-            raise ValueError("car performance parameters must be finite")
-        if self.degradation_multiplier <= 0 or self.warmup_multiplier <= 0:
-            raise ValueError("car performance multipliers must be positive")
-
-    @property
-    def is_neutral(self) -> bool:
-        return self == CarPerformanceParameters()
 
 
 @dataclass(frozen=True)
@@ -113,11 +89,6 @@ class FullRaceEnvironment:
     ) -> None:
         self.config = config
         self.car_performance = car_performance or CarPerformanceParameters()
-        if not self.car_performance.is_neutral:
-            raise ValueError(
-                "custom car performance is reserved for Phase 2.4; "
-                "Phase 2.1 requires the neutral profile"
-            )
         self._state: StrategyState | None = None
         self._elapsed_time = 0.0
         self._history: list[EnvironmentLapRecord] = []
@@ -193,7 +164,12 @@ class FullRaceEnvironment:
         if action not in self.legal_actions():
             raise ValueError(f"action is not legal on lap {state.lap}: {action!r}")
 
-        outcome = transition(self.config, state, action)
+        outcome = transition(
+            self.config,
+            state,
+            action,
+            self.car_performance,
+        )
         lap_total = outcome.immediate_time
         cumulative_time = self._elapsed_time + lap_total
         record = EnvironmentLapRecord(

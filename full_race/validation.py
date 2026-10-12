@@ -4,6 +4,7 @@ import math
 from dataclasses import dataclass
 
 from full_race.models import (
+    CarPerformanceParameters,
     FullRaceConfig,
     RaceAction,
     StrategyState,
@@ -68,6 +69,7 @@ def enumerate_legal_strategies(
     config: FullRaceConfig,
     initial_state: StrategyState,
     maximum_race_laps: int = MAXIMUM_EXHAUSTIVE_RACE_LAPS,
+    car_performance: CarPerformanceParameters | None = None,
 ) -> tuple[ExhaustiveStrategy, ...]:
     """Enumerate every legal finishing path without caching or Bellman values."""
     if config.race_laps > maximum_race_laps:
@@ -91,7 +93,7 @@ def enumerate_legal_strategies(
             return
 
         for action in legal_race_actions(config, state):
-            outcome = transition(config, state, action)
+            outcome = transition(config, state, action, car_performance)
             visit(
                 outcome.next_state,
                 actions + (action,),
@@ -111,6 +113,7 @@ def _same_time(first: float, second: float) -> bool:
 def validate_bellman_against_exhaustive(
     config: FullRaceConfig,
     maximum_race_laps: int = MAXIMUM_EXHAUSTIVE_RACE_LAPS,
+    car_performance: CarPerformanceParameters | None = None,
 ) -> ExhaustiveValidationReport:
     """Compare Bellman with every legal small-race strategy and raise on mismatch."""
     if config.race_laps > maximum_race_laps:
@@ -118,7 +121,7 @@ def validate_bellman_against_exhaustive(
             f"exhaustive validation is limited to {maximum_race_laps} race laps"
         )
 
-    optimizer = FullRaceOptimizer(config)
+    optimizer = FullRaceOptimizer(config, car_performance)
     optimization = optimizer.optimize_starting_tire()
     recovered = recover_all_plans(optimizer, optimization)
     recovered_by_start = {
@@ -132,7 +135,10 @@ def validate_bellman_against_exhaustive(
 
     for option in optimization.options:
         strategies = enumerate_legal_strategies(
-            config, option.initial_state, maximum_race_laps
+            config,
+            option.initial_state,
+            maximum_race_laps,
+            optimizer.car_performance,
         )
         total_legal_strategies += len(strategies)
         exhaustive_best = (

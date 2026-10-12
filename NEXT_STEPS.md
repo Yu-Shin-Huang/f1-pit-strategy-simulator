@@ -871,9 +871,9 @@ Information is deliberately separated into three levels:
   time, but not internal warm-up or future degradation calculations.
 
 `CarPerformanceParameters` reserves clean-air pace, degradation, and warm-up
-modifiers for each future car. Phase 2.1 requires their neutral values
-(`0.0`, `1.0`, and `1.0`), so every car still has identical physics and a
-non-neutral parameter cannot be silently ignored.
+modifiers for each future car. Phase 2.1 initially used their neutral values
+(`0.0`, `1.0`, and `1.0`); Phase 2.4 activates non-neutral profiles through
+the same environment interface.
 
 #### 2.2 Check planned strategies in the environment — Complete
 
@@ -917,7 +917,7 @@ to prove that the environment itself is not limited to the standard one-set-
 per-compound planner inventory. The ordinary Phase 1 optimizer still starts
 with exactly one new Soft, Medium, and Hard set.
 
-#### 2.4 Activate configurable car performance
+#### 2.4 Activate configurable car performance — Complete
 
 - Activate the car parameters introduced in Step 2.1: clean-air pace offset,
   degradation multiplier, and warm-up multiplier.
@@ -930,6 +930,20 @@ with exactly one new Soft, Medium, and Hard set.
 - Add unequal parameters only as a later controlled experiment and verify that
   equal strategies preserve pace differences while tire multipliers change
   stint behavior.
+
+Implemented with one immutable `CarPerformanceParameters` profile shared by
+the optimizer, Bellman solver, transitions, plan recovery, execution checker,
+and environment. Clean-air pace is an additive per-lap offset; raw compound
+degradation and warm-up losses are multiplied independently. The adjusted
+components remain visible in authoritative lap and race-time breakdowns, but
+the exact profile is absent from public race observations.
+
+Every recovered plan records the profile that generated it. Environment
+checking uses that profile automatically and rejects an explicitly mismatched
+profile before execution. Neutral profiles preserve the existing Singapore
+scenario and other reference results. Tests also show that non-neutral plans
+match exhaustive search and environment execution, and that a higher
+degradation multiplier can move an optimal Soft-tire stop earlier.
 
 #### 2.5 Add driver pace modes and effective tire wear
 
@@ -1124,37 +1138,81 @@ following, and position changes are correct.
 - Let predicted dirty-air loss and passing difficulty influence whether clean
   air makes an undercut or overcut attractive.
 
-#### 5.5 Implement deterministic overtaking
+#### 5.5 Calculate pass eligibility and outcome
 
 - Calculate effective attack from clean-air pace advantage, tire advantage,
   Attack mode, DRS benefit, attacker rating, defender rating, defending
   advantage, and circuit difficulty.
-- Compare it with a passing threshold.
-- Swap positions when the threshold is exceeded.
-- Update the post-pass gap and any time cost explicitly.
+- Require the second car to be inside the track's attack range before a pass
+  can be attempted; being within one second does not guarantee a pass.
+- First compare effective attack with a deterministic threshold so catching,
+  passing, and position changes can be tested independently.
+- Then convert the same score into a logistic probability and use a seeded
+  random draw to select exactly one `Pass` or `No Pass` branch.
+- Keep the probability responsible only for selecting the branch. Calculate
+  the resulting end-of-lap gap from branch-specific timing, never from the
+  probability value itself.
 - Verify catching and passing are separate processes.
 - Test the same two cars at an attacker-favoring track and a
   defender-favoring track.
 
-#### 5.6 Implement failed-attempt effects
+#### 5.6 Calculate the gap after a successful pass
 
-- Apply time loss for unsuccessful attempts.
+- Store a representative primary overtake-point fraction for each track,
+  such as `0.60` for a pass occurring 60 percent through the lap.
+- At that point, swap the first and second cars and establish a small positive
+  `pass_exit_gap` for the new first car.
+- Calculate each car's time over the remaining fraction of the lap using its
+  pace, tires, chosen mode, and the new following order.
+- Define the finishing gap as the exit gap plus the new second car's remaining
+  time minus the new first car's remaining time.
+- Apply a small minimum positive gap if numerical equality would otherwise
+  leave the order ambiguous.
+- Verify that an early pass permits more post-pass separation than an
+  otherwise identical pass at the final corner.
+
+#### 5.7 Calculate the gap after a failed pass
+
+- Preserve the first-car/second-car order.
+- Begin with the ordinary projected gap:
+  `start_gap + second_car_lap_time - first_car_lap_time`.
+- Add dirty-air loss, failed-attack time loss, and any defensive disturbance
+  assigned to the two cars.
 - Increase effective tire wear and optionally add an energy or error cost.
-- Allow a smaller disturbance to the defending car when appropriate.
+- If raw pace would make the gap negative even though the sampled branch says
+  `No Pass`, clamp it to a small positive minimum following gap. This
+  represents the second car being blocked rather than silently changing the
+  recorded order.
 - Prevent impossible repeated passes within one lap.
 - Prevent cost-free Attack on every close-following lap.
 
-#### 5.7 Add probabilistic passing mode
+#### 5.8 Resolve multiple-car interactions consistently
 
-- Convert effective attack into a logistic pass probability.
+- Normally evaluate only adjacent cars; a car cannot attack through another
+  car directly ahead of it.
+- Process interaction events in track order and update the ordering after
+  every successful pass.
+- If a pass puts the new first car immediately behind a third car, recalculate
+  its gap without granting a second simultaneous pass unless the event model
+  explicitly allows one.
+- Ensure every car completes exactly one lap and occupies exactly one position
+  after all interactions are resolved.
+- Test three-car chains containing a successful pass, a failed pass, and a car
+  that begins outside attack range.
+
+#### 5.9 Log and reproduce probabilistic passing
+
 - Use seeded random draws.
 - Retain deterministic expected-value mode for optimization and testing.
-- Log the input score, probability, random draw, and result for replay and
-  explanation.
+- Log the starting gap, input score, probability, random draw, branch result,
+  overtake-point fraction, timing adjustments, finishing order, and finishing
+  gap for explanation and exact reproduction.
 - Keep the probability conditional on being in passing range; do not generate
   passes between cars that have not first closed the gap.
+- Leave large repeated-simulation distributions, win rates, and uncertainty
+  analysis to Phase 6; Phase 5 only needs one seeded race to be reproducible.
 
-#### 5.8 Calibrate circuit difficulty
+#### 5.10 Calibrate circuit difficulty
 
 - Begin with transparent synthetic parameters.
 - Compare qualitative track profiles such as strong-DRS/low-difficulty and
@@ -1169,8 +1227,9 @@ following, and position changes are correct.
 Phase 5 is complete when a faster car can catch without automatically passing,
 close following compromises pace and effective tire wear, Attack creates a
 measurable benefit and cost, track characteristics can favor either the
-following or leading car, failed attempts have consequences, and seeded pass
-outcomes are reproducible.
+following or leading car, successful and failed pass branches produce
+order-consistent end-of-lap gaps, multi-car ordering remains valid, failed
+attempts have consequences, and seeded pass outcomes are reproducible.
 
 ### Phase 6: Stochastic evaluation
 

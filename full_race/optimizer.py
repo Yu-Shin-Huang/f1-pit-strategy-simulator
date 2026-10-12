@@ -4,6 +4,7 @@ import math
 from dataclasses import dataclass
 
 from full_race.models import (
+    CarPerformanceParameters,
     FullRaceConfig,
     RaceAction,
     SelectStartingTire,
@@ -55,10 +56,15 @@ def validate_phase_one_inventory(config: FullRaceConfig) -> None:
 class FullRaceOptimizer:
     """Compare Bellman values for every legal Phase 1 starting tire."""
 
-    def __init__(self, config: FullRaceConfig) -> None:
+    def __init__(
+        self,
+        config: FullRaceConfig,
+        car_performance: CarPerformanceParameters | None = None,
+    ) -> None:
         validate_phase_one_inventory(config)
         self.config = config
-        self.solver = FullRaceStrategySolver(config)
+        self.car_performance = car_performance or CarPerformanceParameters()
+        self.solver = FullRaceStrategySolver(config, self.car_performance)
 
     def optimize_starting_tire(self) -> StartingTireOptimization:
         """Return all starting-set evaluations and the fastest legal option."""
