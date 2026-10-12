@@ -4,9 +4,11 @@ import argparse
 
 from full_race.optimizer import FullRaceOptimizer
 from full_race.plan import (
+    format_family_plans,
     format_k_best_plans,
     format_plan_comparison,
     recover_all_plans,
+    recover_best_family_plans,
     recover_k_best_plans,
 )
 from full_race.scenarios import FULL_RACE_SCENARIOS, get_full_race_scenario
@@ -26,10 +28,16 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="include every lap of the winning policy",
     )
-    parser.add_argument(
+    ranking = parser.add_mutually_exclusive_group()
+    ranking.add_argument(
         "--top-k",
         type=int,
-        help="show the true top K exact strategies instead of only rank one",
+        help="show the best plan from each of the top K strategy families",
+    )
+    ranking.add_argument(
+        "--top-k-exact",
+        type=int,
+        help="show the true top K exact paths, including similar families",
     )
     return parser
 
@@ -42,7 +50,10 @@ def main() -> None:
     print()
 
     if args.top_k is not None:
-        alternatives = recover_k_best_plans(scenario.config, args.top_k)
+        families = recover_best_family_plans(scenario.config, args.top_k)
+        print(format_family_plans(families))
+    elif args.top_k_exact is not None:
+        alternatives = recover_k_best_plans(scenario.config, args.top_k_exact)
         print(format_k_best_plans(alternatives))
     else:
         optimizer = FullRaceOptimizer(scenario.config)

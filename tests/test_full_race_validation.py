@@ -7,9 +7,14 @@ from full_race.models import (
     SelectStartingTire,
     StayOut,
     create_initial_state,
+    legal_starting_actions,
     standard_pace_mode_models,
 )
-from full_race.plan import recover_k_best_plans
+from full_race.plan import (
+    build_plan_from_actions,
+    recover_best_family_plans,
+    recover_k_best_plans,
+)
 from full_race.validation import (
     enumerate_legal_strategies,
     validate_bellman_against_exhaustive,
@@ -124,6 +129,35 @@ class BellmanExhaustiveComparisonTests(unittest.TestCase):
             self.assertEqual(
                 tuple(plan.predicted_total_time for plan in ranking.plans),
                 tuple(strategy.total_time for strategy in exhaustive),
+            )
+
+    def test_best_plan_in_every_family_matches_exhaustive_search(self) -> None:
+        config = tied_three_lap_config()
+        exhaustive_by_family = {}
+        for starting_action in legal_starting_actions(config):
+            initial = create_initial_state(config, starting_action)
+            for strategy in enumerate_legal_strategies(config, initial):
+                plan = build_plan_from_actions(
+                    config,
+                    starting_action,
+                    strategy.actions,
+                    predicted_total_time=strategy.total_time,
+                )
+                current = exhaustive_by_family.get(plan.compound_sequence)
+                if current is None or plan.predicted_total_time < current.predicted_total_time:
+                    exhaustive_by_family[plan.compound_sequence] = plan
+
+        collection = recover_best_family_plans(config, k=12)
+        self.assertEqual(len(collection.plans), len(exhaustive_by_family))
+        for ranked in collection.plans:
+            expected = exhaustive_by_family[ranked.family]
+            self.assertEqual(
+                tuple(lap.action for lap in ranked.plan.laps),
+                tuple(lap.action for lap in expected.laps),
+            )
+            self.assertEqual(
+                ranked.plan.predicted_total_time,
+                expected.predicted_total_time,
             )
 
 

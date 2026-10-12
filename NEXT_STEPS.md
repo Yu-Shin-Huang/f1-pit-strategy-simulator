@@ -1012,6 +1012,16 @@ combinations. Tests prove rank one equals the original Bellman result, every
 returned plan executes exactly in the environment, and conditional top-K
 times and action sequences match exhaustive enumeration on a small race.
 
+A second family-constrained solver now addresses strategic diversity directly.
+It enumerates every legal compound sequence allowed by the one-set-per-
+compound inventory, requires Bellman to complete that sequence, and optimizes
+pit timing and driver modes within it. The family report ranks only the single
+fastest exact plan from each family, so nearby stops from one dominant family
+cannot hide alternative compounds or stop counts. The exact K-best report is
+retained separately for timing sensitivity and Phase 2.7 pit windows. Small-
+race tests compare the optimum in every family against exhaustive enumeration
+and execute every returned family plan through the environment.
+
 #### 2.7 Calculate pit windows
 
 - Re-evaluate nearby stop laps around the optimum.

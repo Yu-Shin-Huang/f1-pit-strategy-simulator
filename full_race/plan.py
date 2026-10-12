@@ -2,6 +2,7 @@
 
 import math
 from dataclasses import dataclass
+from itertools import permutations
 
 from full_race.models import (
     CarPerformanceParameters,
@@ -21,7 +22,7 @@ from full_race.optimizer import (
     validate_phase_one_inventory,
 )
 from full_race.physics import LapTimeBreakdown
-from full_race.solver import KBestStrategySolver
+from full_race.solver import CompoundFamilyStrategySolver, KBestStrategySolver
 from full_race.terminal import is_terminal, terminal_future_cost
 from full_race.transitions import transition
 from models import TireCompound
@@ -167,6 +168,27 @@ class KBestPlanCollection:
     evaluated_states: int
     cache_hits: int
     candidate_combinations: int
+
+
+@dataclass(frozen=True)
+class RankedFamilyPlan:
+    """The fastest exact plan from one distinct compound family."""
+
+    rank: int
+    family: tuple[TireCompound, ...]
+    plan: FullRacePlan
+    time_delta_to_best: float
+
+
+@dataclass(frozen=True)
+class FamilyPlanCollection:
+    """Best plan from each family, ranked across distinct families."""
+
+    requested_k: int
+    plans: tuple[RankedFamilyPlan, ...]
+    families_evaluated: int
+    evaluated_states: int
+    cache_hits: int
 
 
 def _build_stints(laps: tuple[PlannedLap, ...]) -> tuple[PlannedStint, ...]:
@@ -445,6 +467,108 @@ def recover_k_best_plans(
     )
 
 
+def enumerate_compound_families(
+    config: FullRaceConfig,
+) -> tuple[tuple[TireCompound, ...], ...]:
+    """Enumerate legal no-repeat families for the Phase 1 tire inventory."""
+    validate_phase_one_inventory(config)
+    compounds = tuple(
+        tire.compound for tire in config.available_inventory.sets
+    )
+    minimum_stints = config.rules.minimum_distinct_dry_compounds
+    maximum_stints = min(
+        len(compounds),
+        config.rules.maximum_stops + 1,
+    )
+    return tuple(
+        family
+        for stint_count in range(minimum_stints, maximum_stints + 1)
+        for family in permutations(compounds, stint_count)
+    )
+
+
+def recover_best_family_plans(
+    config: FullRaceConfig,
+    k: int = 5,
+    car_performance: CarPerformanceParameters | None = None,
+) -> FamilyPlanCollection:
+    """Return only the fastest exact plan from each of the best K families."""
+    if (
+        isinstance(k, bool)
+        or not isinstance(k, int)
+        or not 1 <= k <= KBestStrategySolver.MAXIMUM_K
+    ):
+        raise ValueError(
+            f"k must be an integer from 1 to {KBestStrategySolver.MAXIMUM_K}"
+        )
+    performance = car_performance or CarPerformanceParameters()
+    families = enumerate_compound_families(config)
+    starting_by_compound = {
+        config.available_inventory.get(action.set_id).compound: action
+        for action in legal_starting_actions(config)
+    }
+    plans: list[tuple[tuple[TireCompound, ...], FullRacePlan]] = []
+    evaluated_states = 0
+    cache_hits = 0
+
+    for family in families:
+        starting_action = starting_by_compound[family[0]]
+        state = create_initial_state(config, starting_action)
+        solver = CompoundFamilyStrategySolver(config, family, performance)
+        initial_result = solver.solve_state(state)
+        actions: list[RaceAction] = []
+        while not is_terminal(config, state):
+            result = solver.solve_state(state)
+            if result.best_action is None or not math.isfinite(result.remaining_time):
+                actions = []
+                break
+            actions.append(result.best_action)
+            state = transition(
+                config,
+                state,
+                result.best_action,
+                performance,
+            ).next_state
+        evaluated_states += solver.evaluated_states
+        cache_hits += solver.cache_hits
+        if len(actions) != config.race_laps:
+            continue
+        plans.append(
+            (
+                family,
+                build_plan_from_actions(
+                    config,
+                    starting_action,
+                    tuple(actions),
+                    performance,
+                    initial_result.remaining_time,
+                ),
+            )
+        )
+
+    plans.sort(key=lambda item: item[1].predicted_total_time)
+    selected = plans[:k]
+    if not selected:
+        raise ValueError("no legal compound-family strategy exists")
+    best_time = selected[0][1].predicted_total_time
+    ranked = tuple(
+        RankedFamilyPlan(
+            rank=index,
+            family=family,
+            plan=plan,
+            time_delta_to_best=plan.predicted_total_time - best_time,
+        )
+        for index, (family, plan) in enumerate(selected, start=1)
+    )
+    return FamilyPlanCollection(
+        requested_k=k,
+        plans=ranked,
+        families_evaluated=len(families),
+        evaluated_states=evaluated_states,
+        cache_hits=cache_hits,
+    )
+
+
 def _action_label(action: RaceAction) -> str:
     if isinstance(action, StayOut):
         return "Stay Out"
@@ -497,6 +621,36 @@ def format_k_best_plans(collection: KBestPlanCollection) -> str:
             f"K-best states: {collection.evaluated_states}; "
             f"cache hits: {collection.cache_hits}; "
             f"candidate combinations: {collection.candidate_combinations}",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def format_family_plans(collection: FamilyPlanCollection) -> str:
+    """Format one optimal exact plan from each selected compound family."""
+    lines = [f"TOP {len(collection.plans)} STRATEGY FAMILIES", ""]
+    for ranked in collection.plans:
+        plan = ranked.plan
+        sequence = " -> ".join(
+            f"{stint.compound.value} {stint.tire_set_id}"
+            for stint in plan.stints
+        )
+        pit_laps = ", ".join(str(lap) for lap in plan.pit_laps) or "None"
+        lines.extend(
+            [
+                f"{ranked.rank}. {sequence}",
+                f"   Best time: {plan.predicted_total_time:.3f} s "
+                f"[+{ranked.time_delta_to_best:.3f} s]",
+                f"   Best pit laps: {pit_laps}",
+                f"   Modes: {_mode_summary(plan)}",
+            ]
+        )
+    lines.extend(
+        [
+            "",
+            f"Families evaluated: {collection.families_evaluated}; "
+            f"states: {collection.evaluated_states}; "
+            f"cache hits: {collection.cache_hits}",
         ]
     )
     return "\n".join(lines)

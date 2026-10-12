@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from full_race.models import (
     CarPerformanceParameters,
     FullRaceConfig,
+    Pit,
     RaceAction,
     StrategyState,
     legal_race_actions,
@@ -16,6 +17,7 @@ from full_race.terminal import (
     validate_state_consistency,
 )
 from full_race.transitions import transition
+from models import TireCompound
 
 
 @dataclass(frozen=True)
@@ -73,6 +75,94 @@ class FullRaceStrategySolver:
         # legal_race_actions is deterministic: Stay Out first, followed by
         # canonical tire-set order. Strict comparison preserves that tie-break.
         for action in legal_race_actions(self.config, state):
+            outcome = transition(
+                self.config,
+                state,
+                action,
+                self.car_performance,
+            )
+            future = self.solve_state(outcome.next_state)
+            candidate_time = outcome.immediate_time + future.remaining_time
+            if candidate_time < best_time:
+                best_time = candidate_time
+                best_action = action
+
+        result = BellmanResult(best_time, best_action)
+        self._cache[state] = result
+        return result
+
+
+class CompoundFamilyStrategySolver:
+    """Find the fastest exact timing within one compound sequence."""
+
+    def __init__(
+        self,
+        config: FullRaceConfig,
+        family: tuple[TireCompound, ...],
+        car_performance: CarPerformanceParameters | None = None,
+    ) -> None:
+        if not family:
+            raise ValueError("compound family must not be empty")
+        if len(family) - 1 > config.rules.maximum_stops:
+            raise ValueError("compound family exceeds the maximum stop count")
+        if len(set(family)) < config.rules.minimum_distinct_dry_compounds:
+            raise ValueError("compound family cannot satisfy the compound rule")
+        if any(first == second for first, second in zip(family, family[1:])):
+            raise ValueError("compound family cannot repeat consecutive compounds")
+        configured = {tire.compound for tire in config.available_inventory.sets}
+        if any(compound not in configured for compound in family):
+            raise ValueError("compound family requires an unavailable compound")
+
+        self.config = config
+        self.family = family
+        self.car_performance = car_performance or CarPerformanceParameters()
+        self._cache: dict[StrategyState, BellmanResult] = {}
+        self.cache_hits = 0
+        self.evaluated_states = 0
+
+    def _validate_family_state(self, state: StrategyState) -> None:
+        if state.stops_completed >= len(self.family):
+            raise ValueError("state has progressed beyond the compound family")
+        if state.current_tire.compound != self.family[state.stops_completed]:
+            raise ValueError("state does not follow the configured compound family")
+
+    def _family_actions(self, state: StrategyState) -> tuple[RaceAction, ...]:
+        next_index = state.stops_completed + 1
+        actions: list[RaceAction] = []
+        for action in legal_race_actions(self.config, state):
+            if not isinstance(action, Pit):
+                actions.append(action)
+            elif (
+                next_index < len(self.family)
+                and state.remaining_tires.get(action.set_id).compound
+                == self.family[next_index]
+            ):
+                actions.append(action)
+        return tuple(actions)
+
+    def solve_state(self, state: StrategyState) -> BellmanResult:
+        """Return the fastest continuation that completes this exact family."""
+        validate_state_consistency(self.config, state)
+        self._validate_family_state(state)
+        cached = self._cache.get(state)
+        if cached is not None:
+            self.cache_hits += 1
+            return cached
+
+        self.evaluated_states += 1
+        if is_terminal(self.config, state):
+            completed_family = state.stops_completed == len(self.family) - 1
+            legal_finish = terminal_future_cost(self.config, state) == 0.0
+            result = BellmanResult(
+                0.0 if completed_family and legal_finish else math.inf,
+                None,
+            )
+            self._cache[state] = result
+            return result
+
+        best_time = math.inf
+        best_action: RaceAction | None = None
+        for action in self._family_actions(state):
             outcome = transition(
                 self.config,
                 state,

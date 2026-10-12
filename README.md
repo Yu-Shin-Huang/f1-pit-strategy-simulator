@@ -492,20 +492,25 @@ Normal, and Push configurable driver modes. Bellman can optimize the mode and
 pit decision together when all modes are enabled. Normal-only configurations
 preserve every earlier result, including the historical Singapore scenario.
 
-Phase 2.6 adds a memoized K-best Bellman solver. It returns true exact
-alternatives globally and conditional on every starting tire, preserving
-different pit laps, physical tire sets, and driver-mode sequences. Rank one is
-identical to the original solver, and every alternative uses the same plan
-builder and environment execution checks.
+Phase 2.6 provides two deliberately different rankings. Family-constrained
+Bellman optimization returns only the fastest exact plan from each compound
+family, giving a strategically diverse Plan A/B/C list. The exact K-best
+solver preserves different pit laps, physical tire sets, and driver-mode
+sequences for timing sensitivity. Both use the same plan builder and
+environment execution checks.
 
-Run the five fastest exact historical strategies with:
+Run the best plan from each of the five fastest distinct families with:
 
 ```bash
 python3 -m full_race --scenario singapore-2019-full-race --top-k 5
 ```
 
-The output separates the exact ranking from compound-family summaries and
-reports the K-best state and candidate counts.
+Request the mathematically fastest exact paths, including similar strategies
+from one family, with:
+
+```bash
+python3 -m full_race --scenario singapore-2019-full-race --top-k-exact 5
+```
 
 ## Current source layout
 

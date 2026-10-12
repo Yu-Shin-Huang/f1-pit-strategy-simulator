@@ -1,12 +1,15 @@
 import unittest
 from dataclasses import replace
 
-from full_race.models import CompoundModel, Pit, StayOut
+from full_race.models import CompoundModel, Pit, RaceRules, StayOut
 from full_race.optimizer import FullRaceOptimizer
 from full_race.plan import (
+    enumerate_compound_families,
+    format_family_plans,
     format_k_best_plans,
     format_plan_comparison,
     recover_all_plans,
+    recover_best_family_plans,
     recover_k_best_plans,
 )
 from models import TireCompound
@@ -131,6 +134,41 @@ class KBestPlanRecoveryTests(unittest.TestCase):
         self.assertIn("TOP 3 EXACT STRATEGIES", output)
         self.assertIn("STRATEGY FAMILIES", output)
         self.assertIn("candidate combinations", output)
+
+
+class CompoundFamilyPlanTests(unittest.TestCase):
+    def family_config(self):
+        return replace(
+            tied_three_lap_config(),
+            rules=RaceRules(
+                minimum_distinct_dry_compounds=2,
+                maximum_stops=2,
+            ),
+        )
+
+    def test_phase_one_inventory_has_twelve_distinct_families(self) -> None:
+        families = enumerate_compound_families(self.family_config())
+        self.assertEqual(len(families), 12)
+        self.assertEqual(len(set(families)), 12)
+        self.assertEqual({len(family) for family in families}, {2, 3})
+
+    def test_only_one_optimal_plan_is_returned_per_family(self) -> None:
+        collection = recover_best_family_plans(tied_three_lap_config(), k=5)
+        self.assertEqual(len(collection.plans), 5)
+        self.assertEqual(
+            len({ranked.family for ranked in collection.plans}),
+            len(collection.plans),
+        )
+        self.assertTrue(
+            all(ranked.plan.compound_sequence == ranked.family for ranked in collection.plans)
+        )
+
+    def test_family_formatter_reports_best_plan_not_exact_duplicates(self) -> None:
+        collection = recover_best_family_plans(self.family_config(), k=3)
+        output = format_family_plans(collection)
+        self.assertIn("TOP 3 STRATEGY FAMILIES", output)
+        self.assertIn("Best pit laps", output)
+        self.assertIn("Families evaluated: 12", output)
 
 
 if __name__ == "__main__":

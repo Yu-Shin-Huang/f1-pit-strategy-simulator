@@ -7,7 +7,11 @@ from full_race.models import (
     standard_pace_mode_models,
 )
 from full_race.optimizer import FullRaceOptimizer
-from full_race.plan import recover_all_plans, recover_k_best_plans
+from full_race.plan import (
+    recover_all_plans,
+    recover_best_family_plans,
+    recover_k_best_plans,
+)
 from full_race.plan_execution import (
     PlanExecutionError,
     execute_plan_comparison_in_environment,
@@ -129,6 +133,15 @@ class PlanEnvironmentExecutionTests(unittest.TestCase):
         alternatives = recover_k_best_plans(config, k=5)
         for ranked in alternatives.global_plans:
             with self.subTest(rank=ranked.rank):
+                self.assertTrue(
+                    execute_plan_in_environment(config, ranked.plan).matches
+                )
+
+    def test_every_returned_family_plan_executes_exactly(self) -> None:
+        config = tied_three_lap_config()
+        families = recover_best_family_plans(config, k=12)
+        for ranked in families.plans:
+            with self.subTest(family=ranked.family):
                 self.assertTrue(
                     execute_plan_in_environment(config, ranked.plan).matches
                 )
