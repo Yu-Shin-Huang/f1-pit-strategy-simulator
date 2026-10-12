@@ -6,12 +6,14 @@ from full_race.environment import (
     FullRaceEnvironment,
 )
 from full_race.models import (
+    DriverPaceMode,
     Pit,
     RaceRules,
     SelectStartingTire,
     StayOut,
     TireSet,
     create_initial_state,
+    standard_pace_mode_models,
 )
 from full_race.physics import calculate_lap_time
 from models import TireCompound
@@ -74,6 +76,7 @@ class EnvironmentLifecycleTests(unittest.TestCase):
         self.assertFalse(hasattr(public, "remaining_tire_sets"))
         self.assertFalse(hasattr(public, "warmup_step"))
         self.assertFalse(hasattr(public, "effective_tire_wear"))
+        self.assertFalse(hasattr(public, "effective_wear_units"))
 
     def test_reset_clears_an_existing_race(self) -> None:
         environment = FullRaceEnvironment(tied_three_lap_config())
@@ -114,6 +117,21 @@ class EnvironmentStepTests(unittest.TestCase):
         self.assertEqual(result.observation.public.lap, 2)
         self.assertEqual(result.observation.current_tire_set_id, "M1")
         self.assertEqual(result.observation.public.tire_stint_laps, 0)
+
+    def test_environment_records_mode_and_private_effective_wear(self) -> None:
+        config = replace(
+            tied_three_lap_config(),
+            pace_mode_models=standard_pace_mode_models(),
+        )
+        environment = FullRaceEnvironment(config)
+        initial = environment.reset(SelectStartingTire("H1"))
+        self.assertEqual(initial.effective_wear_units, 0)
+        step = environment.step(StayOut(DriverPaceMode.PUSH))
+        self.assertEqual(step.completed_lap.action.mode, DriverPaceMode.PUSH)
+        self.assertEqual(step.completed_lap.effective_wear_units_at_start, 0)
+        self.assertEqual(step.completed_lap.wear_increment_units, 130)
+        self.assertEqual(step.observation.effective_wear_units, 130)
+        self.assertEqual(step.observation.public.tire_stint_laps, 1)
 
     def test_illegal_action_does_not_mutate_environment(self) -> None:
         environment = FullRaceEnvironment(tied_three_lap_config())

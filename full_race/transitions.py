@@ -9,6 +9,7 @@ from full_race.models import (
     RaceAction,
     StayOut,
     StrategyState,
+    WEAR_UNITS_PER_NORMAL_LAP,
     legal_race_actions,
 )
 from full_race.physics import LapTimeBreakdown, calculate_lap_time
@@ -21,6 +22,7 @@ class TransitionResult:
     action: RaceAction
     lap_time: LapTimeBreakdown
     pit_loss: float
+    wear_increment_units: int
     next_state: StrategyState
 
     @property
@@ -42,6 +44,7 @@ def _stay_out_transition(
     lap_time: LapTimeBreakdown,
 ) -> TransitionResult:
     model = config.compound_model(state.current_tire.compound)
+    wear_increment = config.pace_mode_model(action.mode).wear_increment_units
     next_state = replace(
         state,
         lap=state.lap + 1,
@@ -49,8 +52,15 @@ def _stay_out_transition(
         warmup_step=advance_warmup_step(
             len(model.warmup_profile), state.warmup_step
         ),
+        effective_wear_units=state.effective_wear_units + wear_increment,
     )
-    return TransitionResult(action, lap_time, 0.0, next_state)
+    return TransitionResult(
+        action,
+        lap_time,
+        0.0,
+        wear_increment,
+        next_state,
+    )
 
 
 def _pit_transition(
@@ -68,8 +78,17 @@ def _pit_transition(
         compounds_used=state.compounds_used | {selected_tire.compound},
         stops_completed=state.stops_completed + 1,
         warmup_step=0,
+        effective_wear_units=(
+            selected_tire.initial_age * WEAR_UNITS_PER_NORMAL_LAP
+        ),
     )
-    return TransitionResult(action, lap_time, config.pit_loss, next_state)
+    return TransitionResult(
+        action,
+        lap_time,
+        config.pit_loss,
+        config.pace_mode_model(action.mode).wear_increment_units,
+        next_state,
+    )
 
 
 def transition(
@@ -82,7 +101,12 @@ def transition(
     if action not in legal_race_actions(config, state):
         raise ValueError("action is not legal from the current state")
 
-    lap_time = calculate_lap_time(config, state, car_performance)
+    lap_time = calculate_lap_time(
+        config,
+        state,
+        car_performance,
+        action.mode,
+    )
     if isinstance(action, StayOut):
         return _stay_out_transition(config, state, action, lap_time)
     if isinstance(action, Pit):

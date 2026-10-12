@@ -18,8 +18,9 @@ starting-tire comparison, plan recovery, and exhaustive verification are
 implemented. Phase 2.1 is also complete: a deterministic environment now
 executes validated actions one lap at a time. Phase 2.2 confirms that recovered
 Bellman plans successfully execute through the controller/environment
-interface with identical state and timing results. Phases 2.3 and 2.4 add
-verified repeated pit stops and deterministic car-specific performance.
+interface with identical state and timing results. Phases 2.3 through 2.5 add
+verified repeated pit stops, deterministic car-specific performance, and
+driver pace modes with effective tire wear.
 
 ## High-level system
 
@@ -85,9 +86,10 @@ lap_time = track_base_time
          + shared_fuel_penalty(lap)
          + compound_pace_offset
          + car_clean_air_pace_offset
-         + (alpha * tire_age + beta * tire_age^2)
+         + (alpha * effective_wear + beta * effective_wear^2)
              * car_degradation_multiplier
          + warmup_penalty * car_warmup_multiplier
+         + driver_mode_adjustment
 ```
 
 Each compound has a different pace offset, linear degradation coefficient,
@@ -103,6 +105,22 @@ only its post-stop warm-up loss. The default profile is neutral (`0.0`, `1.0`,
 The current pre-race model is deterministic: the same state always produces
 the same lap time. This makes strategies reproducible and permits dynamic
 programming to cache equivalent future states.
+
+Physical tire age and effective wear are separate. Physical age advances by
+one completed lap, while effective wear advances according to the selected
+driver mode. Wear is stored as an integer (`100` units equals one Normal lap)
+to keep Bellman cache keys exact. The optional synthetic three-mode profile is:
+
+| Mode | Immediate adjustment | Wear increment |
+| --- | ---: | ---: |
+| Conserve | +0.25 s | 80 units |
+| Normal | 0.00 s | 100 units |
+| Push | -0.20 s | 130 units |
+
+Wear is added after timing the current lap, so Push is faster immediately but
+increases degradation on later laps. Existing and historical configurations
+enable only Normal by default; controlled scenarios can enable all three modes
+for joint tire-and-pace optimization.
 
 ### Simplified fuel
 
@@ -126,6 +144,7 @@ future strategy:
 next lap to run
 current physical tire set
 current tire age
+effective tire wear units
 remaining tire-set inventory
 compounds already used
 stops completed
@@ -138,8 +157,8 @@ minimum remaining time from the state.
 The current race actions are:
 
 ```text
-Stay Out
-Pit(selected physical tire set)
+Stay Out + driver pace mode
+Pit(selected physical tire set) + driver pace mode
 ```
 
 The action generator rejects unavailable or consumed sets, final-lap stops,
@@ -325,7 +344,9 @@ environment retains the exact tire state required by physics. Its public
 snapshot exposes only the visible compound and physical laps in the current
 stint. The own-team observation additionally includes its physical set,
 inventory, total physical tire age, compounds used, elapsed time, and legal
-actions. Exact warm-up implementation and future degradation are not public.
+actions. It also receives exact effective wear in the current deterministic
+baseline. Public observations expose physical stint length but not effective
+wear, exact warm-up implementation, or future degradation.
 
 Car-specific clean-air pace, degradation, and warm-up parameters are active in
 both planning and execution. A recovered plan retains the profile used by
@@ -450,7 +471,7 @@ action, and outcome will be logged for course-project evaluation.
 | Phase | Purpose | Status |
 | --- | --- | --- |
 | 1 | Deterministic single-car DP planner | Complete (Steps 1.1-1.10) |
-| 2 | Deterministic execution environment | Steps 2.1-2.4 complete |
+| 2 | Deterministic execution environment | Steps 2.1-2.5 complete |
 | 3 | Three cars and non-LLM controllers | Planned |
 | 4 | VSC and Safety Car states | Planned |
 | 5 | Traffic and overtaking | Planned |
@@ -465,6 +486,11 @@ two-stop plans using all three compounds execute with identical environment
 states and predicted times. The environment also supports a three-stop race
 when supplied with a fourth physical tire set, while the standard planner
 continues to use one new set per dry compound.
+
+Phase 2.5 separates physical tire age from effective wear and makes Conserve,
+Normal, and Push configurable driver modes. Bellman can optimize the mode and
+pit decision together when all modes are enabled. Normal-only configurations
+preserve every earlier result, including the historical Singapore scenario.
 
 ## Current source layout
 
@@ -483,7 +509,8 @@ continues to use one new set per dry compound.
 
 - One shared deterministic fuel effect; teams do not choose fuel loads.
 - Discrete warm-up penalties rather than continuous tire temperature.
-- Normal driving only in the Phase 1 planner.
+- Historical baseline configurations enable Normal driving only; synthetic
+  experiments can enable Conserve and Push.
 - Neutral car pace, degradation, and warm-up modifiers for every car.
 - Exactly one available new Soft, Medium, and Hard set in the Phase 1
   starting optimizer.

@@ -2,9 +2,11 @@ import unittest
 
 from full_race.models import (
     CompoundModel,
+    DriverPaceMode,
     FullRaceConfig,
     Pit,
     RaceRules,
+    PaceModeModel,
     SelectStartingTire,
     StayOut,
     TireInventory,
@@ -12,6 +14,7 @@ from full_race.models import (
     create_initial_state,
     legal_race_actions,
     legal_starting_actions,
+    standard_pace_mode_models,
 )
 from models import TireCompound
 
@@ -69,6 +72,18 @@ class FullRaceInputTests(unittest.TestCase):
         state = create_initial_state(config, SelectStartingTire("M1"))
         self.assertEqual(config.lap_1_fuel_time_loss, 6.0)
         self.assertFalse(hasattr(state, "fuel"))
+
+    def test_normal_mode_must_remain_enabled(self) -> None:
+        with self.assertRaisesRegex(ValueError, "Normal"):
+            sample_config(
+                pace_mode_models=(
+                    PaceModeModel(DriverPaceMode.PUSH, -0.2, 130),
+                )
+            )
+
+    def test_pace_mode_requires_positive_integer_wear(self) -> None:
+        with self.assertRaisesRegex(ValueError, "positive"):
+            PaceModeModel(DriverPaceMode.CONSERVE, 0.25, 0)
 
 
 class StrategyStateTests(unittest.TestCase):
@@ -164,6 +179,30 @@ class LegalActionTests(unittest.TestCase):
             warmup_step=state.warmup_step,
         )
         self.assertEqual(legal_race_actions(config, state), (StayOut(),))
+
+    def test_existing_actions_default_to_normal_mode(self) -> None:
+        self.assertEqual(StayOut().mode, DriverPaceMode.NORMAL)
+        self.assertEqual(Pit("H1").mode, DriverPaceMode.NORMAL)
+
+    def test_enabled_modes_expand_each_tire_decision(self) -> None:
+        config = sample_config(pace_mode_models=standard_pace_mode_models())
+        state = create_initial_state(config, SelectStartingTire("S1"))
+        actions = legal_race_actions(config, state)
+        stay_modes = {
+            action.mode for action in actions if isinstance(action, StayOut)
+        }
+        hard_modes = {
+            action.mode
+            for action in actions
+            if isinstance(action, Pit) and action.set_id == "H1"
+        }
+        self.assertEqual(stay_modes, set(DriverPaceMode))
+        self.assertEqual(hard_modes, set(DriverPaceMode))
+
+    def test_starting_used_tire_derives_initial_effective_wear(self) -> None:
+        state = create_initial_state(sample_config(), SelectStartingTire("M2"))
+        self.assertEqual(state.current_tire_age, 2)
+        self.assertEqual(state.effective_wear_units, 200)
 
 
 if __name__ == "__main__":

@@ -101,8 +101,18 @@ def execute_plan_in_environment(
             ("tire set", planned_lap.tire_set_id, record.tire_set_id),
             ("compound", planned_lap.compound, record.compound),
             ("tire age", planned_lap.tire_age_at_start, record.tire_age_at_start),
+            (
+                "effective wear",
+                planned_lap.effective_wear_units_at_start,
+                record.effective_wear_units_at_start,
+            ),
             ("action", planned_lap.action, record.action),
             ("lap breakdown", planned_lap.time_breakdown, record.time_breakdown),
+            (
+                "wear increment",
+                config.pace_mode_model(action.mode).wear_increment_units,
+                record.wear_increment_units,
+            ),
             ("resulting state", expected.next_state, record.resulting_state),
         )
         for label, planned_value, executed_value in exact_pairs:

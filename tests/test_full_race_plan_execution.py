@@ -1,6 +1,11 @@
 import unittest
+from dataclasses import replace
 
-from full_race.models import CarPerformanceParameters
+from full_race.models import (
+    CarPerformanceParameters,
+    DriverPaceMode,
+    standard_pace_mode_models,
+)
 from full_race.optimizer import FullRaceOptimizer
 from full_race.plan import recover_all_plans
 from full_race.plan_execution import (
@@ -97,6 +102,27 @@ class PlanEnvironmentExecutionTests(unittest.TestCase):
                 plan,
                 CarPerformanceParameters(clean_air_pace_offset=0.1),
             )
+
+    def test_mode_optimized_plan_executes_with_exact_wear_states(self) -> None:
+        config = replace(
+            tied_three_lap_config(),
+            pace_mode_models=standard_pace_mode_models(),
+        )
+        plan = recover_all_plans(FullRaceOptimizer(config)).best_plan
+        self.assertTrue(
+            all(lap.action.mode is DriverPaceMode.PUSH for lap in plan.laps)
+        )
+
+        result = execute_plan_in_environment(config, plan)
+
+        self.assertTrue(result.matches)
+        self.assertEqual(
+            tuple(
+                record.effective_wear_units_at_start
+                for record in result.environment_result.lap_history
+            ),
+            tuple(lap.effective_wear_units_at_start for lap in plan.laps),
+        )
 
 
 if __name__ == "__main__":

@@ -44,6 +44,12 @@ class FixedPlanController:
                 f"lap {lap}: expected tire age {planned.tire_age_at_start}, "
                 f"observed {observation.physical_tire_age}"
             )
+        if observation.effective_wear_units != planned.effective_wear_units_at_start:
+            raise PlanDeviationError(
+                f"lap {lap}: expected effective wear "
+                f"{planned.effective_wear_units_at_start}, observed "
+                f"{observation.effective_wear_units}"
+            )
         if planned.action not in observation.legal_actions:
             raise PlanDeviationError(
                 f"lap {lap}: planned action is no longer legal: {planned.action!r}"

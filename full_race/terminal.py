@@ -2,7 +2,11 @@
 
 import math
 
-from full_race.models import FullRaceConfig, StrategyState
+from full_race.models import (
+    FullRaceConfig,
+    StrategyState,
+    WEAR_UNITS_PER_NORMAL_LAP,
+)
 
 
 def validate_state_consistency(
@@ -42,6 +46,16 @@ def validate_state_consistency(
     completed_race_laps = state.lap - 1
     if state.current_tire_age > state.current_tire.initial_age + completed_race_laps:
         raise ValueError("current tire age exceeds the possible completed laps")
+
+    completed_stint_laps = state.current_tire_age - state.current_tire.initial_age
+    initial_wear = state.current_tire.initial_age * WEAR_UNITS_PER_NORMAL_LAP
+    increments = tuple(
+        model.wear_increment_units for model in config.pace_mode_models
+    )
+    minimum_wear = initial_wear + completed_stint_laps * min(increments)
+    maximum_wear = initial_wear + completed_stint_laps * max(increments)
+    if not minimum_wear <= state.effective_wear_units <= maximum_wear:
+        raise ValueError("effective wear is inconsistent with the completed stint")
 
     profile_length = len(
         config.compound_model(state.current_tire.compound).warmup_profile

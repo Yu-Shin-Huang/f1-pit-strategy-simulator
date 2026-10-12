@@ -29,6 +29,7 @@ class PlannedLap:
     tire_set_id: str
     compound: TireCompound
     tire_age_at_start: int
+    effective_wear_units_at_start: int
     warmup_step: int
     action: RaceAction
     time_breakdown: LapTimeBreakdown
@@ -77,6 +78,7 @@ class RaceTimeSummary:
     fuel_penalty: float
     compound_pace_offset: float
     car_pace_offset: float
+    driver_mode_adjustment: float
     degradation_loss: float
     warmup_loss: float
     pit_loss: float
@@ -88,6 +90,7 @@ class RaceTimeSummary:
             + self.fuel_penalty
             + self.compound_pace_offset
             + self.car_pace_offset
+            + self.driver_mode_adjustment
             + self.degradation_loss
             + self.warmup_loss
             + self.pit_loss
@@ -174,6 +177,9 @@ def _build_time_summary(laps: tuple[PlannedLap, ...]) -> RaceTimeSummary:
         car_pace_offset=sum(
             lap.time_breakdown.car_pace_offset for lap in laps
         ),
+        driver_mode_adjustment=sum(
+            lap.time_breakdown.driver_mode_adjustment for lap in laps
+        ),
         degradation_loss=sum(
             lap.time_breakdown.degradation_loss for lap in laps
         ),
@@ -213,6 +219,7 @@ def recover_plan(
                 tire_set_id=state.current_tire.set_id,
                 compound=state.current_tire.compound,
                 tire_age_at_start=state.current_tire_age,
+                effective_wear_units_at_start=state.effective_wear_units,
                 warmup_step=state.warmup_step,
                 action=result.best_action,
                 time_breakdown=outcome.lap_time,
@@ -348,6 +355,7 @@ def format_plan_comparison(
             f"  Fuel penalty:     {best.time_summary.fuel_penalty:.3f} s",
             f"  Compound offset:  {best.time_summary.compound_pace_offset:.3f} s",
             f"  Car pace offset:  {best.time_summary.car_pace_offset:.3f} s",
+            f"  Driver mode:      {best.time_summary.driver_mode_adjustment:.3f} s",
             f"  Degradation:      {best.time_summary.degradation_loss:.3f} s",
             f"  Warm-up:          {best.time_summary.warmup_loss:.3f} s",
             f"  Pit loss:         {best.time_summary.pit_loss:.3f} s",
@@ -359,7 +367,9 @@ def format_plan_comparison(
         for lap in best.laps:
             lines.append(
                 f"  Lap {lap.lap}: {lap.compound.value} {lap.tire_set_id}, "
-                f"age {lap.tire_age_at_start}, {_action_label(lap.action)}, "
+                f"age {lap.tire_age_at_start}, wear "
+                f"{lap.effective_wear_units_at_start / 100:.2f}, "
+                f"{_action_label(lap.action)} [{lap.action.mode.value}], "
                 f"{lap.total_time:.3f} s"
             )
     return "\n".join(lines)

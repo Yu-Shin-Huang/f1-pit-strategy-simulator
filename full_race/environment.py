@@ -38,6 +38,7 @@ class TeamRaceObservation:
     elapsed_time: float
     current_tire_set_id: str
     physical_tire_age: int
+    effective_wear_units: int
     remaining_tire_sets: tuple[TireSet, ...]
     compounds_used: frozenset[TireCompound]
     legal_actions: tuple[RaceAction, ...]
@@ -52,9 +53,11 @@ class EnvironmentLapRecord:
     compound: TireCompound
     tire_age_at_start: int
     tire_stint_laps_at_start: int
+    effective_wear_units_at_start: int
     action: RaceAction
     time_breakdown: LapTimeBreakdown
     pit_loss: float
+    wear_increment_units: int
     total_time: float
     cumulative_time: float
     resulting_state: StrategyState
@@ -151,6 +154,7 @@ class FullRaceEnvironment:
             elapsed_time=self._elapsed_time,
             current_tire_set_id=state.current_tire.set_id,
             physical_tire_age=state.current_tire_age,
+            effective_wear_units=state.effective_wear_units,
             remaining_tire_sets=state.remaining_tires.sets,
             compounds_used=state.compounds_used,
             legal_actions=self.legal_actions(),
@@ -180,9 +184,11 @@ class FullRaceEnvironment:
             tire_stint_laps_at_start=(
                 state.current_tire_age - state.current_tire.initial_age
             ),
+            effective_wear_units_at_start=state.effective_wear_units,
             action=action,
             time_breakdown=outcome.lap_time,
             pit_loss=outcome.pit_loss,
+            wear_increment_units=outcome.wear_increment_units,
             total_time=lap_total,
             cumulative_time=cumulative_time,
             resulting_state=outcome.next_state,

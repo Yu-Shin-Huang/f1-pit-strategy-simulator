@@ -1,14 +1,57 @@
 """Immutable models for the deterministic full-race strategy planner.
 
-This module implements roadmap steps 1.1 through 1.3 only: configuration,
-planning state, and legal actions. Lap physics and state transitions belong to
-later steps.
+It contains shared configuration, planning state, tire inventory, car
+performance, driver modes, and legal actions. Lap physics and state
+transitions remain in their dedicated modules.
 """
 
 import math
 from dataclasses import dataclass, field
+from enum import Enum
 
 from models import TireCompound
+
+
+WEAR_UNITS_PER_NORMAL_LAP = 100
+
+
+class DriverPaceMode(str, Enum):
+    CONSERVE = "Conserve"
+    NORMAL = "Normal"
+    PUSH = "Push"
+
+
+@dataclass(frozen=True)
+class PaceModeModel:
+    """Immediate pace and future tire-wear effect of one driver mode."""
+
+    mode: DriverPaceMode
+    lap_time_adjustment: float
+    wear_increment_units: int
+
+    def __post_init__(self) -> None:
+        if not math.isfinite(self.lap_time_adjustment):
+            raise ValueError("pace-mode time adjustment must be finite")
+        if (
+            isinstance(self.wear_increment_units, bool)
+            or not isinstance(self.wear_increment_units, int)
+            or self.wear_increment_units <= 0
+        ):
+            raise ValueError("pace-mode wear increment must be a positive integer")
+
+
+def normal_pace_mode_models() -> tuple[PaceModeModel, ...]:
+    """Compatibility profile that permits only the existing Normal action."""
+    return (PaceModeModel(DriverPaceMode.NORMAL, 0.0, 100),)
+
+
+def standard_pace_mode_models() -> tuple[PaceModeModel, ...]:
+    """Synthetic three-mode profile for controlled strategy experiments."""
+    return (
+        PaceModeModel(DriverPaceMode.CONSERVE, 0.25, 80),
+        PaceModeModel(DriverPaceMode.NORMAL, 0.0, 100),
+        PaceModeModel(DriverPaceMode.PUSH, -0.20, 130),
+    )
 
 
 @dataclass(frozen=True)
@@ -127,6 +170,9 @@ class FullRaceConfig:
     compound_models: tuple[CompoundModel, ...]
     tire_sets: tuple[TireSet, ...]
     rules: RaceRules = field(default_factory=RaceRules)
+    pace_mode_models: tuple[PaceModeModel, ...] = field(
+        default_factory=normal_pace_mode_models
+    )
 
     def __post_init__(self) -> None:
         if not self.race_name.strip():
@@ -152,12 +198,29 @@ class FullRaceConfig:
         if len(available_compounds) < self.rules.minimum_distinct_dry_compounds:
             raise ValueError("tire inventory cannot satisfy the compound requirement")
 
+        mode_names = tuple(model.mode for model in self.pace_mode_models)
+        if not mode_names:
+            raise ValueError("at least one driver pace mode must be enabled")
+        if len(mode_names) != len(set(mode_names)):
+            raise ValueError("driver pace modes must be unique")
+        if DriverPaceMode.NORMAL not in mode_names:
+            raise ValueError("Normal driver pace mode must be enabled")
+
         object.__setattr__(self, "tire_sets", inventory.sets)
+        object.__setattr__(self, "pace_mode_models", tuple(self.pace_mode_models))
 
     def compound_model(self, compound: TireCompound) -> CompoundModel:
         return next(
             model for model in self.compound_models if model.compound == compound
         )
+
+    def pace_mode_model(self, mode: DriverPaceMode) -> PaceModeModel:
+        try:
+            return next(
+                model for model in self.pace_mode_models if model.mode == mode
+            )
+        except StopIteration as error:
+            raise ValueError(f"driver pace mode is not enabled: {mode.value}") from error
 
     @property
     def available_inventory(self) -> TireInventory:
@@ -175,6 +238,7 @@ class StrategyState:
     compounds_used: frozenset[TireCompound]
     stops_completed: int
     warmup_step: int
+    effective_wear_units: int = 0
 
     def __post_init__(self) -> None:
         if self.lap < 1:
@@ -185,8 +249,16 @@ class StrategyState:
             raise ValueError("the fitted tire cannot also remain in inventory")
         if self.current_tire.compound not in self.compounds_used:
             raise ValueError("the current compound must be marked as used")
-        if self.stops_completed < 0 or self.warmup_step < 0:
-            raise ValueError("stop and warm-up counters must be non-negative")
+        if (
+            self.stops_completed < 0
+            or self.warmup_step < 0
+            or self.effective_wear_units < 0
+        ):
+            raise ValueError("stop, warm-up, and wear counters must be non-negative")
+        if isinstance(self.effective_wear_units, bool) or not isinstance(
+            self.effective_wear_units, int
+        ):
+            raise ValueError("effective wear units must be an integer")
 
 
 @dataclass(frozen=True)
@@ -196,12 +268,13 @@ class SelectStartingTire:
 
 @dataclass(frozen=True)
 class StayOut:
-    pass
+    mode: DriverPaceMode = DriverPaceMode.NORMAL
 
 
 @dataclass(frozen=True)
 class Pit:
     set_id: str
+    mode: DriverPaceMode = DriverPaceMode.NORMAL
 
 
 RaceAction = StayOut | Pit
@@ -234,6 +307,9 @@ def create_initial_state(
         stops_completed=0,
         # Starting tires are assumed to have been prepared before the race.
         warmup_step=len(config.compound_model(starting_tire.compound).warmup_profile),
+        effective_wear_units=(
+            starting_tire.initial_age * WEAR_UNITS_PER_NORMAL_LAP
+        ),
     )
 
 
@@ -244,7 +320,9 @@ def legal_race_actions(
     if state.lap > config.race_laps:
         return ()
 
-    actions: list[RaceAction] = [STAY_OUT]
+    actions: list[RaceAction] = [
+        StayOut(model.mode) for model in config.pace_mode_models
+    ]
     can_pit = (
         state.lap < config.race_laps
         and state.stops_completed < config.rules.maximum_stops
@@ -260,5 +338,7 @@ def legal_race_actions(
         # to the later environment model, not the pre-race action space.
         if tire.compound == state.current_tire.compound:
             continue
-        actions.append(Pit(tire.set_id))
+        actions.extend(
+            Pit(tire.set_id, model.mode) for model in config.pace_mode_models
+        )
     return tuple(actions)

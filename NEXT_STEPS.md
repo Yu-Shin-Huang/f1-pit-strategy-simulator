@@ -945,7 +945,7 @@ scenario and other reference results. Tests also show that non-neutral plans
 match exhaustive search and environment execution, and that a higher
 degradation multiplier can move an optimal Soft-tire stop earlier.
 
-#### 2.5 Add driver pace modes and effective tire wear
+#### 2.5 Add driver pace modes and effective tire wear — Complete
 
 - Keep physical tire age and effective tire wear as separate environment state.
 - Add `Conserve`, `Normal`, and `Push` driver modes.
@@ -961,6 +961,27 @@ degradation multiplier can move an optimal Soft-tire stop earlier.
   result.
 - Test that pushing is faster immediately but slower later, while conserving
   produces the inverse tradeoff.
+
+Implemented with separate physical age and integer effective-wear units, where
+`100` units equal one Normal lap. The standard synthetic profile uses Conserve
+(`+0.25 s`, `80` wear units), Normal (`0.00 s`, `100` units), and Push
+(`-0.20 s`, `130` units). Mode pace applies immediately; its wear increment is
+stored only after the lap and therefore changes future degradation. A newly
+fitted set resets age and wear to its configured initial condition even when
+the driver Pushes on the pit-in lap.
+
+`StayOut` and `Pit` now carry a mode and default to Normal, preserving earlier
+callers. Existing race configurations enable only Normal, while a controlled
+configuration can enable all three modes and let Bellman optimize mode and pit
+choice together. Effective wear is part of the hashable planning state,
+own-team observation, lap history, recovered plan, and fixed-controller drift
+checks; it is deliberately absent from the public observation.
+
+Tests prove that Normal reproduces all previous results, Push is faster now
+but degrades later laps, Conserve can be optimal early before a final Push,
+used and new sets reset wear correctly, Bellman mode sequences match exhaustive
+enumeration, and mode-optimized plans execute with identical environment wear
+states and times.
 
 #### 2.6 Return alternative strategies
 

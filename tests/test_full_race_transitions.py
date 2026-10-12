@@ -2,12 +2,14 @@ import unittest
 from dataclasses import replace
 
 from full_race.models import (
+    DriverPaceMode,
     Pit,
     RaceRules,
     SelectStartingTire,
     StayOut,
     create_initial_state,
     legal_race_actions,
+    standard_pace_mode_models,
 )
 from full_race.physics import calculate_lap_time
 from full_race.transitions import advance_warmup_step, transition
@@ -61,6 +63,38 @@ class StayOutTransitionTests(unittest.TestCase):
         transition(config, original, StayOut())
         self.assertEqual(original, snapshot)
 
+    def test_modes_advance_physical_age_once_but_wear_differently(self) -> None:
+        config = replace(
+            sample_config(),
+            pace_mode_models=standard_pace_mode_models(),
+        )
+        initial = create_initial_state(config, SelectStartingTire("S1"))
+        expectations = {
+            DriverPaceMode.CONSERVE: 80,
+            DriverPaceMode.NORMAL: 100,
+            DriverPaceMode.PUSH: 130,
+        }
+        for mode, wear in expectations.items():
+            with self.subTest(mode=mode):
+                result = transition(config, initial, StayOut(mode))
+                self.assertEqual(result.next_state.current_tire_age, 1)
+                self.assertEqual(result.next_state.effective_wear_units, wear)
+                self.assertEqual(result.wear_increment_units, wear)
+
+    def test_push_wear_affects_the_following_lap_not_current_lap(self) -> None:
+        config = replace(
+            sample_config(),
+            pace_mode_models=standard_pace_mode_models(),
+        )
+        initial = create_initial_state(config, SelectStartingTire("S1"))
+        push = transition(config, initial, StayOut(DriverPaceMode.PUSH))
+        self.assertEqual(push.lap_time.degradation_loss, 0.0)
+        following = calculate_lap_time(config, push.next_state)
+        self.assertAlmostEqual(
+            following.degradation_loss,
+            0.10 * 1.3 + 0.005 * 1.3**2,
+        )
+
 
 class PitTransitionTests(unittest.TestCase):
     def test_pit_completes_current_lap_on_old_tire_and_adds_loss(self) -> None:
@@ -92,7 +126,27 @@ class PitTransitionTests(unittest.TestCase):
         state = create_initial_state(config, SelectStartingTire("S1"))
         result = transition(config, state, Pit("M2"))
         self.assertEqual(result.next_state.current_tire_age, 2)
+        self.assertEqual(result.next_state.effective_wear_units, 200)
         self.assertEqual(result.next_state.warmup_step, 0)
+
+    def test_pit_resets_wear_even_when_pushing_on_in_lap(self) -> None:
+        config = replace(
+            sample_config(),
+            pace_mode_models=standard_pace_mode_models(),
+        )
+        state = replace(
+            create_initial_state(config, SelectStartingTire("S1")),
+            current_tire_age=5,
+            effective_wear_units=650,
+        )
+        result = transition(
+            config,
+            state,
+            Pit("H1", DriverPaceMode.PUSH),
+        )
+        self.assertEqual(result.wear_increment_units, 130)
+        self.assertEqual(result.next_state.current_tire_age, 0)
+        self.assertEqual(result.next_state.effective_wear_units, 0)
 
     def test_pit_transition_does_not_mutate_original_inventory(self) -> None:
         config = sample_config()

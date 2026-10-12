@@ -5,8 +5,10 @@ from dataclasses import dataclass
 from full_race.models import (
     CarPerformanceParameters,
     CompoundModel,
+    DriverPaceMode,
     FullRaceConfig,
     StrategyState,
+    WEAR_UNITS_PER_NORMAL_LAP,
 )
 
 
@@ -18,6 +20,7 @@ class LapTimeBreakdown:
     fuel_penalty: float
     compound_pace_offset: float
     car_pace_offset: float
+    driver_mode_adjustment: float
     degradation_loss: float
     warmup_loss: float
 
@@ -28,6 +31,7 @@ class LapTimeBreakdown:
             + self.fuel_penalty
             + self.compound_pace_offset
             + self.car_pace_offset
+            + self.driver_mode_adjustment
             + self.degradation_loss
             + self.warmup_loss
         )
@@ -48,11 +52,11 @@ def shared_fuel_penalty(config: FullRaceConfig, lap: int) -> float:
     )
 
 
-def tire_degradation(model: CompoundModel, tire_age: int) -> float:
-    """Return linear plus quadratic degradation for a tire age."""
-    if tire_age < 0:
-        raise ValueError("tire_age must be non-negative")
-    return model.alpha * tire_age + model.beta * tire_age**2
+def tire_degradation(model: CompoundModel, effective_wear: float) -> float:
+    """Return degradation for normal-lap-equivalent effective wear."""
+    if effective_wear < 0:
+        raise ValueError("effective wear must be non-negative")
+    return model.alpha * effective_wear + model.beta * effective_wear**2
 
 
 def warmup_penalty(model: CompoundModel, warmup_step: int) -> float:
@@ -68,17 +72,23 @@ def calculate_lap_time(
     config: FullRaceConfig,
     state: StrategyState,
     car_performance: CarPerformanceParameters | None = None,
+    pace_mode: DriverPaceMode = DriverPaceMode.NORMAL,
 ) -> LapTimeBreakdown:
     """Calculate one normal lap without pit loss or state mutation."""
     performance = car_performance or CarPerformanceParameters()
     model = config.compound_model(state.current_tire.compound)
+    mode_model = config.pace_mode_model(pace_mode)
+    effective_wear = (
+        state.effective_wear_units / WEAR_UNITS_PER_NORMAL_LAP
+    )
     return LapTimeBreakdown(
         track_base_time=config.track_base_time,
         fuel_penalty=shared_fuel_penalty(config, state.lap),
         compound_pace_offset=model.pace_offset,
         car_pace_offset=performance.clean_air_pace_offset,
+        driver_mode_adjustment=mode_model.lap_time_adjustment,
         degradation_loss=(
-            tire_degradation(model, state.current_tire_age)
+            tire_degradation(model, effective_wear)
             * performance.degradation_multiplier
         ),
         warmup_loss=(

@@ -4,6 +4,7 @@ from dataclasses import replace
 
 from full_race.models import (
     CompoundModel,
+    DriverPaceMode,
     FullRaceConfig,
     Pit,
     RaceRules,
@@ -11,8 +12,10 @@ from full_race.models import (
     StayOut,
     TireSet,
     create_initial_state,
+    standard_pace_mode_models,
 )
 from full_race.solver import FullRaceStrategySolver
+from full_race.transitions import transition
 from models import TireCompound
 
 
@@ -72,14 +75,24 @@ class BellmanSolverTests(unittest.TestCase):
         first = solver.solve_state(initial)
         self.assertEqual(first.best_action, StayOut())
 
-        lap_two = replace(initial, lap=2, current_tire_age=1)
+        lap_two = replace(
+            initial,
+            lap=2,
+            current_tire_age=1,
+            effective_wear_units=100,
+        )
         second = solver.solve_state(lap_two)
         self.assertEqual(second.best_action, Pit("H1"))
 
     def test_illegal_finish_propagates_infinity(self) -> None:
         config = tied_three_lap_config()
         state = create_initial_state(config, SelectStartingTire("S1"))
-        final_lap = replace(state, lap=3, current_tire_age=2)
+        final_lap = replace(
+            state,
+            lap=3,
+            current_tire_age=2,
+            effective_wear_units=200,
+        )
         result = FullRaceStrategySolver(config).solve_state(final_lap)
         self.assertTrue(math.isinf(result.remaining_time))
         self.assertIsNone(result.best_action)
@@ -102,6 +115,32 @@ class BellmanSolverTests(unittest.TestCase):
         snapshot = state
         FullRaceStrategySolver(config).solve_state(state)
         self.assertEqual(state, snapshot)
+
+    def test_solver_trades_early_conservation_for_late_push(self) -> None:
+        config = replace(
+            tied_three_lap_config(),
+            race_laps=5,
+            compound_models=tuple(
+                CompoundModel(compound, 0.0, 1.0, 0.0)
+                for compound in TireCompound
+            ),
+            rules=RaceRules(
+                minimum_distinct_dry_compounds=1,
+                maximum_stops=0,
+            ),
+            pace_mode_models=standard_pace_mode_models(),
+        )
+        state = create_initial_state(config, SelectStartingTire("S1"))
+        solver = FullRaceStrategySolver(config)
+        modes = []
+        while state.lap <= config.race_laps:
+            result = solver.solve_state(state)
+            self.assertIsNotNone(result.best_action)
+            modes.append(result.best_action.mode)
+            state = transition(config, state, result.best_action).next_state
+
+        self.assertEqual(modes[0], DriverPaceMode.CONSERVE)
+        self.assertEqual(modes[-1], DriverPaceMode.PUSH)
 
 
 if __name__ == "__main__":

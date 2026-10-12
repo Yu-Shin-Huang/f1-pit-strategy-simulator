@@ -7,6 +7,7 @@ from full_race.models import (
     SelectStartingTire,
     StayOut,
     create_initial_state,
+    standard_pace_mode_models,
 )
 from full_race.validation import (
     enumerate_legal_strategies,
@@ -84,6 +85,14 @@ class BellmanExhaustiveComparisonTests(unittest.TestCase):
             tied_three_lap_config(),
             car_performance=performance,
         )
+        self.assertTrue(report.matches)
+
+    def test_bellman_modes_match_exhaustive_search(self) -> None:
+        config = replace(
+            tied_three_lap_config(),
+            pace_mode_models=standard_pace_mode_models(),
+        )
+        report = validate_bellman_against_exhaustive(config)
         self.assertTrue(report.matches)
 
     def test_validation_does_not_mutate_configuration(self) -> None:

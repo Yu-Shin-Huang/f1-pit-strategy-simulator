@@ -3,8 +3,10 @@ from dataclasses import replace
 
 from full_race.models import (
     CarPerformanceParameters,
+    DriverPaceMode,
     SelectStartingTire,
     create_initial_state,
+    standard_pace_mode_models,
 )
 from full_race.physics import (
     calculate_lap_time,
@@ -70,6 +72,7 @@ class LapTimeTests(unittest.TestCase):
             state,
             lap=2,
             current_tire_age=10,
+            effective_wear_units=1000,
             warmup_step=1,
         )
 
@@ -106,6 +109,7 @@ class LapTimeTests(unittest.TestCase):
             create_initial_state(config, SelectStartingTire("M1")),
             lap=2,
             current_tire_age=10,
+            effective_wear_units=1000,
             warmup_step=1,
         )
         performance = CarPerformanceParameters(
@@ -133,6 +137,38 @@ class LapTimeTests(unittest.TestCase):
             CarPerformanceParameters(warmup_multiplier=4.0),
         )
         self.assertEqual(result.warmup_loss, 0.0)
+
+    def test_degradation_uses_effective_wear_instead_of_physical_age(self) -> None:
+        config = sample_config()
+        state = replace(
+            create_initial_state(config, SelectStartingTire("M1")),
+            current_tire_age=10,
+            effective_wear_units=500,
+        )
+        result = calculate_lap_time(config, state)
+        medium = config.compound_model(TireCompound.MEDIUM)
+        self.assertAlmostEqual(
+            result.degradation_loss,
+            medium.alpha * 5 + medium.beta * 5**2,
+        )
+
+    def test_push_and_conserve_adjust_immediate_lap_time(self) -> None:
+        config = replace(
+            sample_config(),
+            pace_mode_models=standard_pace_mode_models(),
+        )
+        state = create_initial_state(config, SelectStartingTire("S1"))
+        conserve = calculate_lap_time(
+            config, state, pace_mode=DriverPaceMode.CONSERVE
+        )
+        normal = calculate_lap_time(
+            config, state, pace_mode=DriverPaceMode.NORMAL
+        )
+        push = calculate_lap_time(
+            config, state, pace_mode=DriverPaceMode.PUSH
+        )
+        self.assertAlmostEqual(conserve.total_time - normal.total_time, 0.25)
+        self.assertAlmostEqual(push.total_time - normal.total_time, -0.20)
 
 
 if __name__ == "__main__":
