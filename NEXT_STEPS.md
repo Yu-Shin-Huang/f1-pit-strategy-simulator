@@ -1022,7 +1022,7 @@ retained separately for timing sensitivity and Phase 2.7 pit windows. Small-
 race tests compare the optimum in every family against exhaustive enumeration
 and execute every returned family plan through the environment.
 
-#### 2.7 Calculate pit windows
+#### 2.7 Calculate pit windows — Complete
 
 - Re-evaluate nearby stop laps around the optimum.
 - Define windows by time-loss thresholds such as 0.25 and 1.0 seconds.
@@ -1030,19 +1030,73 @@ and execute every returned family plan through the environment.
 - State explicitly that membership in one window means similar single-car
   elapsed time, not tactical equivalence against a rival.
 
-#### Phase 2 completion gate
+Implemented as an isolated timing-sensitivity layer over the best plan from
+each selected compound family. For one stop at a time, every legal candidate
+lap is tested while the starting set, compound sequence, physical destination
+sets, and all other stop laps remain fixed. A constrained Bellman solver then
+re-optimizes driver modes for the forced schedule, and the resulting exact
+action path is executed through the shared transition and plan builder. Pit
+loss, old-tire in-lap physics, next-lap new-tire warm-up, degradation, fuel,
+and mode effects are therefore included consistently.
+
+The default narrow window contains contiguous laps around the optimum within
+0.25 seconds; the broad window uses 1.00 second. Both thresholds are
+configurable and are guidance rather than action restrictions. Reports cover
+every stop of every selected family and label the result as isolated
+single-car elapsed-time sensitivity, not an undercut, traffic, or rival-response
+calculation. Tests cover threshold validation, ties, contiguity, two-stop
+isolation, fixed families, mode re-optimization, and report formatting.
+
+#### Phase 2 completion gate — Complete
 
 Phase 2 is complete when every returned plan can execute through the same
 environment with an identical predicted time and all illegal actions are
 rejected consistently.
 
+Implemented as an executable gate covering conditional Bellman plans,
+starting-tire-conditional exact K-best plans, the optimum from every compound
+family, and every candidate plan returned by pit-window analysis. Exact action
+paths are deduplicated before execution. Each unique plan is then run through
+the authoritative environment and checked lap by lap for matching state,
+timing, tire age, effective wear, warm-up, pit loss, and legal finish.
+
+At every reachable state, the gate compares the model and environment legal
+action lists, submits every generated-illegal combination of tire set and
+driver mode to both transition paths, and proves rejection leaves the
+environment unchanged. It also checks unknown starting sets and actions after
+the finish. The gate prints an auditable pass report with plan, lap, rejection,
+and maximum timing-difference counts.
+
 ### Phase 3: Three cars and non-LLM controllers
 
-#### 3.1 Generalize the environment to three cars
+#### 3.1 Generalize the environment to three cars — Complete
 
 - Give every car its own pace, tires, inventory, and strategy state.
 - Advance all cars through the same race clock.
 - Maintain cumulative elapsed time for each car.
+
+Implemented with a synchronized `MultiCarRaceEnvironment` that requires three
+uniquely identified one-car entrants. One shared lap clock coordinates three
+independent immutable strategy states, elapsed times, tire inventories, car
+performance profiles, and histories. Reset accepts one starting-tire action
+per car, and a joint step accepts exactly one race action per car.
+
+Joint actions are atomic: every identifier and action is validated before any
+transition is calculated or committed. One invalid action rejects the entire
+lap without changing a state, elapsed time, inventory, or history. Legal joint
+steps reuse the existing authoritative single-car transition and physics for
+each entrant, then commit all three results and advance the shared clock once.
+The established pit convention remains unchanged: the pit-entry lap uses the
+old tire and charges pit loss; the selected tire begins the following lap.
+
+Each team view contains its own exact tire set, wear, inventory, elapsed time,
+and legal actions. Competitor views expose only identity, visible compound,
+stint laps, stops, and finish status. Initial timing offsets are stored for
+future grid and gap construction, but Phase 3.1 does not yet derive positions
+or interactions from them. Tests prove synchronization, atomic reset and step
+failure, independent inventories, simultaneous stops, different compounds,
+private-state filtering, per-car performance isolation, deterministic finish,
+and exact equivalence with three interaction-free single-car environments.
 
 #### 3.2 Calculate positions and gaps
 

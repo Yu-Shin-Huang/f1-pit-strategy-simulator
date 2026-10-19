@@ -10,10 +10,25 @@ from full_race.environment import (
 )
 from full_race.models import (
     CarPerformanceParameters,
+    DriverPaceMode,
     FullRaceConfig,
+    Pit,
+    RaceAction,
+    SelectStartingTire,
+    StayOut,
     create_initial_state,
+    legal_race_actions,
 )
-from full_race.plan import FullRacePlan, FullRacePlanComparison
+from full_race.optimizer import FullRaceOptimizer
+from full_race.pit_windows import calculate_family_pit_windows
+from full_race.plan import (
+    FullRacePlan,
+    FullRacePlanComparison,
+    enumerate_compound_families,
+    recover_all_plans,
+    recover_best_family_plans,
+    recover_k_best_plans,
+)
 from full_race.transitions import transition
 
 
@@ -60,6 +75,33 @@ class PlanComparisonExecutionCheck:
     @property
     def matches(self) -> bool:
         return bool(self.plans) and all(check.matches for check in self.plans)
+
+
+@dataclass(frozen=True)
+class PhaseTwoCompletionReport:
+    """Executable evidence that every Phase 2 completion condition passed."""
+
+    conditional_plans_returned: int
+    exact_plans_returned: int
+    family_plans_returned: int
+    pit_window_plans_returned: int
+    unique_plans_executed: int
+    laps_executed: int
+    illegal_actions_checked: int
+    post_finish_rejections_checked: int
+    invalid_start_rejections_checked: int
+    maximum_time_difference: float
+
+    @property
+    def passed(self) -> bool:
+        return (
+            self.unique_plans_executed > 0
+            and self.laps_executed > 0
+            and self.illegal_actions_checked > 0
+            and self.post_finish_rejections_checked == self.unique_plans_executed
+            and self.invalid_start_rejections_checked == 1
+            and self.maximum_time_difference <= 1e-9
+        )
 
 
 def _require_close(label: str, planned: float, executed: float) -> None:
@@ -180,3 +222,204 @@ def execute_plan_comparison_in_environment(
     if not result.matches:
         raise PlanExecutionError("one or more plans failed environment execution")
     return result
+
+
+def _candidate_action_universe(config: FullRaceConfig) -> tuple[RaceAction, ...]:
+    """Finite action universe used to challenge legality on reachable states."""
+    set_ids = tuple(tire.set_id for tire in config.tire_sets) + ("__UNKNOWN__",)
+    return tuple(StayOut(mode) for mode in DriverPaceMode) + tuple(
+        Pit(set_id, mode) for set_id in set_ids for mode in DriverPaceMode
+    )
+
+
+def _verify_legality_and_execute_plan(
+    config: FullRaceConfig,
+    plan: FullRacePlan,
+) -> tuple[PlanExecutionCheck, int, int]:
+    """Execute one plan while challenging every rejected action at each lap."""
+    environment = FullRaceEnvironment(config, plan.car_performance)
+    starting_action = SelectStartingTire(plan.starting_tire_set_id)
+    observation = environment.reset(starting_action)
+    state = create_initial_state(config, starting_action)
+    illegal_checks = 0
+
+    for planned_lap in plan.laps:
+        generated_legal = legal_race_actions(config, state)
+        if generated_legal != observation.legal_actions:
+            raise PlanExecutionError(
+                f"lap {state.lap} environment and model legal actions differ"
+            )
+
+        for candidate in _candidate_action_universe(config):
+            if candidate in generated_legal:
+                continue
+            try:
+                transition(config, state, candidate, plan.car_performance)
+            except ValueError:
+                pass
+            else:
+                raise PlanExecutionError(
+                    f"transition accepted generated-illegal action on lap "
+                    f"{state.lap}: {candidate!r}"
+                )
+
+            before_observation = environment.observe()
+            before_elapsed = environment.elapsed_time
+            before_history = environment.history
+            try:
+                environment.step(candidate)
+            except ValueError:
+                pass
+            else:
+                raise PlanExecutionError(
+                    f"environment accepted generated-illegal action on lap "
+                    f"{state.lap}: {candidate!r}"
+                )
+            if (
+                environment.observe() != before_observation
+                or environment.elapsed_time != before_elapsed
+                or environment.history != before_history
+            ):
+                raise PlanExecutionError("rejected action mutated the environment")
+            illegal_checks += 1
+
+        if planned_lap.action not in generated_legal:
+            raise PlanExecutionError(
+                f"returned plan contains an illegal action on lap {state.lap}"
+            )
+        expected = transition(
+            config,
+            state,
+            planned_lap.action,
+            plan.car_performance,
+        )
+        step = environment.step(planned_lap.action)
+        if step.completed_lap.resulting_state != expected.next_state:
+            raise PlanExecutionError("transition and environment next states differ")
+        state = expected.next_state
+        observation = step.observation
+
+    try:
+        transition(config, state, StayOut(), plan.car_performance)
+    except ValueError:
+        pass
+    else:
+        raise PlanExecutionError("transition accepted an action after the finish")
+    try:
+        environment.step(StayOut())
+    except RuntimeError:
+        pass
+    else:
+        raise PlanExecutionError("environment accepted an action after the finish")
+
+    # Reuse the detailed execution validator for every lap field and time value.
+    return execute_plan_in_environment(config, plan), illegal_checks, 1
+
+
+def validate_phase_two_completion(
+    config: FullRaceConfig,
+    exact_k: int = 5,
+) -> PhaseTwoCompletionReport:
+    """Run the Phase 2 gate over every kind of plan the planner returns."""
+    optimizer = FullRaceOptimizer(config)
+    comparison = recover_all_plans(optimizer)
+    exact = recover_k_best_plans(config, exact_k)
+    family_count = len(enumerate_compound_families(config))
+    families = recover_best_family_plans(config, family_count)
+    windows = calculate_family_pit_windows(config, families)
+
+    exact_plans = tuple(
+        plan
+        for ranking in exact.plans_by_starting_tire
+        for plan in ranking.plans
+    )
+    window_plans = tuple(
+        evaluation.plan
+        for strategy in windows.strategies
+        for stop in strategy.stops
+        for evaluation in stop.evaluations
+    )
+    returned = (
+        comparison.plans
+        + exact_plans
+        + tuple(ranked.plan for ranked in families.plans)
+        + window_plans
+    )
+
+    unique: dict[tuple[str, tuple[RaceAction, ...]], FullRacePlan] = {}
+    for plan in returned:
+        key = (
+            plan.starting_tire_set_id,
+            tuple(lap.action for lap in plan.laps),
+        )
+        unique.setdefault(key, plan)
+
+    invalid_environment = FullRaceEnvironment(config)
+    invalid_start = SelectStartingTire("__UNKNOWN__")
+    try:
+        create_initial_state(config, invalid_start)
+    except ValueError:
+        pass
+    else:
+        raise PlanExecutionError("state builder accepted an invalid starting tire")
+    try:
+        invalid_environment.reset(invalid_start)
+    except ValueError:
+        pass
+    else:
+        raise PlanExecutionError("environment accepted an invalid starting tire")
+
+    checks = []
+    illegal_actions_checked = 0
+    post_finish_checked = 0
+    for plan in unique.values():
+        check, illegal_count, finish_count = _verify_legality_and_execute_plan(
+            config,
+            plan,
+        )
+        checks.append(check)
+        illegal_actions_checked += illegal_count
+        post_finish_checked += finish_count
+
+    report = PhaseTwoCompletionReport(
+        conditional_plans_returned=len(comparison.plans),
+        exact_plans_returned=len(exact_plans),
+        family_plans_returned=len(families.plans),
+        pit_window_plans_returned=len(window_plans),
+        unique_plans_executed=len(unique),
+        laps_executed=sum(check.laps_checked for check in checks),
+        illegal_actions_checked=illegal_actions_checked,
+        post_finish_rejections_checked=post_finish_checked,
+        invalid_start_rejections_checked=1,
+        maximum_time_difference=max(
+            (abs(check.time_difference) for check in checks),
+            default=math.inf,
+        ),
+    )
+    if not report.passed:
+        raise PlanExecutionError("Phase 2 completion gate failed")
+    return report
+
+
+def format_phase_two_completion(report: PhaseTwoCompletionReport) -> str:
+    """Format the auditable result of the Phase 2 completion gate."""
+    status = "PASS" if report.passed else "FAIL"
+    return "\n".join(
+        (
+            f"PHASE 2 COMPLETION GATE: {status}",
+            f"Conditional plans returned: {report.conditional_plans_returned}",
+            f"Exact plans returned: {report.exact_plans_returned}",
+            f"Family plans returned: {report.family_plans_returned}",
+            f"Pit-window plans returned: {report.pit_window_plans_returned}",
+            f"Unique plans executed: {report.unique_plans_executed}",
+            f"Laps executed: {report.laps_executed}",
+            f"Illegal actions rejected consistently: "
+            f"{report.illegal_actions_checked}",
+            f"Post-finish rejections checked: "
+            f"{report.post_finish_rejections_checked}",
+            f"Invalid starts rejected consistently: "
+            f"{report.invalid_start_rejections_checked}",
+            f"Maximum plan/environment time difference: "
+            f"{report.maximum_time_difference:.12f} s",
+        )
+    )

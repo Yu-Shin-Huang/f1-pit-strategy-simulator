@@ -16,12 +16,33 @@ from full_race.plan_execution import (
     PlanExecutionError,
     execute_plan_comparison_in_environment,
     execute_plan_in_environment,
+    format_phase_two_completion,
+    validate_phase_two_completion,
 )
 from full_race.scenarios import SINGAPORE_2019_FULL_RACE
 from tests.test_full_race_solver import forced_two_stop_config, tied_three_lap_config
 
 
 class PlanEnvironmentExecutionTests(unittest.TestCase):
+    def test_phase_two_completion_gate_passes_all_plan_categories(self) -> None:
+        report = validate_phase_two_completion(tied_three_lap_config(), exact_k=3)
+
+        self.assertTrue(report.passed)
+        self.assertEqual(report.conditional_plans_returned, 3)
+        self.assertGreater(report.exact_plans_returned, 0)
+        self.assertEqual(report.family_plans_returned, 6)
+        self.assertGreater(report.pit_window_plans_returned, 0)
+        self.assertGreater(report.illegal_actions_checked, 0)
+        self.assertEqual(
+            report.post_finish_rejections_checked,
+            report.unique_plans_executed,
+        )
+        self.assertLessEqual(report.maximum_time_difference, 1e-9)
+        self.assertIn(
+            "PHASE 2 COMPLETION GATE: PASS",
+            format_phase_two_completion(report),
+        )
+
     def test_all_three_small_race_plans_execute_exactly(self) -> None:
         config = tied_three_lap_config()
         comparison = recover_all_plans(FullRaceOptimizer(config))

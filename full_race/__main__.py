@@ -12,6 +12,11 @@ from full_race.plan import (
     recover_k_best_plans,
 )
 from full_race.scenarios import FULL_RACE_SCENARIOS, get_full_race_scenario
+from full_race.pit_windows import calculate_family_pit_windows, format_pit_windows
+from full_race.plan_execution import (
+    format_phase_two_completion,
+    validate_phase_two_completion,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -39,6 +44,17 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         help="show the true top K exact paths, including similar families",
     )
+    ranking.add_argument(
+        "--pit-windows",
+        type=int,
+        metavar="K",
+        help="show pace-based pit windows for the best plan in K families",
+    )
+    ranking.add_argument(
+        "--validate-phase-2",
+        action="store_true",
+        help="run the executable Phase 2 completion gate",
+    )
     return parser
 
 
@@ -49,7 +65,12 @@ def main() -> None:
     print(f"Historical reference: {scenario.historical_strategy}")
     print()
 
-    if args.top_k is not None:
+    if args.validate_phase_2:
+        print(format_phase_two_completion(validate_phase_two_completion(scenario.config)))
+    elif args.pit_windows is not None:
+        families = recover_best_family_plans(scenario.config, args.pit_windows)
+        print(format_pit_windows(calculate_family_pit_windows(scenario.config, families)))
+    elif args.top_k is not None:
         families = recover_best_family_plans(scenario.config, args.top_k)
         print(format_family_plans(families))
     elif args.top_k_exact is not None:

@@ -285,6 +285,45 @@ Add every lap of the winning policy with:
 python3 -m full_race --scenario singapore-2019-full-race --lap-by-lap
 ```
 
+Show isolated narrow (0.25 s) and broad (1.00 s) pit windows for the best
+plan in each of the top strategy families with:
+
+```bash
+python3 -m full_race --scenario singapore-2019-full-race --pit-windows 3
+```
+
+For each stop, the analysis keeps the compound family and every other stop lap
+fixed, tries every legal candidate lap, and re-optimizes driver modes. These
+windows describe single-car elapsed-time flexibility; they do not prevent a
+later live controller from pitting outside the window in response to a rival,
+traffic, or race control.
+
+Run the executable Phase 2 completion gate with:
+
+```bash
+python3 -m full_race --scenario singapore-2019-full-race --validate-phase-2
+```
+
+The gate executes every returned conditional, exact, family, and pit-window
+plan through the same environment, requires its predicted and executed values
+to match, and challenges illegal actions at every reachable lap without
+allowing rejected actions to mutate state.
+
+## Synchronized three-car environment
+
+Phase 3 begins with one shared race clock coordinating exactly three one-car
+entrants. Each car retains an independent strategy state, tire inventory,
+performance profile, elapsed time, and history. A joint lap validates one
+action per car before committing any result, so an illegal action rejects the
+whole lap without partial state changes. With interactions disabled, every
+car's output exactly matches the existing single-car environment.
+
+Team observations expose exact private state only for the team's own car.
+Competitors reveal their visible compound, stint length, stop count, and finish
+status but not exact wear, remaining physical sets, or elapsed-time internals.
+Positions, gaps, traffic, and overtaking deliberately remain for later Phase 3
+and Phase 5 work.
+
 The current model produces:
 
 | Starting tire | Conditional optimal family | Pit lap | Predicted time |
