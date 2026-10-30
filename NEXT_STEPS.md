@@ -1098,41 +1098,160 @@ failure, independent inventories, simultaneous stops, different compounds,
 private-state filtering, per-car performance isolation, deterministic finish,
 and exact equivalence with three interaction-free single-car environments.
 
-#### 3.2 Calculate positions and gaps
+#### 3.2 Calculate positions and gaps — Complete
 
 - Sort active cars by completed distance and elapsed time.
 - Calculate gaps to the car ahead and behind.
 - Update order after pit stops and normal laps.
 - Add tie-breaking for equal times.
 
-#### 3.3 Define the controller interface
+Implemented with an immutable field classification at reset and after every
+joint lap. Cars are ranked first by completed distance and then by cumulative
+elapsed time. Timing ties within `1e-9` seconds preserve the preceding track
+order; initial ties preserve configured grid order. Each classified car stores
+its unique position, completed laps, elapsed time, gaps to the leader, car
+ahead, and car behind, plus positions gained or lost during the completed lap.
+
+Initial time offsets establish the lap-one grid and remain part of cumulative
+timing. After all three lap transitions commit atomically, the environment
+reclassifies the field before publishing the next-lap observations. Pit loss
+therefore changes rejoin order at the correct boundary. Starting and ending
+classifications are retained in every joint-lap record, and the race result
+contains the final classification.
+
+For Phase 3.2 only, a cumulative-time crossover on a normal lap produces an
+automatic timing position change. Phase 5 will replace this temporary rule
+with catching, attack eligibility, and successful or failed pass outcomes.
+Tests cover initial order, adjacent and leader gaps, pit-cycle changes,
+temporary timing overtakes, stable ties, position-change signs, shared public
+views, final order, and preservation of all Phase 3.1 physics.
+
+#### 3.3 Define the controller interface — Complete
 
 - Create a standard observation object.
 - Create a standard structured action object.
 - Validate actions before applying them.
 - Ensure controllers cannot directly modify the environment.
 
-#### 3.4 Add the fixed-plan controller
+Implemented a shared `RaceController` protocol with separate pre-race and
+in-race methods. Starting decisions contain `SelectStartingTire`; race
+decisions contain `StayOut` or `Pit`, an explanation, and an optional typed
+strategy label. Frozen observations and decisions form the boundary, and no
+environment reference is passed to controllers.
+
+`MultiCarRaceRunner` maps exactly one controller to each entrant, constructs
+private pre-race observations, and calls all controllers exactly once from the
+same start-of-lap snapshot. It collects all outputs before validation, checks
+decision type, ownership, tire availability, and observed legal actions, and
+only then submits the joint action. A malformed or illegal decision prevents
+the shared lap from advancing. Dedicated configuration, decision, and illegal
+action errors make failures explicit.
+
+Every valid decision is logged with its reason, strategy label, position and
+gap before and after, authoritative lap time, and pit loss. Rejected legal-
+looking actions are logged as illegal without mutating the race. The runner
+can operate one lap at a time or execute to a `ControlledRaceResult` containing
+the environment result and complete decision history.
+
+Public competitor timing now includes the last completed total lap time and a
+pit-lap flag. Lap 1 reports no previous time. The value includes pit loss when
+applicable, while the internal breakdown, exact wear, remaining sets, driver
+mode, and performance parameters remain private. Tests cover controller
+mapping, snapshot consistency, wrong types and owners, unavailable tires,
+atomic illegal decisions, public last-lap timing, explanation logs, and fully
+deterministic scripted races.
+
+#### 3.4 Add the fixed-plan controller — Complete
 
 - Load the DP strategy before the race.
 - Follow its pit laps and compounds exactly.
 - Use it as the first multi-car baseline.
 
-#### 3.5 Add the rule-based controller
+Implemented `FixedPlanRaceController` as a strict adapter around the existing
+single-car `FixedPlanController`. It implements the common controller protocol,
+selects the recovered plan's physical starting set, returns the exact planned
+action and driver mode on every lap, supplies deterministic explanations, and
+labels every race decision `PLANNED`.
 
-- Add tire-age and degradation stop rules.
-- Add simple undercut-cover logic.
-- Add legal fallback actions when the intended set is unavailable.
-- Log which rule produced every decision.
+Before reset, it validates car ownership, race distance, performance profile,
+starting compound, and every required physical tire set. During execution it
+reuses the established lap, compound, set, physical-age, effective-wear, and
+legality checks. A position change never alters its schedule; any private-state
+deviation raises `PlanDeviationError` rather than silently replanning.
 
-#### 3.6 Define sequential pit-entry timing
+The CLI can now run the three Singapore conditional Bellman plans together:
+Soft-to-Hard, Medium-to-Hard, and Hard-to-Medium. Each executed total matches
+its isolated prediction plus the configured grid-time offset, while the shared
+environment produces positions, gaps, pit decisions, and explanations. Tests
+cover protocol compatibility, exact action paths and modes, pit explanations,
+predicted-versus-executed times, and pre-race rejection of race-length or
+performance mismatches.
 
-- Process cars in track order at pit entry.
-- Let later cars observe earlier decisions under the initial simplified rule.
-- Record exactly what information each controller received.
-- Add a reaction-time threshold later if needed.
+#### 3.5 Add the plan-aware reactive controller — Complete
 
-#### 3.7 Connect game theory to continuation values
+- Follow the original DP plan when no rival creates a credible threat.
+- Advance a planned stop only when the response lap lies in the early portion
+  of that stop's existing broad pit window.
+- Cover only the car that was directly behind before pitting, and only when a
+  one-lap worn-versus-fresh pace estimate can erase the observed pre-stop gap.
+- Suppress the original target stop after an early cover so the same physical
+  tire is not selected twice.
+- Use deterministic legal fallbacks and log the calculation behind every
+  `PLANNED`, `COVER`, or `FALLBACK` decision.
+
+Implemented as `PlanAwareReactiveController`. It owns the DP reference plan
+and its already-calculated pace-based pit windows. The broad window provides
+the allowed timing range, capped strictly before the reference pit lap; it is
+not itself treated as proof of an undercut. The threat calculation uses only
+information legitimately retained from consecutive controller observations:
+the prior track order and gap, the rival's publicly visible stop and new
+compound, and the controller's private current wear. It compares the planned
+old-tire lap with the rival's estimated first fresh-tire lap, including fuel,
+compound pace, degradation, warm-up, pace mode, and the shared simple car
+profile assumption.
+
+Because a trailing rival commits later in track order, its stop on lap L is
+first observable to the car ahead at the start of lap L+1, so this baseline
+can cover only on that following lap. Phase 3.6 separately allows an eligible
+following car to observe an earlier-running leader's same-lap commitment. Tests prove
+that a close direct follower triggers a cover inside the window, a distant
+follower does not, a response before the window is ignored, the original stop
+is suppressed after covering, the explanation is auditable, and all three
+cars can still finish legally.
+
+#### 3.6 Define sequential pit-entry timing — Complete
+
+- Collect private pace modes simultaneously from one start-of-lap snapshot.
+- Process pit decisions afterward in current track order.
+- Reveal each earlier commitment only when the following car has enough modeled
+  reaction time.
+- Record the precise commitments visible to every controller.
+- Combine pace and pit choices and execute the three actions atomically.
+
+Implemented separate `PaceDecision` and `PitDecision` messages. Pace remains
+private because it applies over the complete lap. At the pit-entry stage, the
+classification at the beginning of that lap fixes the decision order. A later
+car may receive a `PublicCommittedPitDecision` containing the earlier car,
+position, pit/stay choice, and destination compound, but never its physical
+tire-set ID, pace mode, private explanation, wear, inventory, resulting lap
+time, or future position.
+
+Visibility uses the timing separation between the two cars at the decision
+snapshot. The default `pit_reaction_time_seconds` is 1.0 second: an earlier
+commitment is visible when the later car's gap to that car is at least one
+second. Setting it to zero recovers the perfect-information Stackelberg case.
+The value is an explicit simplified assumption rather than a claimed universal
+F1 reaction time and can be varied in later experiments.
+
+The runner validates each sequential commitment without mutating the race.
+Only after every legal decision is collected are the combined `StayOut(mode)`
+or `Pit(set, mode)` actions submitted to the environment as one atomic joint
+step. Tests cover perfect information, filtered per-rival visibility, a
+follower matching a visible leader stop, dynamic decision order after a
+position change, hidden private set IDs, auditable exposure logs, and rejection
+of an illegal later action without advancing the environment.
+
+#### 3.7 Connect game theory to continuation values — Complete
 
 - Build the current action matrix for relevant competing cars.
 - Use full-race DP values for the future portion of each cell.
@@ -1145,11 +1264,57 @@ and exact equivalence with three interaction-free single-car environments.
 - Allow two continuations from the same compound family to remain separate
   tactical plans when their relative timing and interaction differ.
 
-#### Phase 3 completion gate
+Implemented `SequentialGameTheoryController` with a complete current-lap
+three-car action tree. Pace remains the private DP base-plan choice from Phase
+3.6. Pit actions contain stay out plus every legal physical set, displayed by
+compound. Each joint-action leaf applies the authoritative current transition
+and calculates, for every car:
+
+```text
+current cumulative time + immediate lap/pit cost + Bellman continuation
+```
+
+The leaf stores one predicted finish-time vector. Predicted classification is
+derived by sorting that same vector; position and time are not separate payoff
+models. Backward induction lets the third car choose its best leaf, the second
+car choose after the third car's rational response, and the first car choose
+after both later responses. Cars compare predicted position first and their
+own finish time second, with base-action-first ordering as the deterministic
+tie-break.
+
+The controller reconstructs its own continuation state exactly. Rival states
+use only public compounds, stint ages, stop counts, observed compound history,
+and the current shared equal-performance assumption; effective wear is
+estimated as normal-lap wear and private inventories are never read. If all
+prior commitments are visible, the controller evaluates its game subtree. If
+the Phase 3.6 reaction threshold hides any required earlier commitment, it
+cannot condition on that action and follows its independent DP/base-plan
+choice. Thus zero reaction time is the perfect-information Stackelberg case,
+while the one-second default is explicitly a bounded-information baseline.
+
+Every controller retains an auditable `GameDecisionAnalysis` containing its
+legal alternatives, the rationally resolved joint action at each branch, the
+single time-derived outcome vector, and its selected action. Pairwise
+`UNDERCUT`, `COVER`, and `OVERCUT` labels are attached only to named visible
+rivals; otherwise decisions remain `PLANNED` or `INDEPENDENT`. The CLI option
+`--three-car-game` executes a complete scenario with three game controllers.
+Tests verify time-to-position derivation, immediate-plus-Bellman leaf values,
+complete backward-induction branches, informed and hidden-decision behavior,
+legal finishes, and deterministic execution.
+
+#### Phase 3 completion gate — Complete
 
 Phase 3 is complete when three cars can finish a deterministic race using
 different controllers, with reproducible positions, gaps, pit histories, and
 legal tire strategies.
+
+The executable gate now runs one fixed-plan controller, one plan-aware
+reactive controller, and one sequential game-theory controller in the same
+three-car race. It repeats the race and requires identical output, checks one
+legal decision per car per lap, verifies the fixed controller's exact Bellman
+actions and time, audits final positions and timing gaps, requires a legal pit
+history for every car, and confirms that the game controller evaluated actual
+backward-induction branches. Run it with `--validate-phase-3`.
 
 ### Phase 4: Race-control states
 
@@ -1380,10 +1545,17 @@ summary metrics match the underlying individual results.
 
 ### Phase 7: Independent AI agents
 
-#### 7.1 Confirm the course agent requirement
+#### 7.1 Confirm the course agent requirement — Complete
 
-- Determine whether the professor specifically requires LLM agents.
-- Record permitted models, APIs, budgets, and evaluation expectations.
+- The assignment requires at least two separately instantiated Pi-controlled
+  agents, with each agent restricted to its permitted information.
+- The project will use three Pi-controlled team agents through the same
+  observation/action contract as every baseline controller.
+- No fine-tuning is planned. The proposal budgets at most 24 matched 61-lap Pi
+  races: 4,536 calls, approximately 4.6 million input tokens, and 0.6 million
+  output tokens under explicit per-call caps.
+- The October 27 proposal requires no prototype or model calls; Pi integration
+  remains a final-project implementation phase.
 
 #### 7.2 Define the agent contract
 

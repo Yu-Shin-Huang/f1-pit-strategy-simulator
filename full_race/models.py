@@ -173,6 +173,7 @@ class FullRaceConfig:
     pace_mode_models: tuple[PaceModeModel, ...] = field(
         default_factory=normal_pace_mode_models
     )
+    pit_reaction_time_seconds: float = 1.0
 
     def __post_init__(self) -> None:
         if not self.race_name.strip():
@@ -183,6 +184,11 @@ class FullRaceConfig:
             raise ValueError("track_base_time must be positive")
         if self.pit_loss < 0 or self.lap_1_fuel_time_loss < 0:
             raise ValueError("pit and fuel time losses must be non-negative")
+        if (
+            not math.isfinite(self.pit_reaction_time_seconds)
+            or self.pit_reaction_time_seconds < 0
+        ):
+            raise ValueError("pit reaction time must be finite and non-negative")
 
         model_compounds = tuple(model.compound for model in self.compound_models)
         if len(model_compounds) != len(set(model_compounds)):

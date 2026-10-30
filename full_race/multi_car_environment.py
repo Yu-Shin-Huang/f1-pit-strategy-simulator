@@ -2,6 +2,7 @@
 
 import math
 from dataclasses import dataclass
+from functools import cmp_to_key
 
 from full_race.environment import (
     EnvironmentLapRecord,
@@ -12,6 +13,7 @@ from full_race.environment import (
 from full_race.models import (
     CarPerformanceParameters,
     FullRaceConfig,
+    Pit,
     RaceAction,
     SelectStartingTire,
     StrategyState,
@@ -58,6 +60,36 @@ class MultiCarRaceState:
     lap: int
     cars: tuple[CarRuntimeState, ...]
     finished: bool
+    classification: "FieldClassification"
+
+
+@dataclass(frozen=True)
+class ClassifiedCar:
+    """One car's position and timing gaps at a lap boundary."""
+
+    position: int
+    car_id: str
+    display_name: str
+    completed_laps: int
+    cumulative_elapsed_time: float
+    gap_to_leader: float
+    gap_to_car_ahead: float | None
+    gap_to_car_behind: float | None
+    position_change: int
+
+
+@dataclass(frozen=True)
+class FieldClassification:
+    """Complete deterministic order at one synchronized lap boundary."""
+
+    completed_lap: int
+    ordered_cars: tuple[ClassifiedCar, ...]
+
+    def for_car(self, car_id: str) -> ClassifiedCar:
+        for car in self.ordered_cars:
+            if car.car_id == car_id:
+                return car
+        raise KeyError(f"unknown car: {car_id}")
 
 
 @dataclass(frozen=True)
@@ -67,6 +99,7 @@ class SharedRaceObservation:
     lap: int
     race_laps: int
     finished: bool
+    classification: FieldClassification
 
 
 @dataclass(frozen=True)
@@ -79,6 +112,12 @@ class PublicCarObservation:
     tire_stint_laps: int
     stops_completed: int
     finished: bool
+    position: int
+    gap_to_leader: float
+    gap_to_car_ahead: float | None
+    gap_to_car_behind: float | None
+    last_lap_time: float | None
+    last_lap_was_pit: bool
 
 
 @dataclass(frozen=True)
@@ -118,7 +157,9 @@ class MultiCarLapResult:
     """Results for all cars after exactly one shared lap."""
 
     completed_lap: int
+    starting_classification: FieldClassification
     car_results: tuple[CarLapResult, ...]
+    ending_classification: FieldClassification
     observation: MultiCarRaceObservation
     finished: bool
 
@@ -135,6 +176,7 @@ class MultiCarRaceResult:
 
     cars: tuple[tuple[str, EnvironmentResult], ...]
     shared_lap_history: tuple[MultiCarLapResult, ...]
+    final_classification: FieldClassification
 
     def for_car(self, car_id: str) -> EnvironmentResult:
         for result_car_id, result in self.cars:
@@ -147,6 +189,7 @@ class MultiCarRaceEnvironment:
     """Advance exactly three independent cars through one shared race clock."""
 
     REQUIRED_CAR_COUNT = 3
+    TIMING_TIE_TOLERANCE = 1e-9
 
     def __init__(
         self,
@@ -165,6 +208,7 @@ class MultiCarRaceEnvironment:
         self._lap = 1
         self._finished = False
         self._history: list[MultiCarLapResult] = []
+        self._classification: FieldClassification | None = None
 
     @property
     def has_started(self) -> bool:
@@ -185,11 +229,90 @@ class MultiCarRaceEnvironment:
             lap=self._lap,
             cars=tuple(self._runtimes[entry.car_id] for entry in self.entries),
             finished=self._finished,
+            classification=self._require_classification(),
         )
 
     def _require_started(self) -> None:
         if not self._runtimes:
             raise RuntimeError("multi-car environment must be reset before use")
+
+    def _require_classification(self) -> FieldClassification:
+        if self._classification is None:
+            raise RuntimeError("race classification is unavailable before reset")
+        return self._classification
+
+    def _calculate_classification(
+        self,
+        previous_order: tuple[str, ...],
+        initial: bool = False,
+    ) -> FieldClassification:
+        """Sort distance then time, preserving previous order for timing ties."""
+        previous_position = {
+            car_id: index for index, car_id in enumerate(previous_order, start=1)
+        }
+
+        def compare(first_id: str, second_id: str) -> int:
+            first = self._runtimes[first_id]
+            second = self._runtimes[second_id]
+            first_laps = first.strategy_state.lap - 1
+            second_laps = second.strategy_state.lap - 1
+            if first_laps != second_laps:
+                return -1 if first_laps > second_laps else 1
+            difference = first.elapsed_time - second.elapsed_time
+            if abs(difference) > self.TIMING_TIE_TOLERANCE:
+                return -1 if difference < 0 else 1
+            first_previous = previous_position.get(first_id, len(previous_order) + 1)
+            second_previous = previous_position.get(second_id, len(previous_order) + 1)
+            if first_previous != second_previous:
+                return -1 if first_previous < second_previous else 1
+            return -1 if first_id < second_id else (1 if first_id > second_id else 0)
+
+        ordered_ids = tuple(
+            sorted(self._runtimes, key=cmp_to_key(compare))
+        )
+        leader = self._runtimes[ordered_ids[0]]
+        cars: list[ClassifiedCar] = []
+        for index, car_id in enumerate(ordered_ids):
+            runtime = self._runtimes[car_id]
+            ahead = self._runtimes[ordered_ids[index - 1]] if index else None
+            behind = (
+                self._runtimes[ordered_ids[index + 1]]
+                if index + 1 < len(ordered_ids)
+                else None
+            )
+            position = index + 1
+            cars.append(
+                ClassifiedCar(
+                    position=position,
+                    car_id=car_id,
+                    display_name=self._entry_by_id[car_id].display_name,
+                    completed_laps=runtime.strategy_state.lap - 1,
+                    cumulative_elapsed_time=runtime.elapsed_time,
+                    gap_to_leader=max(0.0, runtime.elapsed_time - leader.elapsed_time),
+                    gap_to_car_ahead=(
+                        None
+                        if ahead is None
+                        else max(0.0, runtime.elapsed_time - ahead.elapsed_time)
+                    ),
+                    gap_to_car_behind=(
+                        None
+                        if behind is None
+                        else max(0.0, behind.elapsed_time - runtime.elapsed_time)
+                    ),
+                    position_change=(
+                        0
+                        if initial
+                        else previous_position.get(car_id, position) - position
+                    ),
+                )
+            )
+        return FieldClassification(
+            completed_lap=max(
+                runtime.strategy_state.lap - 1
+                for runtime in self._runtimes.values()
+            ),
+            ordered_cars=tuple(cars),
+        )
 
     def _validate_car_keys(self, values: dict[str, object], label: str) -> None:
         expected = set(self._entry_by_id)
@@ -221,12 +344,18 @@ class MultiCarRaceEnvironment:
         self._lap = 1
         self._finished = False
         self._history = []
+        self._classification = self._calculate_classification(
+            tuple(entry.car_id for entry in self.entries),
+            initial=True,
+        )
         return self.observe()
 
     def _public_car_observation(self, car_id: str) -> PublicCarObservation:
         runtime = self._runtimes[car_id]
         state = runtime.strategy_state
         entry = self._entry_by_id[car_id]
+        classified = self._require_classification().for_car(car_id)
+        last_lap = runtime.lap_history[-1] if runtime.lap_history else None
         return PublicCarObservation(
             car_id=car_id,
             display_name=entry.display_name,
@@ -234,12 +363,25 @@ class MultiCarRaceEnvironment:
             tire_stint_laps=state.current_tire_age - state.current_tire.initial_age,
             stops_completed=state.stops_completed,
             finished=is_terminal(self.config, state),
+            position=classified.position,
+            gap_to_leader=classified.gap_to_leader,
+            gap_to_car_ahead=classified.gap_to_car_ahead,
+            gap_to_car_behind=classified.gap_to_car_behind,
+            last_lap_time=None if last_lap is None else last_lap.total_time,
+            last_lap_was_pit=(
+                last_lap is not None and isinstance(last_lap.action, Pit)
+            ),
         )
 
     def _team_observation(self, car_id: str) -> CarTeamRaceObservation:
         runtime = self._runtimes[car_id]
         state = runtime.strategy_state
-        shared = SharedRaceObservation(self._lap, self.config.race_laps, self._finished)
+        shared = SharedRaceObservation(
+            self._lap,
+            self.config.race_laps,
+            self._finished,
+            self._require_classification(),
+        )
         own_public = PublicRaceObservation(
             lap=state.lap,
             race_laps=self.config.race_laps,
@@ -268,7 +410,12 @@ class MultiCarRaceEnvironment:
     def observe(self) -> MultiCarRaceObservation:
         """Return one privacy-filtered team view for every configured car."""
         self._require_started()
-        shared = SharedRaceObservation(self._lap, self.config.race_laps, self._finished)
+        shared = SharedRaceObservation(
+            self._lap,
+            self.config.race_laps,
+            self._finished,
+            self._require_classification(),
+        )
         return MultiCarRaceObservation(
             shared=shared,
             team_views=tuple(
@@ -290,6 +437,7 @@ class MultiCarRaceEnvironment:
         if self._finished:
             raise RuntimeError("cannot step a finished multi-car race")
         self._validate_car_keys(actions, "joint actions")
+        starting_classification = self._require_classification()
 
         for entry in self.entries:
             runtime = self._runtimes[entry.car_id]
@@ -350,9 +498,15 @@ class MultiCarRaceEnvironment:
             is_terminal(self.config, runtime.strategy_state)
             for runtime in self._runtimes.values()
         )
+        previous_order = tuple(
+            car.car_id for car in starting_classification.ordered_cars
+        )
+        self._classification = self._calculate_classification(previous_order)
         result = MultiCarLapResult(
             completed_lap=completed_lap,
+            starting_classification=starting_classification,
             car_results=tuple(car_results),
+            ending_classification=self._require_classification(),
             observation=self.observe(),
             finished=self._finished,
         )
@@ -379,4 +533,8 @@ class MultiCarRaceEnvironment:
                     ),
                 )
             )
-        return MultiCarRaceResult(tuple(car_results), tuple(self._history))
+        return MultiCarRaceResult(
+            tuple(car_results),
+            tuple(self._history),
+            self._require_classification(),
+        )

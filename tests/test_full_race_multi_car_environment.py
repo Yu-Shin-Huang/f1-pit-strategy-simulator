@@ -267,5 +267,144 @@ class MultiCarExecutionTests(unittest.TestCase):
         self.assertEqual(environments[0].result(), environments[1].result())
 
 
+class MultiCarClassificationTests(unittest.TestCase):
+    def test_initial_offsets_define_grid_order_and_gaps(self) -> None:
+        config = tied_three_lap_config()
+        entries = (
+            CarEntry("car_1", "First Car", initial_time_offset=0.4),
+            CarEntry("car_2", "Second Car", initial_time_offset=0.0),
+            CarEntry("car_3", "Third Car", initial_time_offset=0.2),
+        )
+        observation = MultiCarRaceEnvironment(config, entries).reset(starting_tires())
+        classification = observation.shared.classification
+
+        self.assertEqual(
+            tuple(car.car_id for car in classification.ordered_cars),
+            ("car_2", "car_3", "car_1"),
+        )
+        self.assertEqual(
+            tuple(car.position for car in classification.ordered_cars),
+            (1, 2, 3),
+        )
+        self.assertEqual(classification.for_car("car_2").gap_to_leader, 0.0)
+        self.assertAlmostEqual(
+            classification.for_car("car_3").gap_to_car_ahead,
+            0.2,
+        )
+        self.assertAlmostEqual(
+            classification.for_car("car_1").gap_to_leader,
+            0.4,
+        )
+        self.assertTrue(
+            all(car.position_change == 0 for car in classification.ordered_cars)
+        )
+
+    def test_pit_stop_updates_order_gaps_and_position_changes(self) -> None:
+        config = tied_three_lap_config()
+        entries = (
+            CarEntry("car_1", "First Car", initial_time_offset=0.0),
+            CarEntry("car_2", "Second Car", initial_time_offset=1.0),
+            CarEntry("car_3", "Third Car", initial_time_offset=2.0),
+        )
+        environment = MultiCarRaceEnvironment(config, entries)
+        environment.reset(starting_tires())
+        lap = environment.step(
+            {
+                "car_1": Pit("M1"),
+                "car_2": StayOut(),
+                "car_3": StayOut(),
+            }
+        )
+        classification = lap.ending_classification
+
+        self.assertEqual(
+            tuple(car.car_id for car in classification.ordered_cars),
+            ("car_2", "car_3", "car_1"),
+        )
+        self.assertEqual(classification.for_car("car_2").position_change, 1)
+        self.assertEqual(classification.for_car("car_3").position_change, 1)
+        self.assertEqual(classification.for_car("car_1").position_change, -2)
+        self.assertEqual(classification.for_car("car_3").gap_to_car_ahead, 1.0)
+        self.assertEqual(classification.for_car("car_1").gap_to_car_ahead, 3.0)
+        self.assertEqual(classification.for_car("car_1").gap_to_leader, 4.0)
+
+    def test_faster_normal_lap_temporarily_causes_timing_overtake(self) -> None:
+        config = tied_three_lap_config()
+        entries = (
+            CarEntry("car_1", "First Car"),
+            CarEntry(
+                "car_2",
+                "Second Car",
+                CarPerformanceParameters(clean_air_pace_offset=-1.0),
+                initial_time_offset=0.3,
+            ),
+            CarEntry("car_3", "Third Car", initial_time_offset=2.0),
+        )
+        environment = MultiCarRaceEnvironment(config, entries)
+        environment.reset(starting_tires())
+        lap = environment.step({entry.car_id: StayOut() for entry in entries})
+
+        self.assertEqual(
+            tuple(car.car_id for car in lap.ending_classification.ordered_cars),
+            ("car_2", "car_1", "car_3"),
+        )
+        self.assertEqual(lap.ending_classification.for_car("car_2").position_change, 1)
+        self.assertEqual(lap.ending_classification.for_car("car_1").position_change, -1)
+
+    def test_equal_times_preserve_previous_order(self) -> None:
+        config = tied_three_lap_config()
+        environment = MultiCarRaceEnvironment(config, three_entries())
+        initial = environment.reset(starting_tires()).shared.classification
+        after = environment.step(
+            {entry.car_id: StayOut() for entry in three_entries()}
+        ).ending_classification
+
+        self.assertEqual(
+            tuple(car.car_id for car in initial.ordered_cars),
+            tuple(car.car_id for car in after.ordered_cars),
+        )
+        self.assertTrue(all(car.position_change == 0 for car in after.ordered_cars))
+
+    def test_adjacent_gaps_sum_to_gap_to_leader(self) -> None:
+        config = tied_three_lap_config()
+        entries = (
+            CarEntry("car_1", "First Car", initial_time_offset=0.0),
+            CarEntry("car_2", "Second Car", initial_time_offset=0.7),
+            CarEntry("car_3", "Third Car", initial_time_offset=2.1),
+        )
+        observation = MultiCarRaceEnvironment(config, entries).reset(starting_tires())
+        first, second, third = observation.shared.classification.ordered_cars
+
+        self.assertIsNone(first.gap_to_car_ahead)
+        self.assertIsNone(third.gap_to_car_behind)
+        self.assertAlmostEqual(
+            third.gap_to_leader,
+            second.gap_to_car_ahead + third.gap_to_car_ahead,
+        )
+        self.assertEqual(first.gap_to_car_behind, second.gap_to_car_ahead)
+        self.assertEqual(second.gap_to_car_behind, third.gap_to_car_ahead)
+
+    def test_all_teams_receive_same_public_classification_and_final_order(self) -> None:
+        config = tied_three_lap_config()
+        environment = MultiCarRaceEnvironment(config, three_entries())
+        observation = environment.reset(starting_tires())
+        self.assertTrue(
+            all(
+                view.shared.classification == observation.shared.classification
+                for view in observation.team_views
+            )
+        )
+        environment.step({entry.car_id: StayOut() for entry in three_entries()})
+        environment.step({entry.car_id: Pit("M1") for entry in three_entries()})
+        environment.step({entry.car_id: StayOut() for entry in three_entries()})
+        result = environment.result()
+
+        self.assertEqual(result.final_classification.completed_lap, 3)
+        self.assertEqual(
+            tuple(car.position for car in result.final_classification.ordered_cars),
+            (1, 2, 3),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

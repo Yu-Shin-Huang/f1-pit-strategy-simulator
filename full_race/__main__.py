@@ -2,6 +2,13 @@
 
 import argparse
 
+from full_race.controllers import (
+    FixedPlanRaceController,
+    MultiCarRaceRunner,
+    SequentialGameTheoryController,
+    format_controlled_race_result,
+)
+from full_race.multi_car_environment import CarEntry, MultiCarRaceEnvironment
 from full_race.optimizer import FullRaceOptimizer
 from full_race.plan import (
     format_family_plans,
@@ -12,9 +19,12 @@ from full_race.plan import (
     recover_k_best_plans,
 )
 from full_race.scenarios import FULL_RACE_SCENARIOS, get_full_race_scenario
+from models import TireCompound
 from full_race.pit_windows import calculate_family_pit_windows, format_pit_windows
 from full_race.plan_execution import (
+    format_phase_three_completion,
     format_phase_two_completion,
+    validate_phase_three_completion,
     validate_phase_two_completion,
 )
 
@@ -55,6 +65,21 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="run the executable Phase 2 completion gate",
     )
+    ranking.add_argument(
+        "--validate-phase-3",
+        action="store_true",
+        help="run the executable mixed-controller Phase 3 completion gate",
+    )
+    ranking.add_argument(
+        "--three-car-fixed",
+        action="store_true",
+        help="run three conditional Bellman plans as fixed controllers",
+    )
+    ranking.add_argument(
+        "--three-car-game",
+        action="store_true",
+        help="run three sequential game-theory controllers",
+    )
     return parser
 
 
@@ -65,7 +90,49 @@ def main() -> None:
     print(f"Historical reference: {scenario.historical_strategy}")
     print()
 
-    if args.validate_phase_2:
+    if args.three_car_fixed or args.three_car_game:
+        comparison = recover_all_plans(FullRaceOptimizer(scenario.config))
+        plans_by_compound = {
+            plan.starting_compound: plan for plan in comparison.plans
+        }
+        entries = tuple(
+            CarEntry(
+                car_id=f"car_{index}",
+                display_name=f"Car {index}",
+                initial_time_offset=(index - 1) * 0.2,
+            )
+            for index in range(1, 4)
+        )
+        ordered_plans = tuple(
+            plans_by_compound[compound]
+            for compound in (
+                TireCompound.SOFT,
+                TireCompound.MEDIUM,
+                TireCompound.HARD,
+            )
+        )
+        environment = MultiCarRaceEnvironment(scenario.config, entries)
+        runner = MultiCarRaceRunner(
+            environment,
+            tuple(
+                (
+                    SequentialGameTheoryController(
+                        entry.car_id, scenario.config, plan
+                    )
+                    if args.three_car_game
+                    else FixedPlanRaceController(entry.car_id, plan)
+                )
+                for entry, plan in zip(entries, ordered_plans)
+            ),
+        )
+        print(format_controlled_race_result(runner.run_to_finish()))
+    elif args.validate_phase_3:
+        print(
+            format_phase_three_completion(
+                validate_phase_three_completion(scenario.config)
+            )
+        )
+    elif args.validate_phase_2:
         print(format_phase_two_completion(validate_phase_two_completion(scenario.config)))
     elif args.pit_windows is not None:
         families = recover_best_family_plans(scenario.config, args.pit_windows)

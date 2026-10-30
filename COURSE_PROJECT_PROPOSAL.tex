@@ -1,0 +1,125 @@
+\documentclass[10pt]{article}
+
+\usepackage[margin=0.7in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+    {\large\bfseries Adaptive Formula 1 Strategy as a Multi-Agent Game with Pi}
+
+    \vspace{0.2em}
+    {\normalsize Emily Smart}
+\end{center}
+\vspace{-0.7em}
+
+\textbf{Research question and setting.}
+In Formula 1, tires become slower as they wear, so a team can replace them to
+recover speed; however, entering the pit lane costs substantial time and track
+position. Teams must therefore choose when to stop, which tire compound to use,
+and whether the future pace advantage justifies the immediate loss. This is a
+strategic problem rather than an isolated optimization: one team's stop may
+invite a rival to respond, while traffic, tire performance, crashes, and Safety
+Car periods can suddenly change the best plan. This project asks whether
+independently instantiated Pi strategy agents can improve race outcomes by
+adapting a strong pre-race plan to rivals and unexpected conditions, and how
+private plan memory and public opponent timing affect their decisions.
+
+The experiment uses a simplified Formula 1 race with three one-car teams.
+Before the race, each team selects a starting tire and proposes stops and
+contingencies; each lap it stays out or pits for an available compound and
+selects a pace mode when enabled. The environment owns fuel effects, tire wear,
+warm-up, pit loss, positions, legality, and scripted green-flag,
+degradation-shock, undercut, Virtual Safety Car, and Safety Car scenarios. An
+agent sees its exact tire state and inventory, but only opponents' public
+position, gaps, compound, stint age, stop count, previous lap time, and pit
+decisions---not their plans or internal wear. Its objective is finishing
+performance, with time gap distinguishing close results and penalties for
+illegal actions. Same-lap pit information follows a documented track-order
+rule that prevents future-information leakage.
+
+\textbf{Approach and evaluation.}
+A dynamic-programming (DP) solver supplies a legal pre-race plan and a
+continuation-value benchmark. Three separately instantiated Pi agents receive
+isolated prompts, private memories, and observation histories and return
+schema-validated actions with short explanations. Comparisons are (1) fixed DP
+plans, (2) an inspectable reactive rule controller, (3) a sequential
+game-theory controller using DP continuation values, and (4) Pi agents. A Pi
+ablation removes persistent private memory while preserving current public
+observations. In addition to controlled scenarios, selected historical races
+will be reconstructed from real lap, weather, tire, pit-stop, and race-control
+data. Each controller receives only information available at that lap; its
+simulated pit timing, compounds, stop count, and result will be compared with
+the teams' actual choices and outcome. Controllers also face identical scenarios
+with starting positions rotated. Metrics are win rate, mean finish, winner gap,
+legal-action rate, gain over the fixed plan, adaptation and unnecessary-stop
+rates, historical-strategy deviation, and action regret:
+chosen-action continuation cost minus the best legal continuation from the same
+state. Saved observations and actions, fixed seeds, confidence intervals, and
+qualitative analysis of missed covers, overreaction, inconsistent explanations,
+and invalid outputs support reproducibility.
+
+\textbf{Pi implementation and budget.}
+The Python simulator already exposes immutable observations and structured,
+validated actions. I will attach three independent Pi instances with separate
+prompts, context, plan memory, and histories. Pi never changes physics;
+malformed, late, or illegal output triggers a logged deterministic fallback.
+No fine-tuning is planned. A 61-lap race uses at most 189 calls. With prompts
+capped near 1,000 input tokens, responses at 120 output tokens, and a compact
+course-approved model, 24 matched Pi races require at most 4,536 calls,
+4.6 million input tokens, and 0.6 million output tokens. Larger Monte Carlo
+studies will use non-Pi baselines.
+
+\textbf{Prior work and distinct contribution.}
+Aguad and Thraves formulate two-driver F1 pit strategy as a rational feedback
+Stackelberg game solved by DP~\cite{aguad2024}. I will adopt their sequential
+leader--follower structure as a normative benchmark, not reproduce their
+equilibrium result. This project instead studies three separately instantiated
+Pi-controlled teams with asymmetric information, private memory, bounded and
+occasionally invalid reasoning, structured explanations, and controlled
+information ablations. Its research outcome is empirical agent behavior and
+regret relative to the rational solver, rather than a new two-player equilibrium
+algorithm. Park et al. motivate the regret evaluation by showing that LLM
+agents can fail to be no-regret in games~\cite{park2025}. Akata et al. show that
+opponent information and prompting alter repeated-game behavior~\cite{akata2025},
+motivating the memory ablation and fixed public-information protocol. Thus, the
+novelty is the controlled evaluation of Pi adaptation against mathematical and
+rule-based F1 baselines, not the claim that game theory is new to race strategy.
+
+\textbf{Acknowledgment.}
+OpenAI Codex assisted with project planning, simulator implementation,
+documentation, proposal drafting and revision, and software verification under
+the author's direction. The author selected the research questions and design
+decisions, reviewed the generated work, and is responsible for the final
+submission.
+
+\newpage
+\begin{thebibliography}{9}
+
+\bibitem{aguad2024}
+F. Aguad and C. Thraves,
+``Optimizing pit stop strategies in Formula 1 with dynamic programming and
+game theory,''
+\emph{European Journal of Operational Research}, vol. 319, no. 3,
+pp. 908--919, 2024.
+\href{https://doi.org/10.1016/j.ejor.2024.07.011}{doi:10.1016/j.ejor.2024.07.011}.
+
+\bibitem{park2025}
+C. Park, X. Liu, A. Ozdaglar, and K. Zhang,
+``Do LLM Agents Have Regret? A Case Study in Online Learning and Games,''
+\emph{International Conference on Learning Representations}, 2025.
+
+\bibitem{akata2025}
+E. Akata, L. Schulz, J. Coda-Forno, S. J. Oh, M. Bethge, and E. Schulz,
+``Playing repeated games with large language models,''
+\emph{Nature Human Behaviour}, vol. 9, pp. 1380--1390, 2025.
+\href{https://doi.org/10.1038/s41562-025-02172-y}{doi:10.1038/s41562-025-02172-y}.
+
+\end{thebibliography}
+
+\end{document}

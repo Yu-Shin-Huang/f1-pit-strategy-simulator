@@ -73,6 +73,17 @@ class FullRaceInputTests(unittest.TestCase):
         self.assertEqual(config.lap_1_fuel_time_loss, 6.0)
         self.assertFalse(hasattr(state, "fuel"))
 
+    def test_pit_reaction_time_defaults_to_one_second_and_is_validated(self) -> None:
+        self.assertEqual(sample_config().pit_reaction_time_seconds, 1.0)
+        self.assertEqual(
+            sample_config(pit_reaction_time_seconds=0.0).pit_reaction_time_seconds,
+            0.0,
+        )
+        for invalid in (-0.1, float("inf"), float("nan")):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "reaction time"):
+                    sample_config(pit_reaction_time_seconds=invalid)
+
     def test_normal_mode_must_remain_enabled(self) -> None:
         with self.assertRaisesRegex(ValueError, "Normal"):
             sample_config(

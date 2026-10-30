@@ -3,7 +3,13 @@
 import math
 from dataclasses import dataclass
 
-from full_race.controllers import FixedPlanController
+from full_race.controllers import (
+    FixedPlanController,
+    FixedPlanRaceController,
+    MultiCarRaceRunner,
+    PlanAwareReactiveController,
+    SequentialGameTheoryController,
+)
 from full_race.environment import (
     EnvironmentResult,
     FullRaceEnvironment,
@@ -20,7 +26,11 @@ from full_race.models import (
     legal_race_actions,
 )
 from full_race.optimizer import FullRaceOptimizer
-from full_race.pit_windows import calculate_family_pit_windows
+from full_race.multi_car_environment import CarEntry, MultiCarRaceEnvironment
+from full_race.pit_windows import (
+    calculate_family_pit_windows,
+    calculate_plan_pit_windows,
+)
 from full_race.plan import (
     FullRacePlan,
     FullRacePlanComparison,
@@ -30,6 +40,7 @@ from full_race.plan import (
     recover_k_best_plans,
 )
 from full_race.transitions import transition
+from models import TireCompound
 
 
 class PlanExecutionError(AssertionError):
@@ -101,6 +112,48 @@ class PhaseTwoCompletionReport:
             and self.post_finish_rejections_checked == self.unique_plans_executed
             and self.invalid_start_rejections_checked == 1
             and self.maximum_time_difference <= 1e-9
+        )
+
+
+@dataclass(frozen=True)
+class PhaseThreeCompletionReport:
+    """Executable evidence that the mixed three-controller gate passed."""
+
+    race_laps: int
+    cars_finished: int
+    legal_finishes: int
+    controller_types: int
+    race_decisions_logged: int
+    fixed_plan_actions_checked: int
+    reactive_actions_checked: int
+    game_actions_checked: int
+    game_trees_evaluated: int
+    unique_final_positions: int
+    gap_checks: int
+    pit_histories: tuple[tuple[str, tuple[int, ...]], ...]
+    final_order: tuple[str, ...]
+    fixed_plan_time_difference: float
+    deterministic_replays: int
+
+    @property
+    def passed(self) -> bool:
+        expected_decisions = self.race_laps * 3
+        return (
+            self.cars_finished == 3
+            and self.legal_finishes == 3
+            and self.controller_types == 3
+            and self.race_decisions_logged == expected_decisions
+            and self.fixed_plan_actions_checked == self.race_laps
+            and self.reactive_actions_checked == self.race_laps
+            and self.game_actions_checked == self.race_laps
+            and self.game_trees_evaluated > 0
+            and self.unique_final_positions == 3
+            and self.gap_checks >= 7
+            and len(self.pit_histories) == 3
+            and all(laps for _, laps in self.pit_histories)
+            and len(self.final_order) == 3
+            and self.fixed_plan_time_difference <= 1e-9
+            and self.deterministic_replays == 1
         )
 
 
@@ -421,5 +474,168 @@ def format_phase_two_completion(report: PhaseTwoCompletionReport) -> str:
             f"{report.invalid_start_rejections_checked}",
             f"Maximum plan/environment time difference: "
             f"{report.maximum_time_difference:.12f} s",
+        )
+    )
+
+
+def _run_phase_three_mixed_race(config: FullRaceConfig):
+    """Run one fixed, one reactive, and one game-theory controller."""
+    comparison = recover_all_plans(FullRaceOptimizer(config))
+    plans_by_compound = {
+        plan.starting_compound: plan for plan in comparison.plans
+    }
+    required = (
+        TireCompound.SOFT,
+        TireCompound.MEDIUM,
+        TireCompound.HARD,
+    )
+    missing = tuple(compound for compound in required if compound not in plans_by_compound)
+    if missing:
+        raise PlanExecutionError(
+            "Phase 3 gate requires conditional Soft, Medium, and Hard plans"
+        )
+
+    fixed_plan = plans_by_compound[TireCompound.SOFT]
+    reactive_plan = plans_by_compound[TireCompound.MEDIUM]
+    game_plan = plans_by_compound[TireCompound.HARD]
+    reaction_gap = config.pit_reaction_time_seconds + 0.25
+    entries = (
+        CarEntry("fixed_car", "Fixed-plan car", initial_time_offset=0.0),
+        CarEntry(
+            "reactive_car",
+            "Plan-aware reactive car",
+            initial_time_offset=reaction_gap,
+        ),
+        CarEntry(
+            "game_car",
+            "Sequential game-theory car",
+            initial_time_offset=2.0 * reaction_gap,
+        ),
+    )
+    fixed = FixedPlanRaceController("fixed_car", fixed_plan)
+    reactive = PlanAwareReactiveController(
+        "reactive_car",
+        config,
+        calculate_plan_pit_windows(config, reactive_plan),
+    )
+    game = SequentialGameTheoryController("game_car", config, game_plan)
+    controllers = (fixed, reactive, game)
+    result = MultiCarRaceRunner(
+        MultiCarRaceEnvironment(config, entries),
+        controllers,
+    ).run_to_finish()
+    return result, controllers, fixed_plan
+
+
+def validate_phase_three_completion(
+    config: FullRaceConfig,
+) -> PhaseThreeCompletionReport:
+    """Execute and audit the deterministic mixed-controller Phase 3 race."""
+    first, controllers, fixed_plan = _run_phase_three_mixed_race(config)
+    second, _, _ = _run_phase_three_mixed_race(config)
+    if first != second:
+        raise PlanExecutionError("mixed-controller race is not deterministic")
+
+    environment_result = first.environment_result
+    race_records = tuple(record for record in first.decision_log if record.lap is not None)
+    if not all(record.legal for record in first.decision_log):
+        raise PlanExecutionError("Phase 3 decision log contains an illegal action")
+
+    by_car = {
+        car_id: tuple(record for record in race_records if record.car_id == car_id)
+        for car_id, _ in environment_result.cars
+    }
+    expected_orders = {1, 2, 3}
+    for lap in range(1, config.race_laps + 1):
+        lap_records = tuple(record for record in race_records if record.lap == lap)
+        if len(lap_records) != 3 or {
+            record.decision_order for record in lap_records
+        } != expected_orders:
+            raise PlanExecutionError(
+                f"lap {lap} does not contain one ordered decision per car"
+            )
+
+    fixed_actions = tuple(record.action for record in by_car["fixed_car"])
+    planned_actions = tuple(lap.action for lap in fixed_plan.laps)
+    if fixed_actions != planned_actions:
+        raise PlanExecutionError("fixed controller deviated from its Bellman plan")
+
+    classification = environment_result.final_classification
+    ordered = classification.ordered_cars
+    positions = {car.position for car in ordered}
+    gap_checks = 0
+    for index, car in enumerate(ordered):
+        leader_gap = car.cumulative_elapsed_time - ordered[0].cumulative_elapsed_time
+        _require_close(f"{car.car_id} gap to leader", leader_gap, car.gap_to_leader)
+        gap_checks += 1
+        if index:
+            expected_ahead = car.cumulative_elapsed_time - ordered[index - 1].cumulative_elapsed_time
+            _require_close(f"{car.car_id} gap to car ahead", expected_ahead, car.gap_to_car_ahead)
+            gap_checks += 1
+        if index + 1 < len(ordered):
+            expected_behind = ordered[index + 1].cumulative_elapsed_time - car.cumulative_elapsed_time
+            _require_close(f"{car.car_id} gap to car behind", expected_behind, car.gap_to_car_behind)
+            gap_checks += 1
+
+    pit_histories = tuple(
+        (
+            car_id,
+            tuple(
+                record.lap
+                for record in result.lap_history
+                if isinstance(record.action, Pit)
+            ),
+        )
+        for car_id, result in environment_result.cars
+    )
+    game = controllers[2]
+    report = PhaseThreeCompletionReport(
+        race_laps=config.race_laps,
+        cars_finished=len(environment_result.cars),
+        legal_finishes=sum(
+            result.legal_finish for _, result in environment_result.cars
+        ),
+        controller_types=len({type(controller) for controller in controllers}),
+        race_decisions_logged=len(race_records),
+        fixed_plan_actions_checked=len(by_car["fixed_car"]),
+        reactive_actions_checked=len(by_car["reactive_car"]),
+        game_actions_checked=len(by_car["game_car"]),
+        game_trees_evaluated=sum(
+            bool(analysis.evaluations) for analysis in game.decision_history
+        ),
+        unique_final_positions=len(positions),
+        gap_checks=gap_checks,
+        pit_histories=pit_histories,
+        final_order=tuple(car.car_id for car in ordered),
+        fixed_plan_time_difference=abs(
+            environment_result.for_car("fixed_car").total_time
+            - fixed_plan.predicted_total_time
+        ),
+        deterministic_replays=1,
+    )
+    if not report.passed:
+        raise PlanExecutionError("Phase 3 completion gate failed")
+    return report
+
+
+def format_phase_three_completion(report: PhaseThreeCompletionReport) -> str:
+    """Format the auditable result of the Phase 3 completion gate."""
+    status = "PASS" if report.passed else "FAIL"
+    pit_text = ", ".join(
+        f"{car_id}={list(laps)}" for car_id, laps in report.pit_histories
+    )
+    return "\n".join(
+        (
+            f"PHASE 3 COMPLETION GATE: {status}",
+            f"Controllers: {report.controller_types} distinct types",
+            f"Legal finishes: {report.legal_finishes}/{report.cars_finished}",
+            f"Race decisions audited: {report.race_decisions_logged}",
+            f"Game trees evaluated: {report.game_trees_evaluated}",
+            f"Final order: {' -> '.join(report.final_order)}",
+            f"Classification gap checks: {report.gap_checks}",
+            f"Pit histories: {pit_text}",
+            f"Fixed-plan time difference: "
+            f"{report.fixed_plan_time_difference:.12f} s",
+            f"Deterministic replay checks: {report.deterministic_replays}",
         )
     )

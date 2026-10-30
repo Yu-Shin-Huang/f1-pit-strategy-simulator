@@ -302,6 +302,7 @@ Run the executable Phase 2 completion gate with:
 
 ```bash
 python3 -m full_race --scenario singapore-2019-full-race --validate-phase-2
+python3 -m full_race --scenario singapore-2019-full-race --validate-phase-3
 ```
 
 The gate executes every returned conditional, exact, family, and pit-window
@@ -323,6 +324,86 @@ Competitors reveal their visible compound, stint length, stop count, and finish
 status but not exact wear, remaining physical sets, or elapsed-time internals.
 Positions, gaps, traffic, and overtaking deliberately remain for later Phase 3
 and Phase 5 work.
+
+The environment now classifies the three cars before lap 1 and after every
+joint lap. Ranking uses completed distance, then cumulative elapsed time, with
+the previous order retained for timing ties. Public classification includes
+position, gaps to the leader/ahead/behind, and positions gained or lost. Pit
+loss can therefore change the next lap's starting order. Until Phase 5 adds a
+pass model, a normal-lap timing crossover temporarily counts as an automatic
+position change.
+
+Controllers now connect through a common immutable interface. Each controller
+selects a starting tire from its private pre-race observation and returns one
+structured race decision per lap containing an action, explanation, and
+optional strategy label. The multi-car runner gathers all three decisions from
+the same snapshot, validates ownership and legality, and advances the joint
+lap only when every output is valid. Its decision log joins each explanation
+to the resulting lap time, pit loss, position, and gap.
+
+Opponent timing screens expose the previous completed lap time and whether it
+included a pit stop, in addition to position, gaps, compound, stint length, and
+stop count. They continue to hide exact wear, physical tire inventory, driver
+mode, internal lap-time components, and future strategy.
+
+Run the first complete three-car controller baseline with:
+
+```bash
+python3 -m full_race \
+  --scenario singapore-2019-full-race \
+  --three-car-fixed
+```
+
+This assigns the conditional Soft-, Medium-, and Hard-start Bellman optima to
+three strict fixed-plan controllers. They select their planned starting sets,
+execute the exact stored pit laps and modes, and log every explanation. They do
+not react to positions, rivals, or visible lap times; deviations from the
+expected private tire state are rejected rather than replanned.
+
+The next baseline is plan-aware but deliberately simpler than game theory.
+`PlanAwareReactiveController` follows its DP plan unless the car that was
+directly behind pits and creates a credible undercut. It may advance the next
+planned stop only when the response lap is inside the early portion of that
+stop's existing broad pit window. A one-lap estimate compares the controller's
+planned worn-tire pace with the rival's visible fresh-compound pace; the stop
+is covered only when that gain can erase the retained pre-stop gap. An early
+cover consumes the originally planned physical set and suppresses the target
+stop, while deterministic fallbacks keep every returned action legal. Because
+a trailing rival commits later in track order, its stop is observed and
+answered on the following lap. A leader's earlier current-lap
+commitment can now be observed by an eligible following car through the Phase
+3.6 sequential protocol.
+
+Each controlled lap now has two decision stages. All cars privately select
+their pace mode from the same start-of-lap snapshot. Pit decisions are then
+committed in the current classification order. Later cars see only earlier
+public commitments for which their timing separation meets the configured
+reaction time; the default is 1.0 second, while zero gives a perfect-information
+leader--follower game. A public commitment reveals pit or stay and the selected
+compound, but hides the physical set, pace, internal wear, inventory,
+explanation, and unexecuted outcome. The runner logs the exact visible tuple,
+combines pace and pit choices, and submits all three final actions to the
+environment atomically.
+
+The game-theory baseline adds `SequentialGameTheoryController`. For the current
+lap it enumerates stay out and every legal compound stop for each car, then
+values each complete three-car action leaf as cumulative time plus authoritative
+immediate physics plus a Bellman continuation. One predicted finish-time vector
+is stored per leaf, and the predicted positions are obtained by sorting that
+vector. Backward induction resolves the third car, then the second car, then
+the first car. Exact private state is used only for the controller's own car;
+rival states are reconstructed from public compound and stint history using
+the shared normal-wear assumption. A follower missing any earlier commitment
+under the reaction-time rule follows its independent plan rather than receiving
+hidden information.
+
+Run the three-car game-theory baseline with:
+
+```bash
+python3 -m full_race \
+  --scenario singapore-2019-full-race \
+  --three-car-game
+```
 
 The current model produces:
 

@@ -7,7 +7,31 @@ from .models import (
     standard_pace_mode_models,
 )
 from .optimizer import FullRaceOptimizer
-from .multi_car_environment import CarEntry, MultiCarRaceEnvironment
+from .controllers import (
+    ControlledRaceResult,
+    FixedPlanRaceController,
+    GameActionEvaluation,
+    GameDecisionAnalysis,
+    MultiCarRaceRunner,
+    PaceDecision,
+    PlanAwareReactiveController,
+    PitDecision,
+    PublicCommittedPitDecision,
+    PredictedGameOutcome,
+    RaceController,
+    RaceDecision,
+    StartingTireDecision,
+    StrategyLabel,
+    SequentialPitObservation,
+    SequentialGameTheoryController,
+    format_controlled_race_result,
+)
+from .multi_car_environment import (
+    CarEntry,
+    ClassifiedCar,
+    FieldClassification,
+    MultiCarRaceEnvironment,
+)
 from .plan import FullRacePlan, FullRacePlanComparison, recover_all_plans
 from .plan import (
     FamilyPlanCollection,
@@ -16,13 +40,35 @@ from .plan import (
     recover_k_best_plans,
 )
 from .plan_execution import (
+    PhaseThreeCompletionReport,
     PhaseTwoCompletionReport,
+    format_phase_three_completion,
+    validate_phase_three_completion,
     validate_phase_two_completion,
 )
 
 __all__ = [
     "FullRaceOptimizer",
+    "ControlledRaceResult",
+    "FixedPlanRaceController",
+    "GameActionEvaluation",
+    "GameDecisionAnalysis",
+    "MultiCarRaceRunner",
+    "PaceDecision",
+    "PlanAwareReactiveController",
+    "PitDecision",
+    "PublicCommittedPitDecision",
+    "PredictedGameOutcome",
+    "RaceController",
+    "RaceDecision",
+    "StartingTireDecision",
+    "StrategyLabel",
+    "SequentialPitObservation",
+    "SequentialGameTheoryController",
+    "format_controlled_race_result",
     "CarEntry",
+    "ClassifiedCar",
+    "FieldClassification",
     "MultiCarRaceEnvironment",
     "CarPerformanceParameters",
     "DriverPaceMode",
@@ -35,6 +81,9 @@ __all__ = [
     "recover_best_family_plans",
     "recover_k_best_plans",
     "PhaseTwoCompletionReport",
+    "PhaseThreeCompletionReport",
+    "format_phase_three_completion",
+    "validate_phase_three_completion",
     "validate_phase_two_completion",
     "standard_pace_mode_models",
 ]
