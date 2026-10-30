@@ -4,6 +4,9 @@ from .models import (
     CarPerformanceParameters,
     DriverPaceMode,
     PaceModeModel,
+    RaceControlEvent,
+    RaceControlState,
+    RaceControlStatus,
     standard_pace_mode_models,
 )
 from .optimizer import FullRaceOptimizer
@@ -73,6 +76,9 @@ __all__ = [
     "CarPerformanceParameters",
     "DriverPaceMode",
     "PaceModeModel",
+    "RaceControlEvent",
+    "RaceControlState",
+    "RaceControlStatus",
     "FullRacePlan",
     "FullRacePlanComparison",
     "FamilyPlanCollection",

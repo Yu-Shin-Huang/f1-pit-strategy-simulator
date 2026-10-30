@@ -550,6 +550,15 @@ The environment will be extended in controlled stages:
 This keeps strategy consequences inside the environment instead of using a
 fixed traffic penalty or assuming that a faster following car always passes.
 
+Phase 4.1 now provides the race-control state layer. `FullRaceConfig` accepts
+validated deterministic `RaceControlEvent` entries, while each start-of-lap
+shared observation exposes only the current `RaceControlStatus`: `GREEN`,
+`VSC`, or `SAFETY_CAR`, elapsed controlled laps, and expected additional
+controlled laps. The full future schedule remains environment data and is not
+placed in team observations. Decision records retain the state seen by each
+controller. These labels deliberately leave lap time, wear, pit loss, and gaps
+unchanged until the VSC and Safety Car physics phases.
+
 ## 11. Uncertainty and team knowledge
 
 Pre-race planning uses estimated fixed parameters. The eventual stochastic

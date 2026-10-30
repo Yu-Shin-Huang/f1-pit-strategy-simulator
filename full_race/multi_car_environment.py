@@ -14,6 +14,7 @@ from full_race.models import (
     CarPerformanceParameters,
     FullRaceConfig,
     Pit,
+    RaceControlStatus,
     RaceAction,
     SelectStartingTire,
     StrategyState,
@@ -100,6 +101,7 @@ class SharedRaceObservation:
     race_laps: int
     finished: bool
     classification: FieldClassification
+    race_control: RaceControlStatus
 
 
 @dataclass(frozen=True)
@@ -381,6 +383,7 @@ class MultiCarRaceEnvironment:
             self.config.race_laps,
             self._finished,
             self._require_classification(),
+            self.config.race_control_status(self._lap),
         )
         own_public = PublicRaceObservation(
             lap=state.lap,
@@ -415,6 +418,7 @@ class MultiCarRaceEnvironment:
             self.config.race_laps,
             self._finished,
             self._require_classification(),
+            self.config.race_control_status(self._lap),
         )
         return MultiCarRaceObservation(
             shared=shared,

@@ -12,6 +12,7 @@ from full_race.models import (
     FullRaceConfig,
     Pit,
     RaceAction,
+    RaceControlState,
     SelectStartingTire,
     StayOut,
     StrategyState,
@@ -271,6 +272,7 @@ class ControllerDecisionRecord:
     decision_order: int | None = None
     pace_reason: str | None = None
     observed_current_lap_decisions: tuple[PublicCommittedPitDecision, ...] = ()
+    race_control_state: RaceControlState = RaceControlState.GREEN
 
 
 @dataclass(frozen=True)
@@ -482,6 +484,7 @@ class MultiCarRaceRunner:
                         decision_order=order,
                         pace_reason=pace.reason,
                         observed_current_lap_decisions=visible,
+                        race_control_state=snapshot.shared.race_control.state,
                     )
                 )
                 raise IllegalControllerActionError(
@@ -531,6 +534,7 @@ class MultiCarRaceRunner:
                     decision_order=decision_order[car_id],
                     pace_reason=pace_decisions[car_id].reason,
                     observed_current_lap_decisions=visible_by_car[car_id],
+                    race_control_state=snapshot.shared.race_control.state,
                 )
             )
         return result
@@ -1455,7 +1459,8 @@ def format_controlled_race_result(result: ControlledRaceResult) -> str:
             lines.extend(
                 (
                     f"Lap {record.lap} — {record.car_id}: "
-                    f"P{record.position_before} -> P{record.position_after}",
+                    f"P{record.position_before} -> P{record.position_after} "
+                    f"[{record.race_control_state.value}]",
                     f"  {record.reason}",
                 )
             )

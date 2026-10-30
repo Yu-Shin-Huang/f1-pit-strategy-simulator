@@ -21,6 +21,62 @@ class DriverPaceMode(str, Enum):
     PUSH = "Push"
 
 
+class RaceControlState(str, Enum):
+    """Public race-control condition active for one complete racing lap."""
+
+    GREEN = "GREEN"
+    VSC = "VSC"
+    SAFETY_CAR = "SAFETY_CAR"
+
+
+@dataclass(frozen=True)
+class RaceControlEvent:
+    """Environment-private deterministic deployment schedule entry."""
+
+    start_lap: int
+    state: RaceControlState
+    duration_laps: int
+
+    def __post_init__(self) -> None:
+        if isinstance(self.start_lap, bool) or not isinstance(self.start_lap, int):
+            raise ValueError("race-control start_lap must be an integer")
+        if self.start_lap < 1:
+            raise ValueError("race-control start_lap must be positive")
+        if not isinstance(self.state, RaceControlState):
+            raise TypeError("race-control state must be a RaceControlState")
+        if self.state is RaceControlState.GREEN:
+            raise ValueError("GREEN periods are implicit and must not be scheduled")
+        if (
+            isinstance(self.duration_laps, bool)
+            or not isinstance(self.duration_laps, int)
+            or self.duration_laps < 1
+        ):
+            raise ValueError("race-control duration_laps must be a positive integer")
+
+    @property
+    def end_lap(self) -> int:
+        return self.start_lap + self.duration_laps - 1
+
+
+@dataclass(frozen=True)
+class RaceControlStatus:
+    """Public status at the start of a lap, before team decisions."""
+
+    state: RaceControlState = RaceControlState.GREEN
+    laps_elapsed: int = 0
+    expected_laps_remaining: int = 0
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.state, RaceControlState):
+            raise TypeError("race-control state must be a RaceControlState")
+        if self.laps_elapsed < 0 or self.expected_laps_remaining < 0:
+            raise ValueError("race-control lap counts must be non-negative")
+        if self.state is RaceControlState.GREEN and (
+            self.laps_elapsed or self.expected_laps_remaining
+        ):
+            raise ValueError("GREEN status cannot have controlled laps")
+
+
 @dataclass(frozen=True)
 class PaceModeModel:
     """Immediate pace and future tire-wear effect of one driver mode."""
@@ -174,6 +230,7 @@ class FullRaceConfig:
         default_factory=normal_pace_mode_models
     )
     pit_reaction_time_seconds: float = 1.0
+    race_control_events: tuple[RaceControlEvent, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.race_name.strip():
@@ -212,8 +269,23 @@ class FullRaceConfig:
         if DriverPaceMode.NORMAL not in mode_names:
             raise ValueError("Normal driver pace mode must be enabled")
 
+        events = tuple(self.race_control_events)
+        if not all(isinstance(event, RaceControlEvent) for event in events):
+            raise TypeError("race_control_events must contain RaceControlEvent")
+        starts = tuple(event.start_lap for event in events)
+        if starts != tuple(sorted(starts)):
+            raise ValueError("race-control events must be in chronological order")
+        previous_end = 0
+        for event in events:
+            if event.end_lap > self.race_laps:
+                raise ValueError("race-control event extends beyond the race")
+            if event.start_lap <= previous_end:
+                raise ValueError("race-control events must not overlap")
+            previous_end = event.end_lap
+
         object.__setattr__(self, "tire_sets", inventory.sets)
         object.__setattr__(self, "pace_mode_models", tuple(self.pace_mode_models))
+        object.__setattr__(self, "race_control_events", events)
 
     def compound_model(self, compound: TireCompound) -> CompoundModel:
         return next(
@@ -227,6 +299,17 @@ class FullRaceConfig:
             )
         except StopIteration as error:
             raise ValueError(f"driver pace mode is not enabled: {mode.value}") from error
+
+    def race_control_status(self, lap: int) -> RaceControlStatus:
+        """Return only the public status for ``lap``, never the future schedule."""
+        for event in self.race_control_events:
+            if event.start_lap <= lap <= event.end_lap:
+                return RaceControlStatus(
+                    state=event.state,
+                    laps_elapsed=lap - event.start_lap,
+                    expected_laps_remaining=event.end_lap - lap,
+                )
+        return RaceControlStatus()
 
     @property
     def available_inventory(self) -> TireInventory:

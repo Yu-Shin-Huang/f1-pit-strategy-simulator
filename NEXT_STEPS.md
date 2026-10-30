@@ -1318,11 +1318,20 @@ backward-induction branches. Run it with `--validate-phase-3`.
 
 ### Phase 4: Race-control states
 
-#### 4.1 Add race-control state
+#### 4.1 Add race-control state — Complete
 
 - Define `GREEN`, `VSC`, and `SAFETY_CAR`.
 - Include current state and expected duration in observations.
 - Add deterministic event schedules to race configuration.
+
+Implemented as start-of-lap public state with environment-private scheduled
+events. A schedule entry defines its first controlled lap and integer duration;
+overlapping, unordered, out-of-race, explicit `GREEN`, and invalid-duration
+entries are rejected. Every team receives the same `RaceControlStatus`, which
+contains elapsed controlled laps and expected additional controlled laps, and
+every controller decision record stores the state it observed. Empty schedules
+remain green throughout and race-control labels do not alter physics until
+4.2 and 4.3.
 
 #### 4.2 Implement VSC behavior
 

@@ -1,9 +1,12 @@
 import unittest
+from dataclasses import replace
 
 from full_race.environment import FullRaceEnvironment
 from full_race.models import (
     CarPerformanceParameters,
     Pit,
+    RaceControlEvent,
+    RaceControlState,
     SelectStartingTire,
     StayOut,
 )
@@ -64,6 +67,44 @@ class MultiCarLifecycleTests(unittest.TestCase):
                 and "M1" in {tire.set_id for tire in view.own.remaining_tire_sets}
                 for view in observation.team_views
             )
+        )
+
+    def test_race_control_is_public_and_changes_at_start_of_lap(self) -> None:
+        config = replace(
+            self.config,
+            race_control_events=(
+                RaceControlEvent(2, RaceControlState.VSC, 1),
+                RaceControlEvent(3, RaceControlState.SAFETY_CAR, 1),
+            ),
+        )
+        environment = MultiCarRaceEnvironment(config, three_entries())
+        observation = environment.reset(starting_tires())
+        self.assertEqual(observation.shared.race_control.state, RaceControlState.GREEN)
+
+        lap_one = environment.step(
+            {entry.car_id: StayOut() for entry in three_entries()}
+        )
+        self.assertEqual(
+            lap_one.observation.shared.race_control.state,
+            RaceControlState.VSC,
+        )
+        self.assertTrue(
+            all(
+                view.shared.race_control == lap_one.observation.shared.race_control
+                for view in lap_one.observation.team_views
+            )
+        )
+
+        lap_two = environment.step(
+            {entry.car_id: Pit("M1") for entry in three_entries()}
+        )
+        self.assertEqual(
+            lap_two.observation.shared.race_control.state,
+            RaceControlState.SAFETY_CAR,
+        )
+        # Phase 4.1 exposes state only; physics remains unchanged.
+        self.assertTrue(
+            all(result.record.pit_loss == 5.0 for result in lap_two.car_results)
         )
 
     def test_reset_and_step_require_exact_car_keys(self) -> None:

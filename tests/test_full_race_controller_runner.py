@@ -27,6 +27,8 @@ from full_race.transitions import transition
 from full_race.models import (
     CarPerformanceParameters,
     Pit,
+    RaceControlEvent,
+    RaceControlState,
     SelectStartingTire,
     StayOut,
 )
@@ -169,6 +171,32 @@ class ControllerRunnerExecutionTests(unittest.TestCase):
         self.assertTrue(
             all(view.own.current_tire_set_id == "H1" for view in seen)
         )
+
+    def test_decision_log_records_public_race_control_state(self):
+        config = replace(
+            tied_three_lap_config(),
+            race_control_events=(
+                RaceControlEvent(2, RaceControlState.VSC, 1),
+                RaceControlEvent(3, RaceControlState.SAFETY_CAR, 1),
+            ),
+        )
+        runner = MultiCarRaceRunner(
+            MultiCarRaceEnvironment(config, entries()),
+            legal_controllers(),
+        )
+
+        result = runner.run_to_finish()
+        by_lap = {
+            lap: {
+                record.race_control_state
+                for record in result.decision_log
+                if record.lap == lap
+            }
+            for lap in (1, 2, 3)
+        }
+        self.assertEqual(by_lap[1], {RaceControlState.GREEN})
+        self.assertEqual(by_lap[2], {RaceControlState.VSC})
+        self.assertEqual(by_lap[3], {RaceControlState.SAFETY_CAR})
 
     def test_public_opponent_last_lap_time_and_pit_flag_are_visible(self):
         self.runner.start()

@@ -6,6 +6,9 @@ from full_race.models import (
     FullRaceConfig,
     Pit,
     RaceRules,
+    RaceControlEvent,
+    RaceControlState,
+    RaceControlStatus,
     PaceModeModel,
     SelectStartingTire,
     StayOut,
@@ -44,6 +47,57 @@ def sample_config(**overrides) -> FullRaceConfig:
 
 
 class FullRaceInputTests(unittest.TestCase):
+    def test_race_control_schedule_reports_start_of_lap_public_status(self) -> None:
+        config = sample_config(
+            race_control_events=(
+                RaceControlEvent(2, RaceControlState.VSC, 3),
+                RaceControlEvent(7, RaceControlState.SAFETY_CAR, 2),
+            )
+        )
+
+        self.assertEqual(config.race_control_status(1), RaceControlStatus())
+        self.assertEqual(
+            config.race_control_status(2),
+            RaceControlStatus(RaceControlState.VSC, 0, 2),
+        )
+        self.assertEqual(
+            config.race_control_status(4),
+            RaceControlStatus(RaceControlState.VSC, 2, 0),
+        )
+        self.assertEqual(config.race_control_status(5), RaceControlStatus())
+        self.assertEqual(
+            config.race_control_status(8),
+            RaceControlStatus(RaceControlState.SAFETY_CAR, 1, 0),
+        )
+
+    def test_race_control_schedule_rejects_invalid_events(self) -> None:
+        with self.assertRaisesRegex(ValueError, "implicit"):
+            RaceControlEvent(2, RaceControlState.GREEN, 1)
+        with self.assertRaisesRegex(ValueError, "duration"):
+            RaceControlEvent(2, RaceControlState.VSC, 0)
+        with self.assertRaisesRegex(ValueError, "positive"):
+            RaceControlEvent(0, RaceControlState.VSC, 1)
+        with self.assertRaisesRegex(ValueError, "beyond"):
+            sample_config(
+                race_control_events=(
+                    RaceControlEvent(10, RaceControlState.VSC, 2),
+                )
+            )
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            sample_config(
+                race_control_events=(
+                    RaceControlEvent(2, RaceControlState.VSC, 3),
+                    RaceControlEvent(4, RaceControlState.SAFETY_CAR, 2),
+                )
+            )
+        with self.assertRaisesRegex(ValueError, "chronological"):
+            sample_config(
+                race_control_events=(
+                    RaceControlEvent(6, RaceControlState.VSC, 1),
+                    RaceControlEvent(2, RaceControlState.SAFETY_CAR, 1),
+                )
+            )
+
     def test_inventory_is_canonical_and_hashable(self) -> None:
         first = TireInventory((
             TireSet("M1", TireCompound.MEDIUM),
