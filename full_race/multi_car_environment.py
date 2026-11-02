@@ -392,6 +392,7 @@ class MultiCarRaceEnvironment:
             tire_stint_laps=state.current_tire_age - state.current_tire.initial_age,
             stops_completed=state.stops_completed,
             finished=is_terminal(self.config, state),
+            race_control=self.config.race_control_status(self._lap),
         )
         own = TeamRaceObservation(
             public=own_public,
@@ -460,6 +461,7 @@ class MultiCarRaceEnvironment:
                 self._runtimes[entry.car_id].strategy_state,
                 actions[entry.car_id],
                 entry.performance,
+                self.config.race_control_status(self._lap),
             )
             for entry in self.entries
         }
@@ -480,6 +482,7 @@ class MultiCarRaceEnvironment:
                 ),
                 effective_wear_units_at_start=old_state.effective_wear_units,
                 action=actions[entry.car_id],
+                race_control_state=self.config.race_control_status(self._lap).state,
                 time_breakdown=outcome.lap_time,
                 pit_loss=outcome.pit_loss,
                 wear_increment_units=outcome.wear_increment_units,

@@ -7,6 +7,7 @@ from .models import (
     RaceControlEvent,
     RaceControlState,
     RaceControlStatus,
+    VSCParameters,
     standard_pace_mode_models,
 )
 from .optimizer import FullRaceOptimizer
@@ -79,6 +80,7 @@ __all__ = [
     "RaceControlEvent",
     "RaceControlState",
     "RaceControlStatus",
+    "VSCParameters",
     "FullRacePlan",
     "FullRacePlanComparison",
     "FamilyPlanCollection",

@@ -78,6 +78,30 @@ class RaceControlStatus:
 
 
 @dataclass(frozen=True)
+class VSCParameters:
+    """Synthetic, track-configurable physics used during a full VSC lap."""
+
+    lap_time_delta: float = 30.0
+    tire_wear_multiplier: float = 0.50
+    pit_loss_multiplier: float = 0.60
+
+    def __post_init__(self) -> None:
+        values = (
+            self.lap_time_delta,
+            self.tire_wear_multiplier,
+            self.pit_loss_multiplier,
+        )
+        if not all(math.isfinite(value) for value in values):
+            raise ValueError("VSC parameters must be finite")
+        if self.lap_time_delta < 0:
+            raise ValueError("VSC lap-time delta must be non-negative")
+        if not 0 < self.tire_wear_multiplier <= 1:
+            raise ValueError("VSC tire-wear multiplier must be in (0, 1]")
+        if not 0 <= self.pit_loss_multiplier <= 1:
+            raise ValueError("VSC pit-loss multiplier must be in [0, 1]")
+
+
+@dataclass(frozen=True)
 class PaceModeModel:
     """Immediate pace and future tire-wear effect of one driver mode."""
 
@@ -231,6 +255,7 @@ class FullRaceConfig:
     )
     pit_reaction_time_seconds: float = 1.0
     race_control_events: tuple[RaceControlEvent, ...] = ()
+    vsc_parameters: VSCParameters = field(default_factory=VSCParameters)
 
     def __post_init__(self) -> None:
         if not self.race_name.strip():
@@ -246,6 +271,8 @@ class FullRaceConfig:
             or self.pit_reaction_time_seconds < 0
         ):
             raise ValueError("pit reaction time must be finite and non-negative")
+        if not isinstance(self.vsc_parameters, VSCParameters):
+            raise TypeError("vsc_parameters must be VSCParameters")
 
         model_compounds = tuple(model.compound for model in self.compound_models)
         if len(model_compounds) != len(set(model_compounds)):

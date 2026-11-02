@@ -1,4 +1,4 @@
-"""Pure green-flag lap physics for the deterministic full-race planner."""
+"""Inspectable base lap physics and race-control timing adjustments."""
 
 from dataclasses import dataclass
 
@@ -23,6 +23,7 @@ class LapTimeBreakdown:
     driver_mode_adjustment: float
     degradation_loss: float
     warmup_loss: float
+    race_control_adjustment: float = 0.0
 
     @property
     def total_time(self) -> float:
@@ -34,6 +35,7 @@ class LapTimeBreakdown:
             + self.driver_mode_adjustment
             + self.degradation_loss
             + self.warmup_loss
+            + self.race_control_adjustment
         )
 
 

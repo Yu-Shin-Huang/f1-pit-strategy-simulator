@@ -102,9 +102,88 @@ class MultiCarLifecycleTests(unittest.TestCase):
             lap_two.observation.shared.race_control.state,
             RaceControlState.SAFETY_CAR,
         )
-        # Phase 4.1 exposes state only; physics remains unchanged.
+        # The completed second lap was under VSC, even though its resulting
+        # observation announces the lap-three Safety Car state.
         self.assertTrue(
-            all(result.record.pit_loss == 5.0 for result in lap_two.car_results)
+            all(result.record.pit_loss == 3.0 for result in lap_two.car_results)
+        )
+
+    def test_vsc_preserves_non_pitting_gaps_with_common_controlled_time(self) -> None:
+        config = replace(
+            self.config,
+            race_control_events=(
+                RaceControlEvent(1, RaceControlState.VSC, 1),
+            ),
+        )
+        entries = (
+            CarEntry("car_1", "First", initial_time_offset=0.0),
+            CarEntry(
+                "car_2",
+                "Second",
+                CarPerformanceParameters(clean_air_pace_offset=-1.0),
+                initial_time_offset=2.0,
+            ),
+            CarEntry(
+                "car_3",
+                "Third",
+                CarPerformanceParameters(clean_air_pace_offset=1.0),
+                initial_time_offset=5.0,
+            ),
+        )
+        environment = MultiCarRaceEnvironment(config, entries)
+        environment.reset(
+            {
+                "car_1": SelectStartingTire("S1"),
+                "car_2": SelectStartingTire("M1"),
+                "car_3": SelectStartingTire("H1"),
+            }
+        )
+
+        lap = environment.step({entry.car_id: StayOut() for entry in entries})
+
+        self.assertEqual(
+            tuple(result.record.total_time for result in lap.car_results),
+            (130.0, 130.0, 130.0),
+        )
+        self.assertEqual(
+            tuple(
+                car.gap_to_leader
+                for car in lap.ending_classification.ordered_cars
+            ),
+            (0.0, 2.0, 5.0),
+        )
+        self.assertTrue(
+            all(result.record.wear_increment_units == 50 for result in lap.car_results)
+        )
+
+    def test_one_lap_vsc_stop_uses_reduced_loss_before_green_returns(self) -> None:
+        config = replace(
+            self.config,
+            race_control_events=(
+                RaceControlEvent(1, RaceControlState.VSC, 1),
+            ),
+        )
+        environment = MultiCarRaceEnvironment(config, three_entries())
+        environment.reset(starting_tires())
+
+        vsc_lap = environment.step(
+            {
+                "car_1": Pit("M1"),
+                "car_2": StayOut(),
+                "car_3": StayOut(),
+            }
+        )
+
+        self.assertEqual(vsc_lap.for_car("car_1").record.pit_loss, 3.0)
+        self.assertEqual(vsc_lap.for_car("car_1").record.total_time, 133.0)
+        self.assertEqual(vsc_lap.for_car("car_2").record.total_time, 130.0)
+        self.assertEqual(
+            vsc_lap.observation.shared.race_control.state,
+            RaceControlState.GREEN,
+        )
+        self.assertEqual(
+            vsc_lap.ending_classification.for_car("car_1").gap_to_leader,
+            3.0,
         )
 
     def test_reset_and_step_require_exact_car_keys(self) -> None:

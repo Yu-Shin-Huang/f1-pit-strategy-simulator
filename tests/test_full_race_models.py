@@ -14,6 +14,7 @@ from full_race.models import (
     StayOut,
     TireInventory,
     TireSet,
+    VSCParameters,
     create_initial_state,
     legal_race_actions,
     legal_starting_actions,
@@ -47,6 +48,20 @@ def sample_config(**overrides) -> FullRaceConfig:
 
 
 class FullRaceInputTests(unittest.TestCase):
+    def test_vsc_parameters_are_configurable_and_validated(self) -> None:
+        parameters = VSCParameters(25.0, 0.4, 0.5)
+        self.assertEqual(sample_config(vsc_parameters=parameters).vsc_parameters, parameters)
+        for invalid in (
+            {"lap_time_delta": -1.0},
+            {"tire_wear_multiplier": 0.0},
+            {"tire_wear_multiplier": 1.1},
+            {"pit_loss_multiplier": -0.1},
+            {"pit_loss_multiplier": 1.1},
+        ):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    VSCParameters(**invalid)
+
     def test_race_control_schedule_reports_start_of_lap_public_status(self) -> None:
         config = sample_config(
             race_control_events=(

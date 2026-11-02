@@ -1333,12 +1333,25 @@ every controller decision record stores the state it observed. Empty schedules
 remain green throughout and race-control labels do not alter physics until
 4.2 and 4.3.
 
-#### 4.2 Implement VSC behavior
+#### 4.2 Implement VSC behavior — Complete
 
 - Apply controlled lap-time deltas.
 - Reduce tire degradation.
 - Preserve relative gaps approximately.
 - Reduce effective pit loss.
+
+Implemented with configurable `VSCParameters`. During a complete VSC lap,
+non-pitting cars are brought to a common controlled target based on track base
+time, shared fuel penalty, and the configured VSC delta; the target never makes
+an unusually slow car faster. Driver-mode pace differences are therefore
+neutralized by the control adjustment. Physical tire age still advances once,
+while effective wear uses the reduced VSC multiplier. A pit action receives
+the reduced loss determined by the state of that action's lap, so a stop on the
+last VSC lap retains its VSC loss even when the next lap returns to green.
+The environment injects only the active status into transitions; ordinary
+planner calls default to green physics, leaving future scheduled events out of
+the pre-race Bellman calculation. Lap records retain both the active state and
+the inspectable race-control adjustment.
 
 #### 4.3 Implement Safety Car behavior
 

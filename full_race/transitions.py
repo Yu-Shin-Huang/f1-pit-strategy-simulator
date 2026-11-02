@@ -7,6 +7,8 @@ from full_race.models import (
     FullRaceConfig,
     Pit,
     RaceAction,
+    RaceControlState,
+    RaceControlStatus,
     StayOut,
     StrategyState,
     WEAR_UNITS_PER_NORMAL_LAP,
@@ -42,9 +44,9 @@ def _stay_out_transition(
     state: StrategyState,
     action: StayOut,
     lap_time: LapTimeBreakdown,
+    wear_increment: int,
 ) -> TransitionResult:
     model = config.compound_model(state.current_tire.compound)
-    wear_increment = config.pace_mode_model(action.mode).wear_increment_units
     next_state = replace(
         state,
         lap=state.lap + 1,
@@ -68,6 +70,8 @@ def _pit_transition(
     state: StrategyState,
     action: Pit,
     lap_time: LapTimeBreakdown,
+    pit_loss: float,
+    wear_increment: int,
 ) -> TransitionResult:
     selected_tire = state.remaining_tires.get(action.set_id)
     next_state = StrategyState(
@@ -85,8 +89,8 @@ def _pit_transition(
     return TransitionResult(
         action,
         lap_time,
-        config.pit_loss,
-        config.pace_mode_model(action.mode).wear_increment_units,
+        pit_loss,
+        wear_increment,
         next_state,
     )
 
@@ -96,19 +100,50 @@ def transition(
     state: StrategyState,
     action: RaceAction,
     car_performance: CarPerformanceParameters | None = None,
+    race_control_status: RaceControlStatus | None = None,
 ) -> TransitionResult:
     """Apply a legal action after calculating the current lap on the old tire."""
     if action not in legal_race_actions(config, state):
         raise ValueError("action is not legal from the current state")
 
+    status = race_control_status or RaceControlStatus()
+    if not isinstance(status, RaceControlStatus):
+        raise TypeError("race_control_status must be RaceControlStatus")
     lap_time = calculate_lap_time(
         config,
         state,
         car_performance,
         action.mode,
     )
+    wear_increment = config.pace_mode_model(action.mode).wear_increment_units
+    pit_loss = config.pit_loss
+    if status.state is RaceControlState.VSC:
+        target_time = max(
+            lap_time.total_time,
+            (
+                config.track_base_time
+                + lap_time.fuel_penalty
+                + config.vsc_parameters.lap_time_delta
+            ),
+        )
+        lap_time = replace(
+            lap_time,
+            race_control_adjustment=target_time - lap_time.total_time,
+        )
+        wear_increment = max(
+            1,
+            round(
+                WEAR_UNITS_PER_NORMAL_LAP
+                * config.vsc_parameters.tire_wear_multiplier
+            ),
+        )
+        pit_loss *= config.vsc_parameters.pit_loss_multiplier
     if isinstance(action, StayOut):
-        return _stay_out_transition(config, state, action, lap_time)
+        return _stay_out_transition(
+            config, state, action, lap_time, wear_increment
+        )
     if isinstance(action, Pit):
-        return _pit_transition(config, state, action, lap_time)
+        return _pit_transition(
+            config, state, action, lap_time, pit_loss, wear_increment
+        )
     raise TypeError(f"unsupported race action: {type(action).__name__}")

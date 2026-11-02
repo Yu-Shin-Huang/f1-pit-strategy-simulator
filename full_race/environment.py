@@ -6,6 +6,8 @@ from full_race.models import (
     CarPerformanceParameters,
     FullRaceConfig,
     RaceAction,
+    RaceControlState,
+    RaceControlStatus,
     SelectStartingTire,
     StrategyState,
     TireSet,
@@ -28,6 +30,7 @@ class PublicRaceObservation:
     tire_stint_laps: int
     stops_completed: int
     finished: bool
+    race_control: RaceControlStatus
 
 
 @dataclass(frozen=True)
@@ -55,6 +58,7 @@ class EnvironmentLapRecord:
     tire_stint_laps_at_start: int
     effective_wear_units_at_start: int
     action: RaceAction
+    race_control_state: RaceControlState
     time_breakdown: LapTimeBreakdown
     pit_loss: float
     wear_increment_units: int
@@ -140,6 +144,7 @@ class FullRaceEnvironment:
             ),
             stops_completed=state.stops_completed,
             finished=self._finished,
+            race_control=self.config.race_control_status(state.lap),
         )
 
     def legal_actions(self) -> tuple[RaceAction, ...]:
@@ -173,6 +178,7 @@ class FullRaceEnvironment:
             state,
             action,
             self.car_performance,
+            self.config.race_control_status(state.lap),
         )
         lap_total = outcome.immediate_time
         cumulative_time = self._elapsed_time + lap_total
@@ -186,6 +192,7 @@ class FullRaceEnvironment:
             ),
             effective_wear_units_at_start=state.effective_wear_units,
             action=action,
+            race_control_state=self.config.race_control_status(state.lap).state,
             time_breakdown=outcome.lap_time,
             pit_loss=outcome.pit_loss,
             wear_increment_units=outcome.wear_increment_units,

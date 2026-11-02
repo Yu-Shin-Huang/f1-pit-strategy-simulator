@@ -4,6 +4,8 @@ from dataclasses import replace
 from full_race.models import (
     DriverPaceMode,
     Pit,
+    RaceControlState,
+    RaceControlStatus,
     RaceRules,
     SelectStartingTire,
     StayOut,
@@ -30,6 +32,25 @@ class WarmupTransitionTests(unittest.TestCase):
 
 
 class StayOutTransitionTests(unittest.TestCase):
+    def test_vsc_uses_controlled_time_and_reduced_normal_wear(self) -> None:
+        config = replace(
+            sample_config(),
+            pace_mode_models=standard_pace_mode_models(),
+        )
+        state = create_initial_state(config, SelectStartingTire("S1"))
+
+        result = transition(
+            config,
+            state,
+            StayOut(DriverPaceMode.PUSH),
+            race_control_status=RaceControlStatus(RaceControlState.VSC, 0, 0),
+        )
+
+        self.assertEqual(result.lap_time.total_time, 125.0)
+        self.assertEqual(result.wear_increment_units, 50)
+        self.assertEqual(result.next_state.current_tire_age, 1)
+        self.assertEqual(result.next_state.effective_wear_units, 50)
+
     def test_stay_out_advances_lap_age_and_warmup_only(self) -> None:
         config = sample_config()
         original = create_initial_state(config, SelectStartingTire("H1"))
@@ -97,6 +118,22 @@ class StayOutTransitionTests(unittest.TestCase):
 
 
 class PitTransitionTests(unittest.TestCase):
+    def test_vsc_pit_loss_belongs_to_the_current_controlled_lap(self) -> None:
+        config = sample_config()
+        state = create_initial_state(config, SelectStartingTire("S1"))
+
+        result = transition(
+            config,
+            state,
+            Pit("H1"),
+            race_control_status=RaceControlStatus(RaceControlState.VSC, 0, 0),
+        )
+
+        self.assertEqual(result.lap_time.total_time, 125.0)
+        self.assertEqual(result.pit_loss, 12.0)
+        self.assertEqual(result.immediate_time, 137.0)
+        self.assertEqual(result.next_state.lap, 2)
+        self.assertEqual(result.next_state.current_tire.set_id, "H1")
     def test_pit_completes_current_lap_on_old_tire_and_adds_loss(self) -> None:
         config = sample_config()
         state = create_initial_state(config, SelectStartingTire("S1"))

@@ -559,6 +559,15 @@ placed in team observations. Decision records retain the state seen by each
 controller. These labels deliberately leave lap time, wear, pit loss, and gaps
 unchanged until the VSC and Safety Car physics phases.
 
+Phase 4.2 implements VSC physics through configurable `VSCParameters`. A VSC
+lap uses a common controlled target, reduced effective tire wear, and a reduced
+net pit loss while physical tire age still advances. The state on the pit
+action's lap controls its loss: a stop on the final VSC lap keeps the VSC
+reduction even if the following lap is green. The environment supplies the
+active status to the transition, whereas planner transitions default to green,
+so the pre-race Bellman plan does not automatically exploit future scripted
+events. Safety Car timing, queue compression, and restarts remain Phase 4.3.
+
 ## 11. Uncertainty and team knowledge
 
 Pre-race planning uses estimated fixed parameters. The eventual stochastic
