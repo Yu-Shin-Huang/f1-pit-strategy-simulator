@@ -273,6 +273,8 @@ class ControllerDecisionRecord:
     pace_reason: str | None = None
     observed_current_lap_decisions: tuple[PublicCommittedPitDecision, ...] = ()
     race_control_state: RaceControlState = RaceControlState.GREEN
+    race_control_ending_this_lap: bool = False
+    is_restart: bool = False
 
 
 @dataclass(frozen=True)
@@ -485,6 +487,10 @@ class MultiCarRaceRunner:
                         pace_reason=pace.reason,
                         observed_current_lap_decisions=visible,
                         race_control_state=snapshot.shared.race_control.state,
+                        race_control_ending_this_lap=(
+                            snapshot.shared.race_control.ending_this_lap
+                        ),
+                        is_restart=snapshot.shared.race_control.is_restart,
                     )
                 )
                 raise IllegalControllerActionError(
@@ -535,6 +541,10 @@ class MultiCarRaceRunner:
                     pace_reason=pace_decisions[car_id].reason,
                     observed_current_lap_decisions=visible_by_car[car_id],
                     race_control_state=snapshot.shared.race_control.state,
+                    race_control_ending_this_lap=(
+                        snapshot.shared.race_control.ending_this_lap
+                    ),
+                    is_restart=snapshot.shared.race_control.is_restart,
                 )
             )
         return result
@@ -1460,7 +1470,10 @@ def format_controlled_race_result(result: ControlledRaceResult) -> str:
                 (
                     f"Lap {record.lap} — {record.car_id}: "
                     f"P{record.position_before} -> P{record.position_after} "
-                    f"[{record.race_control_state.value}]",
+                    f"[{record.race_control_state.value}"
+                    + (" ENDING" if record.race_control_ending_this_lap else "")
+                    + (" RESTART" if record.is_restart else "")
+                    + "]",
                     f"  {record.reason}",
                 )
             )

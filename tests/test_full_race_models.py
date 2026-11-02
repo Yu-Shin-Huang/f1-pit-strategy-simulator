@@ -73,16 +73,16 @@ class FullRaceInputTests(unittest.TestCase):
         self.assertEqual(config.race_control_status(1), RaceControlStatus())
         self.assertEqual(
             config.race_control_status(2),
-            RaceControlStatus(RaceControlState.VSC, 0, 2),
+            RaceControlStatus(RaceControlState.VSC, 0, False),
         )
         self.assertEqual(
             config.race_control_status(4),
-            RaceControlStatus(RaceControlState.VSC, 2, 0),
+            RaceControlStatus(RaceControlState.VSC, 2, True),
         )
         self.assertEqual(config.race_control_status(5), RaceControlStatus())
         self.assertEqual(
             config.race_control_status(8),
-            RaceControlStatus(RaceControlState.SAFETY_CAR, 1, 0),
+            RaceControlStatus(RaceControlState.SAFETY_CAR, 1, True),
         )
 
     def test_race_control_schedule_rejects_invalid_events(self) -> None:

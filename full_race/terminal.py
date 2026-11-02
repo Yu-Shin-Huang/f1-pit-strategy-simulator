@@ -51,6 +51,21 @@ def validate_state_consistency(
     initial_wear = state.current_tire.initial_age * WEAR_UNITS_PER_NORMAL_LAP
     increments = tuple(
         model.wear_increment_units for model in config.pace_mode_models
+    ) + (
+        max(
+            1,
+            round(
+                WEAR_UNITS_PER_NORMAL_LAP
+                * config.vsc_parameters.tire_wear_multiplier
+            ),
+        ),
+        max(
+            1,
+            round(
+                WEAR_UNITS_PER_NORMAL_LAP
+                * config.safety_car_parameters.tire_wear_multiplier
+            ),
+        ),
     )
     minimum_wear = initial_wear + completed_stint_laps * min(increments)
     maximum_wear = initial_wear + completed_stint_laps * max(increments)

@@ -550,14 +550,11 @@ The environment will be extended in controlled stages:
 This keeps strategy consequences inside the environment instead of using a
 fixed traffic penalty or assuming that a faster following car always passes.
 
-Phase 4.1 now provides the race-control state layer. `FullRaceConfig` accepts
-validated deterministic `RaceControlEvent` entries, while each start-of-lap
-shared observation exposes only the current `RaceControlStatus`: `GREEN`,
-`VSC`, or `SAFETY_CAR`, elapsed controlled laps, and expected additional
-controlled laps. The full future schedule remains environment data and is not
-placed in team observations. Decision records retain the state seen by each
-controller. These labels deliberately leave lap time, wear, pit loss, and gaps
-unchanged until the VSC and Safety Car physics phases.
+Phase 4.1 provides the public race-control state layer. Each start-of-lap shared
+observation exposes only `GREEN`, `VSC`, or `SAFETY_CAR`, elapsed controlled
+laps, whether the period ends after this lap, and whether a green lap is a
+restart. Exact remaining duration and the sampled next state are not placed in
+team observations. Decision records retain the same public status.
 
 Phase 4.2 implements VSC physics through configurable `VSCParameters`. A VSC
 lap uses a common controlled target, reduced effective tire wear, and a reduced
@@ -566,7 +563,18 @@ action's lap controls its loss: a stop on the final VSC lap keeps the VSC
 reduction even if the following lap is green. The environment supplies the
 active status to the transition, whereas planner transitions default to green,
 so the pre-race Bellman plan does not automatically exploit future scripted
-events. Safety Car timing, queue compression, and restarts remain Phase 4.3.
+events.
+
+Phase 4.3 supports deterministic scripted control for historical replay and a
+seeded Markov mode for experiments. Markov continuation probabilities depend
+on consecutive controlled laps, so an early Safety Car is likely to continue
+while a later one is increasingly likely to end. The next state is sampled
+before current-lap decisions solely to provide the public "in this lap"
+announcement. That final lap still uses Safety Car timing, reduced wear, and
+reduced pit loss; the following lap is a green restart. Pit results first form
+a provisional classification, after which gaps compress without changing that
+order. The announced final lap completes the queue and records each car's
+compression gain in its authoritative timing history.
 
 ## 11. Uncertainty and team knowledge
 

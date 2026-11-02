@@ -43,7 +43,7 @@ class StayOutTransitionTests(unittest.TestCase):
             config,
             state,
             StayOut(DriverPaceMode.PUSH),
-            race_control_status=RaceControlStatus(RaceControlState.VSC, 0, 0),
+            race_control_status=RaceControlStatus(RaceControlState.VSC, 0, False),
         )
 
         self.assertEqual(result.lap_time.total_time, 125.0)
@@ -126,7 +126,7 @@ class PitTransitionTests(unittest.TestCase):
             config,
             state,
             Pit("H1"),
-            race_control_status=RaceControlStatus(RaceControlState.VSC, 0, 0),
+            race_control_status=RaceControlStatus(RaceControlState.VSC, 0, False),
         )
 
         self.assertEqual(result.lap_time.total_time, 125.0)

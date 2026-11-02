@@ -1321,17 +1321,18 @@ backward-induction branches. Run it with `--validate-phase-3`.
 #### 4.1 Add race-control state — Complete
 
 - Define `GREEN`, `VSC`, and `SAFETY_CAR`.
-- Include current state and expected duration in observations.
+- Include current state, end-of-lap announcements, and restart status in observations.
 - Add deterministic event schedules to race configuration.
 
-Implemented as start-of-lap public state with environment-private scheduled
-events. A schedule entry defines its first controlled lap and integer duration;
+Implemented as start-of-lap public state with environment-private scripted or
+seeded-Markov evolution. A scripted entry defines its first controlled lap and
+integer duration;
 overlapping, unordered, out-of-race, explicit `GREEN`, and invalid-duration
 entries are rejected. Every team receives the same `RaceControlStatus`, which
-contains elapsed controlled laps and expected additional controlled laps, and
-every controller decision record stores the state it observed. Empty schedules
-remain green throughout and race-control labels do not alter physics until
-4.2 and 4.3.
+contains elapsed controlled laps, an end-of-current-lap announcement, and a
+green-restart flag; exact remaining duration is intentionally hidden. Every
+controller decision record stores the public status it observed. Empty
+scripted schedules remain green throughout.
 
 #### 4.2 Implement VSC behavior — Complete
 
@@ -1353,12 +1354,29 @@ planner calls default to green physics, leaving future scheduled events out of
 the pre-race Bellman calculation. Lap records retain both the active state and
 the inspectable race-control adjustment.
 
-#### 4.3 Implement Safety Car behavior
+#### 4.3 Implement Safety Car behavior — Complete
 
 - Apply Safety Car lap times and low degradation.
 - Compress gaps and form a queue.
 - Preserve ordering rules through pit cycles.
 - Implement restart state and restart gaps.
+
+Both race-control sources share one runtime director. Scripted mode remains
+available for historical replay and exact tests. Markov mode uses a local seed
+and configurable probabilities for `GREEN` deployment, VSC continuation and
+escalation, and age-dependent Safety Car continuation. Before teams decide,
+the director samples the next-lap state and publishes `ending_this_lap` only
+when a controlled period will end after the current lap. The current lap still
+uses controlled physics; a Safety Car-to-green transition marks the following
+lap as `is_restart`.
+
+Safety Car laps use configurable controlled timing, reduced wear, and reduced
+pit loss. The environment first applies individual lap and pit results, derives
+the provisional post-pit order, and then compresses gaps in that order.
+Intermediate laps retain a configured fraction of excess gap; the announced
+final lap forms the configured queue. Compression updates authoritative lap
+and cumulative times through `gap_compression_gain`, keeping timing records
+consistent without allowing compression to reverse the provisional order.
 
 #### 4.4 Add race-control strategy rules
 
@@ -1373,8 +1391,8 @@ the inspectable race-control adjustment.
 
 #### Phase 4 completion gate
 
-Phase 4 is complete when every scripted race-control scenario is deterministic,
-replayable, and produces correct pit-loss and gap transformations.
+Phase 4 is complete when every scripted scenario and every seeded Markov run is
+deterministic, replayable, and produces correct pit-loss and gap transformations.
 
 ### Phase 5: Traffic and overtaking
 

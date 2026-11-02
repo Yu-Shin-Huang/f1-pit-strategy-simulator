@@ -197,6 +197,13 @@ class ControllerRunnerExecutionTests(unittest.TestCase):
         self.assertEqual(by_lap[1], {RaceControlState.GREEN})
         self.assertEqual(by_lap[2], {RaceControlState.VSC})
         self.assertEqual(by_lap[3], {RaceControlState.SAFETY_CAR})
+        self.assertTrue(
+            all(
+                record.race_control_ending_this_lap
+                for record in result.decision_log
+                if record.lap in (2, 3)
+            )
+        )
 
     def test_public_opponent_last_lap_time_and_pit_flag_are_visible(self):
         self.runner.start()

@@ -117,13 +117,18 @@ def transition(
     )
     wear_increment = config.pace_mode_model(action.mode).wear_increment_units
     pit_loss = config.pit_loss
-    if status.state is RaceControlState.VSC:
+    if status.state in (RaceControlState.VSC, RaceControlState.SAFETY_CAR):
+        parameters = (
+            config.vsc_parameters
+            if status.state is RaceControlState.VSC
+            else config.safety_car_parameters
+        )
         target_time = max(
             lap_time.total_time,
             (
                 config.track_base_time
                 + lap_time.fuel_penalty
-                + config.vsc_parameters.lap_time_delta
+                + parameters.lap_time_delta
             ),
         )
         lap_time = replace(
@@ -134,10 +139,10 @@ def transition(
             1,
             round(
                 WEAR_UNITS_PER_NORMAL_LAP
-                * config.vsc_parameters.tire_wear_multiplier
+                * parameters.tire_wear_multiplier
             ),
         )
-        pit_loss *= config.vsc_parameters.pit_loss_multiplier
+        pit_loss *= parameters.pit_loss_multiplier
     if isinstance(action, StayOut):
         return _stay_out_transition(
             config, state, action, lap_time, wear_increment

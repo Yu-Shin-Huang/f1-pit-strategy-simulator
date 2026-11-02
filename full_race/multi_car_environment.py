@@ -1,7 +1,7 @@
 """Synchronized three-car environment built on the shared lap transition."""
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cmp_to_key
 
 from full_race.environment import (
@@ -14,6 +14,7 @@ from full_race.models import (
     CarPerformanceParameters,
     FullRaceConfig,
     Pit,
+    RaceControlState,
     RaceControlStatus,
     RaceAction,
     SelectStartingTire,
@@ -22,6 +23,7 @@ from full_race.models import (
     legal_race_actions,
 )
 from full_race.terminal import is_terminal, terminal_future_cost
+from full_race.race_control import RaceControlDirector
 from full_race.transitions import transition
 from models import TireCompound
 
@@ -211,6 +213,7 @@ class MultiCarRaceEnvironment:
         self._finished = False
         self._history: list[MultiCarLapResult] = []
         self._classification: FieldClassification | None = None
+        self._race_control = RaceControlDirector(config)
 
     @property
     def has_started(self) -> bool:
@@ -247,10 +250,17 @@ class MultiCarRaceEnvironment:
         self,
         previous_order: tuple[str, ...],
         initial: bool = False,
+        position_reference_order: tuple[str, ...] | None = None,
     ) -> FieldClassification:
         """Sort distance then time, preserving previous order for timing ties."""
         previous_position = {
             car_id: index for index, car_id in enumerate(previous_order, start=1)
+        }
+        reference_position = {
+            car_id: index for index, car_id in enumerate(
+                position_reference_order or previous_order,
+                start=1,
+            )
         }
 
         def compare(first_id: str, second_id: str) -> int:
@@ -304,7 +314,7 @@ class MultiCarRaceEnvironment:
                     position_change=(
                         0
                         if initial
-                        else previous_position.get(car_id, position) - position
+                        else reference_position.get(car_id, position) - position
                     ),
                 )
             )
@@ -346,6 +356,7 @@ class MultiCarRaceEnvironment:
         self._lap = 1
         self._finished = False
         self._history = []
+        self._race_control.reset()
         self._classification = self._calculate_classification(
             tuple(entry.car_id for entry in self.entries),
             initial=True,
@@ -383,7 +394,7 @@ class MultiCarRaceEnvironment:
             self.config.race_laps,
             self._finished,
             self._require_classification(),
-            self.config.race_control_status(self._lap),
+            self._race_control.status,
         )
         own_public = PublicRaceObservation(
             lap=state.lap,
@@ -392,7 +403,7 @@ class MultiCarRaceEnvironment:
             tire_stint_laps=state.current_tire_age - state.current_tire.initial_age,
             stops_completed=state.stops_completed,
             finished=is_terminal(self.config, state),
-            race_control=self.config.race_control_status(self._lap),
+            race_control=self._race_control.status,
         )
         own = TeamRaceObservation(
             public=own_public,
@@ -419,7 +430,7 @@ class MultiCarRaceEnvironment:
             self.config.race_laps,
             self._finished,
             self._require_classification(),
-            self.config.race_control_status(self._lap),
+            self._race_control.status,
         )
         return MultiCarRaceObservation(
             shared=shared,
@@ -436,6 +447,45 @@ class MultiCarRaceEnvironment:
             raise KeyError(f"unknown car: {car_id}") from error
         return legal_race_actions(self.config, state)
 
+    def _compress_safety_car_field(
+        self,
+        previous_order: tuple[str, ...],
+        ending_this_lap: bool,
+    ) -> tuple[str, ...]:
+        """Compress provisional post-pit gaps without changing that order."""
+        provisional = self._calculate_classification(previous_order)
+        ordered = provisional.ordered_cars
+        leader_time = ordered[0].cumulative_elapsed_time
+        parameters = self.config.safety_car_parameters
+        adjusted: dict[str, CarRuntimeState] = {}
+        for car in ordered:
+            target_gap = (car.position - 1) * parameters.queue_gap
+            if ending_this_lap:
+                new_gap = target_gap
+            else:
+                excess = max(0.0, car.gap_to_leader - target_gap)
+                new_gap = (
+                    target_gap
+                    + excess * parameters.compression_remaining_fraction
+                )
+            runtime = self._runtimes[car.car_id]
+            new_elapsed = leader_time + new_gap
+            compression_gain = runtime.elapsed_time - new_elapsed
+            old_record = runtime.lap_history[-1]
+            new_record = replace(
+                old_record,
+                gap_compression_gain=compression_gain,
+                total_time=old_record.total_time - compression_gain,
+                cumulative_time=new_elapsed,
+            )
+            adjusted[car.car_id] = replace(
+                runtime,
+                elapsed_time=new_elapsed,
+                lap_history=runtime.lap_history[:-1] + (new_record,),
+            )
+        self._runtimes = adjusted
+        return tuple(car.car_id for car in ordered)
+
     def step(self, actions: dict[str, RaceAction]) -> MultiCarLapResult:
         """Validate all actions first, then commit one lap for every car."""
         self._require_started()
@@ -443,6 +493,7 @@ class MultiCarRaceEnvironment:
             raise RuntimeError("cannot step a finished multi-car race")
         self._validate_car_keys(actions, "joint actions")
         starting_classification = self._require_classification()
+        race_control = self._race_control.status
 
         for entry in self.entries:
             runtime = self._runtimes[entry.car_id]
@@ -461,7 +512,7 @@ class MultiCarRaceEnvironment:
                 self._runtimes[entry.car_id].strategy_state,
                 actions[entry.car_id],
                 entry.performance,
-                self.config.race_control_status(self._lap),
+                race_control,
             )
             for entry in self.entries
         }
@@ -482,7 +533,7 @@ class MultiCarRaceEnvironment:
                 ),
                 effective_wear_units_at_start=old_state.effective_wear_units,
                 action=actions[entry.car_id],
-                race_control_state=self.config.race_control_status(self._lap).state,
+                race_control_state=race_control.state,
                 time_breakdown=outcome.lap_time,
                 pit_loss=outcome.pit_loss,
                 wear_increment_units=outcome.wear_increment_units,
@@ -500,15 +551,29 @@ class MultiCarRaceEnvironment:
 
         completed_lap = self._lap
         self._runtimes = new_runtimes
+        previous_order = tuple(
+            car.car_id for car in starting_classification.ordered_cars
+        )
+        classification_order = previous_order
+        if race_control.state is RaceControlState.SAFETY_CAR:
+            classification_order = self._compress_safety_car_field(
+                previous_order,
+                race_control.ending_this_lap,
+            )
+            car_results = [
+                CarLapResult(entry.car_id, self._runtimes[entry.car_id].lap_history[-1])
+                for entry in self.entries
+            ]
         self._lap += 1
         self._finished = all(
             is_terminal(self.config, runtime.strategy_state)
             for runtime in self._runtimes.values()
         )
-        previous_order = tuple(
-            car.car_id for car in starting_classification.ordered_cars
+        self._classification = self._calculate_classification(
+            classification_order,
+            position_reference_order=previous_order,
         )
-        self._classification = self._calculate_classification(previous_order)
+        self._race_control.advance_after_lap()
         result = MultiCarLapResult(
             completed_lap=completed_lap,
             starting_classification=starting_classification,

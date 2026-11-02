@@ -15,6 +15,7 @@ from full_race.models import (
     legal_race_actions,
 )
 from full_race.physics import LapTimeBreakdown
+from full_race.race_control import RaceControlDirector
 from full_race.terminal import is_terminal, terminal_future_cost
 from full_race.transitions import transition
 from models import TireCompound
@@ -65,6 +66,7 @@ class EnvironmentLapRecord:
     total_time: float
     cumulative_time: float
     resulting_state: StrategyState
+    gap_compression_gain: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -101,6 +103,7 @@ class FullRaceEnvironment:
         self._history: list[EnvironmentLapRecord] = []
         self._finished = False
         self._legal_finish: bool | None = None
+        self._race_control = RaceControlDirector(config)
 
     @property
     def has_started(self) -> bool:
@@ -130,6 +133,7 @@ class FullRaceEnvironment:
         self._history = []
         self._finished = False
         self._legal_finish = None
+        self._race_control.reset()
         return self.observe()
 
     def public_observe(self) -> PublicRaceObservation:
@@ -144,7 +148,7 @@ class FullRaceEnvironment:
             ),
             stops_completed=state.stops_completed,
             finished=self._finished,
-            race_control=self.config.race_control_status(state.lap),
+            race_control=self._race_control.status,
         )
 
     def legal_actions(self) -> tuple[RaceAction, ...]:
@@ -178,7 +182,7 @@ class FullRaceEnvironment:
             state,
             action,
             self.car_performance,
-            self.config.race_control_status(state.lap),
+            self._race_control.status,
         )
         lap_total = outcome.immediate_time
         cumulative_time = self._elapsed_time + lap_total
@@ -192,7 +196,7 @@ class FullRaceEnvironment:
             ),
             effective_wear_units_at_start=state.effective_wear_units,
             action=action,
-            race_control_state=self.config.race_control_status(state.lap).state,
+            race_control_state=self._race_control.status.state,
             time_breakdown=outcome.lap_time,
             pit_loss=outcome.pit_loss,
             wear_increment_units=outcome.wear_increment_units,
@@ -204,6 +208,7 @@ class FullRaceEnvironment:
         self._state = outcome.next_state
         self._elapsed_time = cumulative_time
         self._history.append(record)
+        self._race_control.advance_after_lap()
         if is_terminal(self.config, self._state):
             self._finished = True
             self._legal_finish = (

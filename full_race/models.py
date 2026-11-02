@@ -29,6 +29,11 @@ class RaceControlState(str, Enum):
     SAFETY_CAR = "SAFETY_CAR"
 
 
+class RaceControlMode(str, Enum):
+    SCRIPTED = "SCRIPTED"
+    MARKOV = "MARKOV"
+
+
 @dataclass(frozen=True)
 class RaceControlEvent:
     """Environment-private deterministic deployment schedule entry."""
@@ -64,17 +69,69 @@ class RaceControlStatus:
 
     state: RaceControlState = RaceControlState.GREEN
     laps_elapsed: int = 0
-    expected_laps_remaining: int = 0
+    ending_this_lap: bool = False
+    is_restart: bool = False
 
     def __post_init__(self) -> None:
         if not isinstance(self.state, RaceControlState):
             raise TypeError("race-control state must be a RaceControlState")
-        if self.laps_elapsed < 0 or self.expected_laps_remaining < 0:
-            raise ValueError("race-control lap counts must be non-negative")
-        if self.state is RaceControlState.GREEN and (
-            self.laps_elapsed or self.expected_laps_remaining
+        if isinstance(self.laps_elapsed, bool) or not isinstance(
+            self.laps_elapsed, int
         ):
+            raise TypeError("race-control laps_elapsed must be an integer")
+        if not isinstance(self.ending_this_lap, bool) or not isinstance(
+            self.is_restart, bool
+        ):
+            raise TypeError("race-control flags must be boolean")
+        if self.laps_elapsed < 0:
+            raise ValueError("race-control lap count must be non-negative")
+        if self.state is RaceControlState.GREEN and self.laps_elapsed:
             raise ValueError("GREEN status cannot have controlled laps")
+        if self.state is RaceControlState.GREEN and self.ending_this_lap:
+            raise ValueError("GREEN status cannot end this lap")
+        if self.state is not RaceControlState.GREEN and self.is_restart:
+            raise ValueError("only a GREEN lap can be a restart")
+
+
+@dataclass(frozen=True)
+class MarkovRaceControlParameters:
+    """Probabilities for the next-lap race-control Markov process."""
+
+    green_to_vsc: float = 0.010
+    green_to_safety_car: float = 0.005
+    vsc_continue_by_lap: tuple[float, ...] = (0.65, 0.35, 0.15)
+    vsc_to_safety_car: float = 0.05
+    safety_car_continue_by_lap: tuple[float, ...] = (0.90, 0.70, 0.40, 0.15)
+
+    def __post_init__(self) -> None:
+        if self.green_to_vsc + self.green_to_safety_car > 1:
+            raise ValueError("GREEN transition probabilities exceed one")
+        sequences = (
+            self.vsc_continue_by_lap,
+            self.safety_car_continue_by_lap,
+        )
+        if any(not sequence for sequence in sequences):
+            raise ValueError("controlled-state continuation probabilities are required")
+        values = (
+            self.green_to_vsc,
+            self.green_to_safety_car,
+            self.vsc_to_safety_car,
+            *self.vsc_continue_by_lap,
+            *self.safety_car_continue_by_lap,
+        )
+        if not all(math.isfinite(value) and 0 <= value <= 1 for value in values):
+            raise ValueError("race-control probabilities must be in [0, 1]")
+        if any(
+            probability + self.vsc_to_safety_car > 1
+            for probability in self.vsc_continue_by_lap
+        ):
+            raise ValueError("VSC transition probabilities exceed one")
+        object.__setattr__(self, "vsc_continue_by_lap", tuple(self.vsc_continue_by_lap))
+        object.__setattr__(
+            self,
+            "safety_car_continue_by_lap",
+            tuple(self.safety_car_continue_by_lap),
+        )
 
 
 @dataclass(frozen=True)
@@ -99,6 +156,36 @@ class VSCParameters:
             raise ValueError("VSC tire-wear multiplier must be in (0, 1]")
         if not 0 <= self.pit_loss_multiplier <= 1:
             raise ValueError("VSC pit-loss multiplier must be in [0, 1]")
+
+
+@dataclass(frozen=True)
+class SafetyCarParameters:
+    """Synthetic timing, wear, pit, and queue behavior under Safety Car."""
+
+    lap_time_delta: float = 45.0
+    tire_wear_multiplier: float = 0.25
+    pit_loss_multiplier: float = 0.50
+    compression_remaining_fraction: float = 0.35
+    queue_gap: float = 0.50
+
+    def __post_init__(self) -> None:
+        values = (
+            self.lap_time_delta,
+            self.tire_wear_multiplier,
+            self.pit_loss_multiplier,
+            self.compression_remaining_fraction,
+            self.queue_gap,
+        )
+        if not all(math.isfinite(value) for value in values):
+            raise ValueError("Safety Car parameters must be finite")
+        if self.lap_time_delta < 0 or self.queue_gap < 0:
+            raise ValueError("Safety Car time delta and queue gap must be non-negative")
+        if not 0 < self.tire_wear_multiplier <= 1:
+            raise ValueError("Safety Car tire-wear multiplier must be in (0, 1]")
+        if not 0 <= self.pit_loss_multiplier <= 1:
+            raise ValueError("Safety Car pit-loss multiplier must be in [0, 1]")
+        if not 0 <= self.compression_remaining_fraction <= 1:
+            raise ValueError("Safety Car compression fraction must be in [0, 1]")
 
 
 @dataclass(frozen=True)
@@ -256,6 +343,14 @@ class FullRaceConfig:
     pit_reaction_time_seconds: float = 1.0
     race_control_events: tuple[RaceControlEvent, ...] = ()
     vsc_parameters: VSCParameters = field(default_factory=VSCParameters)
+    safety_car_parameters: SafetyCarParameters = field(
+        default_factory=SafetyCarParameters
+    )
+    race_control_mode: RaceControlMode = RaceControlMode.SCRIPTED
+    race_control_seed: int = 0
+    markov_race_control: MarkovRaceControlParameters = field(
+        default_factory=MarkovRaceControlParameters
+    )
 
     def __post_init__(self) -> None:
         if not self.race_name.strip():
@@ -273,6 +368,16 @@ class FullRaceConfig:
             raise ValueError("pit reaction time must be finite and non-negative")
         if not isinstance(self.vsc_parameters, VSCParameters):
             raise TypeError("vsc_parameters must be VSCParameters")
+        if not isinstance(self.safety_car_parameters, SafetyCarParameters):
+            raise TypeError("safety_car_parameters must be SafetyCarParameters")
+        if not isinstance(self.race_control_mode, RaceControlMode):
+            raise TypeError("race_control_mode must be RaceControlMode")
+        if isinstance(self.race_control_seed, bool) or not isinstance(
+            self.race_control_seed, int
+        ):
+            raise TypeError("race_control_seed must be an integer")
+        if not isinstance(self.markov_race_control, MarkovRaceControlParameters):
+            raise TypeError("markov_race_control must be MarkovRaceControlParameters")
 
         model_compounds = tuple(model.compound for model in self.compound_models)
         if len(model_compounds) != len(set(model_compounds)):
@@ -309,6 +414,8 @@ class FullRaceConfig:
             if event.start_lap <= previous_end:
                 raise ValueError("race-control events must not overlap")
             previous_end = event.end_lap
+        if self.race_control_mode is RaceControlMode.MARKOV and events:
+            raise ValueError("Markov race control cannot also use scripted events")
 
         object.__setattr__(self, "tire_sets", inventory.sets)
         object.__setattr__(self, "pace_mode_models", tuple(self.pace_mode_models))
@@ -328,15 +435,29 @@ class FullRaceConfig:
             raise ValueError(f"driver pace mode is not enabled: {mode.value}") from error
 
     def race_control_status(self, lap: int) -> RaceControlStatus:
-        """Return only the public status for ``lap``, never the future schedule."""
+        """Return scripted public status; Markov status belongs to an environment."""
+        if self.race_control_mode is RaceControlMode.MARKOV:
+            raise RuntimeError("Markov status requires a RaceControlDirector")
         for event in self.race_control_events:
             if event.start_lap <= lap <= event.end_lap:
+                next_state = RaceControlState.GREEN
+                if lap < event.end_lap:
+                    next_state = event.state
+                else:
+                    for candidate in self.race_control_events:
+                        if candidate.start_lap == lap + 1:
+                            next_state = candidate.state
+                            break
                 return RaceControlStatus(
                     state=event.state,
                     laps_elapsed=lap - event.start_lap,
-                    expected_laps_remaining=event.end_lap - lap,
+                    ending_this_lap=next_state is not event.state,
                 )
-        return RaceControlStatus()
+        previous_was_safety_car = any(
+            event.state is RaceControlState.SAFETY_CAR and event.end_lap == lap - 1
+            for event in self.race_control_events
+        )
+        return RaceControlStatus(is_restart=previous_was_safety_car)
 
     @property
     def available_inventory(self) -> TireInventory:
