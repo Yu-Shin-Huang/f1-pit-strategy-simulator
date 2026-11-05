@@ -576,6 +576,19 @@ a provisional classification, after which gaps compress without changing that
 order. The announced final lap completes the queue and records each car's
 compression gain in its authoritative timing history.
 
+Phase 4.4 adds independent race-control strategy adaptation. The reusable
+`RaceControlContinuationSolver` evaluates every legal current action using the
+active controlled-lap physics, then applies Bellman decisions and public
+race-control chance nodes until the event ends. Green continuation reuses the
+original full-race Bellman solver, so future incidents are handled by
+receding-horizon replanning rather than hidden schedule knowledge. The
+`RaceControlAdaptiveController` can move a stop, select another remaining
+compound, or execute a different stop count, and retains all alternatives and
+expected times in an auditable decision history. This remains a single-car MDP
+against probabilistic nature. A later strategic layer will reuse these values
+at multi-player game-tree leaves rather than implementing another continuation
+optimizer.
+
 ## 11. Uncertainty and team knowledge
 
 Pre-race planning uses estimated fixed parameters. The eventual stochastic

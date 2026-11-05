@@ -1378,11 +1378,32 @@ final lap forms the configured queue. Compression updates authoritative lap
 and cumulative times through `gap_compression_gain`, keeping timing records
 consistent without allowing compression to reverse the provisional order.
 
-#### 4.4 Add race-control strategy rules
+#### 4.4 Add race-control strategy rules — Complete
 
 - Let controllers compare stopping now with staying out.
 - Allow a Safety Car to change stop count and compound sequence.
 - Replan the remaining race after each state transition.
+
+Implemented through a reusable `RaceControlContinuationSolver` and
+`RaceControlAdaptiveController`. The solver reconstructs the car's exact
+private strategy state, evaluates every legal current action with the active
+VSC or Safety Car physics, and combines its immediate cost with the minimum
+expected continuation. Decision nodes choose actions after public information;
+chance nodes use public age-dependent continuation and escalation beliefs.
+An ending Safety Car has a known green continuation, while a non-ending
+controlled lap includes another guaranteed controlled lap before the next
+announcement.
+
+After control returns to green, the existing Bellman solver supplies the
+continuation policy. This is deliberately receding horizon: future incidents
+after a green return are not predicted, and the controller replans if one
+actually occurs. The search is unrestricted across remaining physical sets,
+so its executed continuation may change pit timing, compound family, or stop
+count while retaining all tire and finish rules. Every action alternative,
+immediate time, expected continuation, selected action, original-plan action,
+and deviation is retained for audit. The same continuation solver is the
+intended leaf-value engine for the later multi-player strategic layer; 4.4 is
+an independent car-versus-nature MDP, not yet a game-theory equilibrium.
 
 #### 4.5 Validate scripted scenarios
 

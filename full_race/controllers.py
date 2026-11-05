@@ -13,6 +13,7 @@ from full_race.models import (
     Pit,
     RaceAction,
     RaceControlState,
+    RaceControlStatus,
     SelectStartingTire,
     StayOut,
     StrategyState,
@@ -31,6 +32,10 @@ from full_race.plan import FullRacePlan
 from full_race.physics import shared_fuel_penalty, tire_degradation, warmup_penalty
 from full_race.pit_windows import StopPitWindow, StrategyPitWindows
 from full_race.solver import FullRaceStrategySolver
+from full_race.race_control_strategy import (
+    RaceControlActionEvaluation,
+    RaceControlContinuationSolver,
+)
 from full_race.transitions import transition
 from models import TireCompound
 
@@ -59,6 +64,9 @@ class StrategyLabel(str, Enum):
     COVER = "COVER"
     OVERCUT = "OVERCUT"
     SAFETY_CAR_STOP = "SAFETY_CAR_STOP"
+    VSC_STOP = "VSC_STOP"
+    CONTROLLED_STAY_OUT = "CONTROLLED_STAY_OUT"
+    RESTART_REPLAN = "RESTART_REPLAN"
     DAMAGE_STOP = "DAMAGE_STOP"
     FALLBACK = "FALLBACK"
     INDEPENDENT = "INDEPENDENT"
@@ -224,6 +232,21 @@ class GameDecisionAnalysis:
     perfect_prior_information: bool
     evaluations: tuple[GameActionEvaluation, ...]
     selected_action: RaceAction
+
+
+@dataclass(frozen=True)
+class RaceControlDecisionAnalysis:
+    """Auditable independent replan under one public race-control status."""
+
+    lap: int
+    status: RaceControlStatus
+    evaluations: tuple[RaceControlActionEvaluation, ...]
+    selected_action: RaceAction
+    original_plan_action: RaceAction
+
+    @property
+    def deviated_from_plan(self) -> bool:
+        return self.selected_action != self.original_plan_action
 
 
 @runtime_checkable
@@ -1014,6 +1037,184 @@ class PlanAwareReactiveController:
         destination = (
             decision.action.set_id if isinstance(decision.action, Pit) else None
         )
+        return PitDecision(
+            self.car_id,
+            destination,
+            decision.reason,
+            decision.strategy_label,
+        )
+
+
+class RaceControlAdaptiveController:
+    """Minimize independent expected race time after every public update."""
+
+    def __init__(
+        self,
+        car_id: str,
+        config: FullRaceConfig,
+        base_plan: FullRacePlan,
+    ) -> None:
+        if not car_id.strip():
+            raise ValueError("car_id must not be empty")
+        if len(base_plan.laps) != config.race_laps:
+            raise ValueError("base plan length does not match race configuration")
+        self._car_id = car_id
+        self.config = config
+        self.plan = base_plan
+        self._solver = RaceControlContinuationSolver(
+            config,
+            base_plan.car_performance,
+        )
+        self._decision_history: list[RaceControlDecisionAnalysis] = []
+        self._cached_key: tuple | None = None
+        self._cached_decision: RaceDecision | None = None
+
+    @property
+    def car_id(self) -> str:
+        return self._car_id
+
+    @property
+    def decision_history(self) -> tuple[RaceControlDecisionAnalysis, ...]:
+        return tuple(self._decision_history)
+
+    def choose_starting_tire(
+        self,
+        observation: PreRaceTeamObservation,
+    ) -> StartingTireDecision:
+        if observation.car_id != self.car_id:
+            raise PlanDeviationError(
+                f"adaptive controller {self.car_id} received pre-race view for "
+                f"{observation.car_id}"
+            )
+        if observation.race_laps != self.config.race_laps:
+            raise PlanDeviationError("adaptive plan race length does not match environment")
+        self._solver.clear_cache()
+        self._decision_history.clear()
+        self._cached_key = None
+        self._cached_decision = None
+        return StartingTireDecision(
+            self.car_id,
+            SelectStartingTire(self.plan.starting_tire_set_id),
+            f"Start the Bellman base plan on {self.plan.starting_tire_set_id}",
+        )
+
+    def _strategy_state(self, observation: CarTeamRaceObservation) -> StrategyState:
+        own = observation.own
+        current = next(
+            tire
+            for tire in self.config.available_inventory.sets
+            if tire.set_id == own.current_tire_set_id
+        )
+        profile_length = len(
+            self.config.compound_model(current.compound).warmup_profile
+        )
+        warmup_step = (
+            profile_length
+            if own.public.stops_completed == 0
+            else min(own.public.tire_stint_laps, profile_length)
+        )
+        return StrategyState(
+            lap=own.public.lap,
+            current_tire=current,
+            current_tire_age=own.physical_tire_age,
+            remaining_tires=TireInventory(own.remaining_tire_sets),
+            compounds_used=own.compounds_used,
+            stops_completed=own.public.stops_completed,
+            warmup_step=warmup_step,
+            effective_wear_units=own.effective_wear_units,
+        )
+
+    def _observation_key(self, observation: CarTeamRaceObservation) -> tuple:
+        own = observation.own
+        return (
+            observation.shared.lap,
+            observation.shared.race_control,
+            own.current_tire_set_id,
+            own.physical_tire_age,
+            own.effective_wear_units,
+            tuple(tire.set_id for tire in own.remaining_tire_sets),
+            own.compounds_used,
+        )
+
+    def choose_action(self, observation: CarTeamRaceObservation) -> RaceDecision:
+        if observation.car_id != self.car_id:
+            raise PlanDeviationError(
+                f"adaptive controller {self.car_id} received view for "
+                f"{observation.car_id}"
+            )
+        if observation.shared.finished:
+            raise PlanDeviationError("adaptive controller cannot act after the finish")
+        key = self._observation_key(observation)
+        if key == self._cached_key and self._cached_decision is not None:
+            return self._cached_decision
+
+        state = self._strategy_state(observation)
+        result = self._solver.solve_state(state, observation.shared.race_control)
+        if result.best_action is None or result.best_action not in observation.own.legal_actions:
+            raise PlanDeviationError("adaptive continuation returned no legal action")
+        planned = self.plan.laps[observation.shared.lap - 1].action
+        selected = result.best_action
+        status = observation.shared.race_control
+        if isinstance(selected, Pit) and status.state is RaceControlState.SAFETY_CAR:
+            label = StrategyLabel.SAFETY_CAR_STOP
+        elif isinstance(selected, Pit) and status.state is RaceControlState.VSC:
+            label = StrategyLabel.VSC_STOP
+        elif isinstance(selected, StayOut) and status.state is not RaceControlState.GREEN:
+            label = StrategyLabel.CONTROLLED_STAY_OUT
+        elif status.is_restart:
+            label = StrategyLabel.RESTART_REPLAN
+        elif selected == planned:
+            label = StrategyLabel.PLANNED
+        else:
+            label = StrategyLabel.INDEPENDENT
+
+        selected_evaluation = next(
+            item for item in result.evaluations if item.action == selected
+        )
+        stay_evaluations = tuple(
+            item for item in result.evaluations if isinstance(item.action, StayOut)
+        )
+        stay_reference = min(
+            (item.expected_total_time for item in stay_evaluations),
+            default=selected_evaluation.expected_total_time,
+        )
+        improvement = stay_reference - selected_evaluation.expected_total_time
+        decision = RaceDecision(
+            self.car_id,
+            selected,
+            (
+                f"Race-control replan on lap {observation.shared.lap}: "
+                f"{status.state.value}, ending={status.ending_this_lap}, "
+                f"restart={status.is_restart}; expected remaining "
+                f"{selected_evaluation.expected_total_time:.3f}s, "
+                f"gain versus best stay-out {improvement:+.3f}s"
+            ),
+            label,
+        )
+        self._decision_history.append(
+            RaceControlDecisionAnalysis(
+                observation.shared.lap,
+                status,
+                result.evaluations,
+                selected,
+                planned,
+            )
+        )
+        self._cached_key = key
+        self._cached_decision = decision
+        return decision
+
+    def choose_pace(self, observation: CarTeamRaceObservation) -> PaceDecision:
+        decision = self.choose_action(observation)
+        return PaceDecision(
+            self.car_id,
+            decision.action.mode,
+            f"Adaptive continuation pace: {decision.action.mode.value}",
+        )
+
+    def choose_pit(self, observation: SequentialPitObservation) -> PitDecision:
+        decision = self.choose_action(observation.race)
+        destination = decision.action.set_id if isinstance(decision.action, Pit) else None
         return PitDecision(
             self.car_id,
             destination,

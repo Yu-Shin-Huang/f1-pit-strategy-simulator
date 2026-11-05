@@ -22,6 +22,8 @@ from .controllers import (
     MultiCarRaceRunner,
     PaceDecision,
     PlanAwareReactiveController,
+    RaceControlAdaptiveController,
+    RaceControlDecisionAnalysis,
     PitDecision,
     PublicCommittedPitDecision,
     PredictedGameOutcome,
@@ -63,6 +65,8 @@ __all__ = [
     "MultiCarRaceRunner",
     "PaceDecision",
     "PlanAwareReactiveController",
+    "RaceControlAdaptiveController",
+    "RaceControlDecisionAnalysis",
     "PitDecision",
     "PublicCommittedPitDecision",
     "PredictedGameOutcome",
@@ -101,3 +105,17 @@ __all__ = [
     "validate_phase_two_completion",
     "standard_pace_mode_models",
 ]
+
+from .race_control_strategy import (
+    RaceControlActionEvaluation,
+    RaceControlContinuationResult,
+    RaceControlContinuationSolver,
+)
+
+__all__.extend(
+    (
+        "RaceControlActionEvaluation",
+        "RaceControlContinuationResult",
+        "RaceControlContinuationSolver",
+    )
+)
