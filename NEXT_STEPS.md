@@ -1405,15 +1405,34 @@ and deviation is retained for audit. The same continuation solver is the
 intended leaf-value engine for the later multi-player strategic layer; 4.4 is
 an independent car-versus-nature MDP, not yet a game-theory equilibrium.
 
-#### 4.5 Validate scripted scenarios
+#### 4.5 Validate scripted scenarios — Complete
 
 - Test no event, early VSC, late VSC, early Safety Car, and late Safety Car.
 - Verify event durations, reduced pit loss, field compression, and restarts.
 
-#### Phase 4 completion gate
+Implemented as an executable 50-lap, three-car integration gate containing
+five deterministic games: a green baseline, early and late VSCs, and early and
+late Safety Cars. The short races remain unit tests for exact mechanics; this
+full-distance gate gives degradation and a realistic pit loss time to affect
+strategy. Every game is run twice and must reproduce the same complete
+result. The gate audits legal finishes, one minimum-cost adaptive action per
+car per lap, public event timing, state-specific pit loss, final Safety Car
+queue gaps, and the first green restart. Three seeded
+Markov sequences must also replay exactly. Its readable report prints the base
+plan, actual First Car pit laps, finish time, and important event-boundary laps.
+Run it with `python -m full_race --validate-phase-4`.
 
-Phase 4 is complete when every scripted scenario and every seeded Markov run is
-deterministic, replayable, and produces correct pit-loss and gap transformations.
+This gate deliberately validates an independent car-versus-nature MDP. For
+example, it may wait until the announced final Safety Car lap when that is the
+shortest isolated continuation. Predicting that rivals pit immediately, the
+resulting loss of track position, and the value of covering them is not forced
+through a heuristic here; it belongs to the later game-theory layer.
+
+#### Phase 4 completion gate — Complete
+
+Phase 4's scripted completion gate is now executable. Seeded Markov lifecycle
+tests are also deterministic and replayable; larger statistical evaluation of
+many Markov seeds remains deliberately assigned to Phase 6.
 
 ### Phase 5: Traffic and overtaking
 

@@ -27,6 +27,10 @@ from full_race.plan_execution import (
     validate_phase_three_completion,
     validate_phase_two_completion,
 )
+from full_race.race_control_validation import (
+    format_phase_four_validation,
+    validate_phase_four_scenarios,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -71,6 +75,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="run the executable mixed-controller Phase 3 completion gate",
     )
     ranking.add_argument(
+        "--validate-phase-4",
+        action="store_true",
+        help="run the fixed scripted race-control Phase 4 completion gate",
+    )
+    ranking.add_argument(
         "--three-car-fixed",
         action="store_true",
         help="run three conditional Bellman plans as fixed controllers",
@@ -85,6 +94,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = build_parser().parse_args()
+    if args.validate_phase_4:
+        print(format_phase_four_validation(validate_phase_four_scenarios()))
+        return
+
     scenario = get_full_race_scenario(args.scenario)
     print(scenario.description)
     print(f"Historical reference: {scenario.historical_strategy}")

@@ -1053,6 +1053,7 @@ class RaceControlAdaptiveController:
         car_id: str,
         config: FullRaceConfig,
         base_plan: FullRacePlan,
+        continuation_solver: RaceControlContinuationSolver | None = None,
     ) -> None:
         if not car_id.strip():
             raise ValueError("car_id must not be empty")
@@ -1061,9 +1062,9 @@ class RaceControlAdaptiveController:
         self._car_id = car_id
         self.config = config
         self.plan = base_plan
-        self._solver = RaceControlContinuationSolver(
-            config,
-            base_plan.car_performance,
+        self._owns_solver = continuation_solver is None
+        self._solver = continuation_solver or RaceControlContinuationSolver(
+            config, base_plan.car_performance
         )
         self._decision_history: list[RaceControlDecisionAnalysis] = []
         self._cached_key: tuple | None = None
@@ -1088,7 +1089,8 @@ class RaceControlAdaptiveController:
             )
         if observation.race_laps != self.config.race_laps:
             raise PlanDeviationError("adaptive plan race length does not match environment")
-        self._solver.clear_cache()
+        if self._owns_solver:
+            self._solver.clear_cache()
         self._decision_history.clear()
         self._cached_key = None
         self._cached_decision = None
@@ -1153,8 +1155,8 @@ class RaceControlAdaptiveController:
         if result.best_action is None or result.best_action not in observation.own.legal_actions:
             raise PlanDeviationError("adaptive continuation returned no legal action")
         planned = self.plan.laps[observation.shared.lap - 1].action
-        selected = result.best_action
         status = observation.shared.race_control
+        selected = result.best_action
         if isinstance(selected, Pit) and status.state is RaceControlState.SAFETY_CAR:
             label = StrategyLabel.SAFETY_CAR_STOP
         elif isinstance(selected, Pit) and status.state is RaceControlState.VSC:

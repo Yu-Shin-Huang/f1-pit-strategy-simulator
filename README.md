@@ -589,6 +589,18 @@ against probabilistic nature. A later strategic layer will reuse these values
 at multi-player game-tree leaves rather than implementing another continuation
 optimizer.
 
+The Phase 4 integration gate runs five fixed 50-lap scenario games (green,
+early/late VSC, and early/late Safety Car), repeats each for determinism, and
+audits event timing, independent minimum-time decisions, controlled pit loss,
+Safety Car queue compression, and restarts. It does not force a competitive
+cover response: rival pit predictions and the track-position cost of waiting
+belong to the later game-theory layer. The gate also replays three Markov seeds
+exactly:
+
+```bash
+python -m full_race --validate-phase-4
+```
+
 ## 11. Uncertainty and team knowledge
 
 Pre-race planning uses estimated fixed parameters. The eventual stochastic
