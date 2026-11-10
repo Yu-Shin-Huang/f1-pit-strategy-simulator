@@ -1441,7 +1441,7 @@ not added to the Phase 1 Bellman planner. First implement deterministic,
 inspectable interactions; introduce pass probability only after catching,
 following, and position changes are correct.
 
-#### 5.1 Define track interaction parameters
+#### 5.1 Define track interaction parameters — Complete
 
 - Add a following threshold, initially around two seconds.
 - Add a DRS or attack-eligibility threshold, initially around one second.
@@ -1453,7 +1453,19 @@ following, and position changes are correct.
 - Begin with transparent synthetic values rather than claiming calibrated F1
   measurements.
 
-#### 5.2 Add close-following and dirty-air effects
+Implemented as immutable public `TrackInteractionParameters` on
+`FullRaceConfig`. The disabled default preserves all Phase 1--4 behavior.
+Balanced, attacker-friendly, and defender-friendly synthetic profiles define
+following and attack thresholds, a maximum whole-lap dirty-air loss of 0.30
+seconds in the balanced case, added effective-wear fraction, attack gain,
+failed-attack loss, circuit difficulty, defending advantage, passing
+opportunity quality, representative overtake point, pass-exit gap, and a 0.15
+second minimum failed-pass separation. All numeric domains and threshold
+relationships are validated. Every team receives the same profile in its
+pre-race observation. Phase 5.1 stores these inputs only; Phase 5.2 and later
+steps will apply them to physics and passing outcomes.
+
+#### 5.2 Add close-following and dirty-air effects — Complete
 
 - Keep clean-air pace as the baseline and apply interaction effects only when
   the following car is inside the configured threshold.
@@ -1467,6 +1479,17 @@ following, and position changes are correct.
   temporary following penalty.
 - Test that the effect disappears outside the following range and grows as the
   gap closes.
+
+Implemented through a pure following-effect calculation and the shared lap
+transition. Each car uses only its start-of-lap immediate neighbor and gap.
+GREEN strength is `max(0, 1 - gap / following_threshold)`; VSC and Safety Car
+effects are zero. Temporary loss is recorded in the timing breakdown. Mode
+wear is scaled by the configured fraction and rounded once (Python ties to
+even); physical age remains separate. Pit laps use whole-lap exposure on the
+outgoing tire. Immutable lap diagnostics retain the neighbor, starting gap,
+strength, loss, and added wear. Disabled profiles preserve earlier results.
+The planner remains clean-air, and existing timing-crossing classification
+remains until passing resolution is implemented. The suite has 241 tests.
 
 #### 5.3 Add attack-mode eligibility
 

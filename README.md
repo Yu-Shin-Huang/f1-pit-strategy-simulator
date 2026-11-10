@@ -1,5 +1,9 @@
 # F1 Full-Race Strategy and Multi-Agent Simulator
 
+Moving to a new machine or chat session? Read `CONTINUATION_HANDOFF.md` first;
+it records the current Git state, setup commands, completed phases, modeling
+decisions, and the exact next task.
+
 This project is growing from a two-car pit-window game into a complete Formula
 1 race-strategy simulator. The final system will run a shared race environment
 for several competing teams. Each team controller will create a pre-race plan,
@@ -600,6 +604,30 @@ exactly:
 ```bash
 python -m full_race --validate-phase-4
 ```
+
+Phase 5 begins with a public circuit-interaction contract. A disabled default
+keeps all earlier results unchanged, while balanced, attacker-friendly, and
+defender-friendly synthetic profiles describe following range, attack range,
+whole-lap dirty-air loss, added wear, attack gain, passing difficulty, defense,
+and later pass-resolution geometry. The balanced profile caps aggregate
+dirty-air loss at 0.30 seconds per lap and reserves a 0.15-second minimum gap
+for a failed pass. Phase 5.1 defines these assumptions. Phase 5.2 now applies
+deterministic following effects in the multi-car environment when enabled.
+Only the car directly ahead at the start of a GREEN lap contributes, with
+strength `max(0, 1 - starting_gap / following_threshold)`. The lap receives
+`strength * maximum_dirty_air_time_loss`; its mode-dependent wear increment
+is multiplied by `1 + strength * maximum_dirty_air_wear_increase` and rounded
+once to integer units using Python's ties-to-even rule. Physical age remains
+separate, and added wear affects subsequent laps. Pit laps apply whole-lap
+exposure to the outgoing tire before resetting replacement-tire wear.
+
+`EnvironmentLapRecord.following_effect` logs the neighbor, starting gap,
+strength, time loss, and added wear. The timing breakdown includes
+`dirty_air_loss`; gaps evolve from actual times. VSC/SC effects are zero.
+The default disabled profile and clean-air planner retain prior behavior.
+Attack and pass resolution remain future work; existing timing crossovers
+still change classification. Run focused verification with
+`python -m unittest tests.test_full_race_interactions`.
 
 ## 11. Uncertainty and team knowledge
 

@@ -15,6 +15,7 @@ from full_race.models import (
     legal_race_actions,
 )
 from full_race.physics import LapTimeBreakdown, calculate_lap_time
+from full_race.interactions import FollowingEffect, calculate_following_effect
 
 
 @dataclass(frozen=True)
@@ -26,6 +27,7 @@ class TransitionResult:
     pit_loss: float
     wear_increment_units: int
     next_state: StrategyState
+    following_effect: FollowingEffect = FollowingEffect()
 
     @property
     def immediate_time(self) -> float:
@@ -101,6 +103,9 @@ def transition(
     action: RaceAction,
     car_performance: CarPerformanceParameters | None = None,
     race_control_status: RaceControlStatus | None = None,
+    *,
+    car_ahead_id: str | None = None,
+    starting_gap: float | None = None,
 ) -> TransitionResult:
     """Apply a legal action after calculating the current lap on the old tire."""
     if action not in legal_race_actions(config, state):
@@ -143,12 +148,20 @@ def transition(
             ),
         )
         pit_loss *= parameters.pit_loss_multiplier
+    effect = calculate_following_effect(
+        config.track_interactions, status.state, wear_increment,
+        car_ahead_id, starting_gap,
+    )
+    lap_time = replace(lap_time, dirty_air_loss=effect.time_loss)
+    wear_increment += effect.added_wear_units
     if isinstance(action, StayOut):
-        return _stay_out_transition(
+        outcome = _stay_out_transition(
             config, state, action, lap_time, wear_increment
         )
-    if isinstance(action, Pit):
-        return _pit_transition(
+    elif isinstance(action, Pit):
+        outcome = _pit_transition(
             config, state, action, lap_time, pit_loss, wear_increment
         )
-    raise TypeError(f"unsupported race action: {type(action).__name__}")
+    else:
+        raise TypeError(f"unsupported race action: {type(action).__name__}")
+    return replace(outcome, following_effect=effect)

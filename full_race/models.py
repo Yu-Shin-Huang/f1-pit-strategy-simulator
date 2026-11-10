@@ -189,6 +189,104 @@ class SafetyCarParameters:
 
 
 @dataclass(frozen=True)
+class TrackInteractionParameters:
+    """Public circuit characteristics for later traffic and passing physics."""
+
+    enabled: bool = False
+    following_threshold_seconds: float = 2.0
+    attack_threshold_seconds: float = 1.0
+    maximum_dirty_air_time_loss: float = 0.30
+    maximum_dirty_air_wear_increase: float = 0.10
+    attack_time_gain: float = 0.25
+    failed_attack_time_loss: float = 0.10
+    overtaking_difficulty: float = 0.50
+    defending_advantage: float = 0.20
+    passing_opportunity_quality: float = 0.60
+    primary_overtake_point_fraction: float = 0.60
+    pass_exit_gap_seconds: float = 0.20
+    minimum_failed_pass_gap_seconds: float = 0.15
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.enabled, bool):
+            raise TypeError("track interaction enabled flag must be boolean")
+        values = (
+            self.following_threshold_seconds,
+            self.attack_threshold_seconds,
+            self.maximum_dirty_air_time_loss,
+            self.maximum_dirty_air_wear_increase,
+            self.attack_time_gain,
+            self.failed_attack_time_loss,
+            self.overtaking_difficulty,
+            self.defending_advantage,
+            self.passing_opportunity_quality,
+            self.primary_overtake_point_fraction,
+            self.pass_exit_gap_seconds,
+            self.minimum_failed_pass_gap_seconds,
+        )
+        if not all(math.isfinite(value) for value in values):
+            raise ValueError("track interaction parameters must be finite")
+        if self.following_threshold_seconds <= 0:
+            raise ValueError("following threshold must be positive")
+        if not 0 < self.attack_threshold_seconds <= self.following_threshold_seconds:
+            raise ValueError("attack threshold must be positive and within following range")
+        nonnegative = (
+            self.maximum_dirty_air_time_loss,
+            self.maximum_dirty_air_wear_increase,
+            self.attack_time_gain,
+            self.failed_attack_time_loss,
+            self.pass_exit_gap_seconds,
+        )
+        if any(value < 0 for value in nonnegative):
+            raise ValueError("track interaction losses, gains, and gaps must be non-negative")
+        normalized = (
+            self.maximum_dirty_air_wear_increase,
+            self.overtaking_difficulty,
+            self.defending_advantage,
+            self.passing_opportunity_quality,
+            self.primary_overtake_point_fraction,
+        )
+        if any(not 0 <= value <= 1 for value in normalized):
+            raise ValueError("normalized track interaction parameters must be in [0, 1]")
+        if self.minimum_failed_pass_gap_seconds <= 0:
+            raise ValueError("minimum failed-pass gap must be positive")
+
+    @classmethod
+    def disabled(cls) -> "TrackInteractionParameters":
+        return cls(enabled=False)
+
+    @classmethod
+    def balanced(cls) -> "TrackInteractionParameters":
+        return cls(enabled=True)
+
+    @classmethod
+    def attacker_friendly(cls) -> "TrackInteractionParameters":
+        return cls(
+            enabled=True,
+            maximum_dirty_air_time_loss=0.18,
+            maximum_dirty_air_wear_increase=0.06,
+            attack_time_gain=0.40,
+            overtaking_difficulty=0.25,
+            defending_advantage=0.10,
+            passing_opportunity_quality=0.85,
+            primary_overtake_point_fraction=0.50,
+        )
+
+    @classmethod
+    def defender_friendly(cls) -> "TrackInteractionParameters":
+        return cls(
+            enabled=True,
+            following_threshold_seconds=2.5,
+            maximum_dirty_air_time_loss=0.45,
+            maximum_dirty_air_wear_increase=0.15,
+            attack_time_gain=0.15,
+            overtaking_difficulty=0.80,
+            defending_advantage=0.45,
+            passing_opportunity_quality=0.25,
+            primary_overtake_point_fraction=0.75,
+        )
+
+
+@dataclass(frozen=True)
 class PaceModeModel:
     """Immediate pace and future tire-wear effect of one driver mode."""
 
@@ -351,6 +449,9 @@ class FullRaceConfig:
     markov_race_control: MarkovRaceControlParameters = field(
         default_factory=MarkovRaceControlParameters
     )
+    track_interactions: TrackInteractionParameters = field(
+        default_factory=TrackInteractionParameters.disabled
+    )
 
     def __post_init__(self) -> None:
         if not self.race_name.strip():
@@ -378,6 +479,8 @@ class FullRaceConfig:
             raise TypeError("race_control_seed must be an integer")
         if not isinstance(self.markov_race_control, MarkovRaceControlParameters):
             raise TypeError("markov_race_control must be MarkovRaceControlParameters")
+        if not isinstance(self.track_interactions, TrackInteractionParameters):
+            raise TypeError("track_interactions must be TrackInteractionParameters")
 
         model_compounds = tuple(model.compound for model in self.compound_models)
         if len(model_compounds) != len(set(model_compounds)):

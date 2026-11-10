@@ -19,6 +19,7 @@ from full_race.models import (
     StrategyState,
     TireInventory,
     TireSet,
+    TrackInteractionParameters,
     WEAR_UNITS_PER_NORMAL_LAP,
     legal_race_actions,
 )
@@ -83,6 +84,7 @@ class PreRaceTeamObservation:
     available_tire_sets: tuple[TireSet, ...]
     compound_models: tuple[CompoundModel, ...]
     car_performance: CarPerformanceParameters
+    track_interactions: TrackInteractionParameters
     configured_grid_position: int
     initial_time_offset: float
 
@@ -353,6 +355,7 @@ class MultiCarRaceRunner:
                 available_tire_sets=self.environment.config.available_inventory.sets,
                 compound_models=self.environment.config.compound_models,
                 car_performance=entry.performance,
+                track_interactions=self.environment.config.track_interactions,
                 configured_grid_position=grid_positions[entry.car_id],
                 initial_time_offset=entry.initial_time_offset,
             )

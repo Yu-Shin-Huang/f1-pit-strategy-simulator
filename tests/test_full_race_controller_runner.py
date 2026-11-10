@@ -29,6 +29,7 @@ from full_race.models import (
     Pit,
     RaceControlEvent,
     RaceControlState,
+    TrackInteractionParameters,
     SelectStartingTire,
     StayOut,
 )
@@ -157,6 +158,27 @@ class ControllerRunnerExecutionTests(unittest.TestCase):
         )
         self.controllers = legal_controllers()
         self.runner = MultiCarRaceRunner(self.environment, self.controllers)
+
+    def test_track_interactions_are_identical_public_pre_race_information(self):
+        parameters = TrackInteractionParameters.balanced()
+        config = replace(
+            tied_three_lap_config(),
+            track_interactions=parameters,
+        )
+        controllers = legal_controllers()
+        runner = MultiCarRaceRunner(
+            MultiCarRaceEnvironment(config, entries()), controllers
+        )
+
+        runner.start()
+
+        self.assertTrue(
+            all(
+                controller.pre_race_observations[0].track_interactions
+                == parameters
+                for controller in controllers
+            )
+        )
 
     def test_controllers_receive_private_view_from_one_shared_snapshot(self):
         observation = self.runner.start()

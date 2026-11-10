@@ -24,6 +24,7 @@ class LapTimeBreakdown:
     degradation_loss: float
     warmup_loss: float
     race_control_adjustment: float = 0.0
+    dirty_air_loss: float = 0.0
 
     @property
     def total_time(self) -> float:
@@ -36,6 +37,7 @@ class LapTimeBreakdown:
             + self.degradation_loss
             + self.warmup_loss
             + self.race_control_adjustment
+            + self.dirty_air_loss
         )
 
 

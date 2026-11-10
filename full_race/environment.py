@@ -15,6 +15,7 @@ from full_race.models import (
     legal_race_actions,
 )
 from full_race.physics import LapTimeBreakdown
+from full_race.interactions import FollowingEffect
 from full_race.race_control import RaceControlDirector
 from full_race.terminal import is_terminal, terminal_future_cost
 from full_race.transitions import transition
@@ -67,6 +68,7 @@ class EnvironmentLapRecord:
     cumulative_time: float
     resulting_state: StrategyState
     gap_compression_gain: float = 0.0
+    following_effect: FollowingEffect = FollowingEffect()
 
 
 @dataclass(frozen=True)

@@ -506,6 +506,13 @@ class MultiCarRaceEnvironment:
                     f"{self._lap}: {actions[entry.car_id]!r}"
                 )
 
+        following_context = {
+            car.car_id: (
+                starting_classification.ordered_cars[index - 1].car_id if index else None,
+                car.gap_to_car_ahead,
+            )
+            for index, car in enumerate(starting_classification.ordered_cars)
+        }
         outcomes = {
             entry.car_id: transition(
                 self.config,
@@ -513,6 +520,8 @@ class MultiCarRaceEnvironment:
                 actions[entry.car_id],
                 entry.performance,
                 race_control,
+                car_ahead_id=following_context[entry.car_id][0],
+                starting_gap=following_context[entry.car_id][1],
             )
             for entry in self.entries
         }
@@ -540,6 +549,7 @@ class MultiCarRaceEnvironment:
                 total_time=outcome.immediate_time,
                 cumulative_time=cumulative_time,
                 resulting_state=outcome.next_state,
+                following_effect=outcome.following_effect,
             )
             new_runtimes[entry.car_id] = CarRuntimeState(
                 car_id=entry.car_id,

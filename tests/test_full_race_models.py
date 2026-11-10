@@ -14,6 +14,7 @@ from full_race.models import (
     StayOut,
     TireInventory,
     TireSet,
+    TrackInteractionParameters,
     VSCParameters,
     create_initial_state,
     legal_race_actions,
@@ -48,6 +49,37 @@ def sample_config(**overrides) -> FullRaceConfig:
 
 
 class FullRaceInputTests(unittest.TestCase):
+    def test_track_interaction_profiles_are_public_validated_inputs(self) -> None:
+        disabled = TrackInteractionParameters.disabled()
+        balanced = TrackInteractionParameters.balanced()
+        attacker = TrackInteractionParameters.attacker_friendly()
+        defender = TrackInteractionParameters.defender_friendly()
+        self.assertFalse(disabled.enabled)
+        self.assertTrue(balanced.enabled)
+        self.assertLess(attacker.overtaking_difficulty, defender.overtaking_difficulty)
+        self.assertGreater(attacker.attack_time_gain, defender.attack_time_gain)
+        self.assertEqual(balanced.minimum_failed_pass_gap_seconds, 0.15)
+        self.assertEqual(sample_config().track_interactions, disabled)
+        self.assertEqual(
+            sample_config(track_interactions=attacker).track_interactions,
+            attacker,
+        )
+
+        invalid = (
+            {"following_threshold_seconds": 0.0},
+            {"attack_threshold_seconds": 2.1},
+            {"maximum_dirty_air_time_loss": -0.1},
+            {"maximum_dirty_air_wear_increase": 1.1},
+            {"overtaking_difficulty": -0.1},
+            {"primary_overtake_point_fraction": 1.1},
+            {"minimum_failed_pass_gap_seconds": 0.0},
+            {"attack_time_gain": float("nan")},
+        )
+        for values in invalid:
+            with self.subTest(values=values):
+                with self.assertRaises((TypeError, ValueError)):
+                    TrackInteractionParameters(**values)
+
     def test_vsc_parameters_are_configurable_and_validated(self) -> None:
         parameters = VSCParameters(25.0, 0.4, 0.5)
         self.assertEqual(sample_config(vsc_parameters=parameters).vsc_parameters, parameters)

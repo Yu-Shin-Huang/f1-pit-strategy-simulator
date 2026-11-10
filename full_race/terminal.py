@@ -68,7 +68,18 @@ def validate_state_consistency(
         ),
     )
     minimum_wear = initial_wear + completed_stint_laps * min(increments)
-    maximum_wear = initial_wear + completed_stint_laps * max(increments)
+    maximum_increment = max(increments)
+    if config.track_interactions.enabled:
+        maximum_increment = max(
+            maximum_increment,
+            max(
+                round(model.wear_increment_units * (
+                    1.0 + config.track_interactions.maximum_dirty_air_wear_increase
+                ))
+                for model in config.pace_mode_models
+            ),
+        )
+    maximum_wear = initial_wear + completed_stint_laps * maximum_increment
     if not minimum_wear <= state.effective_wear_units <= maximum_wear:
         raise ValueError("effective wear is inconsistent with the completed stint")
 

@@ -10,6 +10,7 @@ from .models import (
     RaceControlState,
     RaceControlStatus,
     SafetyCarParameters,
+    TrackInteractionParameters,
     VSCParameters,
     standard_pace_mode_models,
 )
@@ -90,6 +91,7 @@ __all__ = [
     "RaceControlState",
     "RaceControlStatus",
     "SafetyCarParameters",
+    "TrackInteractionParameters",
     "VSCParameters",
     "FullRacePlan",
     "FullRacePlanComparison",
