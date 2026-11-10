@@ -20,18 +20,12 @@ Copy this into the new chat:
 
 - Repository: `https://github.com/Yu-Shin-Huang/f1-pit-strategy-simulator.git`
 - Branch: `main`
-- Last pushed commit at the time of this handoff:
-  `5507c65 Complete phase 4 race control validation`
-- Phase 5.1 currently exists as local, uncommitted changes. Run
-  `git status --short` immediately after opening the project. Do not discard
-  these changes.
-- The Phase 5.1 changes touch `NEXT_STEPS.md`, `README.md`,
-  `full_race/__init__.py`, `full_race/controllers.py`, `full_race/models.py`,
-  `tests/test_full_race_controller_runner.py`, and
-  `tests/test_full_race_models.py`.
-
-If this handoff itself has not yet been pushed, the old laptop must commit and
-push the pending files before a fresh clone on the new laptop can see them.
+- Phases 5.1 and 5.2, laptop setup, and this handoff were committed in
+  `f2f6a55 Complete phase 5.2 dirty-air interactions and laptop setup`.
+  The user confirmed pushing that commit to GitHub.
+- Phase 5.3 is the next planned task. Earlier sections describing local work
+  record its implementation history; the commit above includes that work.
+- Run `git status --short` when resuming and preserve any newer local changes.
 
 ## Setup on the new laptop
 
