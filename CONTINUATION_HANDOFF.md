@@ -11,9 +11,9 @@ Copy this into the new chat:
 > Continue the F1 pit strategy simulator in this repository. First read
 > `CONTINUATION_HANDOFF.md`, `README.md`, and `NEXT_STEPS.md`. Inspect the git
 > status and existing tests before changing anything. Phases 1–4 are complete,
-> Phases 5.1 and 5.2 are implemented locally; the next planned task is Phase 5.3.
+> Phases 5.1–5.3 are implemented; the next planned task is Phase 5.4.
 > Preserve the modeling decisions and information boundaries documented in
-> those files. Propose Phase 5.3 before implementing it unless I explicitly ask
+> those files. Propose Phase 5.4 before implementing it unless I explicitly ask
 > you to implement it.
 
 ## Repository and current Git state
@@ -23,7 +23,7 @@ Copy this into the new chat:
 - Phases 5.1 and 5.2, laptop setup, and this handoff were committed in
   `f2f6a55 Complete phase 5.2 dirty-air interactions and laptop setup`.
   The user confirmed pushing that commit to GitHub.
-- Phase 5.3 is the next planned task. Earlier sections describing local work
+- Phase 5.4 is the next planned task. Earlier sections describing local work
   record its implementation history; the commit above includes that work.
 - Run `git status --short` when resuming and preserve any newer local changes.
 
@@ -162,7 +162,7 @@ profiles. The disabled default preserves all earlier behavior.
 The balanced synthetic profile currently defines:
 
 - following threshold: 2.0 seconds;
-- attack threshold: 1.0 second;
+- automatic close-range threshold: 0.5 seconds (revised in Phase 5.3);
 - maximum aggregate whole-lap dirty-air loss: 0.30 seconds;
 - maximum dirty-air effective-wear increase: 10%;
 - attack gain: 0.25 seconds;
@@ -194,10 +194,24 @@ maximum dirty-air wear. All 241 tests pass under the research interpreter.
 No new passing or ordering logic was added: existing timing crossovers still
 change classification until the later pass model replaces that behavior.
 
-## Next task: Phase 5.3
+## Phase 5.3 — Complete locally
 
-Propose attack-mode eligibility and its immediate benefit and wear cost before
-implementing. Preserve the later passing boundaries below.
+User chose to remove the proposed separate Attack mode. The environment now
+applies an automatic synthetic close-range benefit on GREEN, using only the
+starting gap to the adjacent car ahead. Existing `attack_threshold_seconds`
+now defaults to 0.5 seconds; `attack_time_gain` remains the maximum gain.
+Strength is `max(0, 1 - gap / threshold)`. The gain is subtracted alongside
+dirty-air loss, with no additional wear cost or new team action. Both strength
+and gain are logged in `FollowingEffect`; `LapTimeBreakdown` records the gain.
+Whole-lap exposure applies on pit laps too. Disabled profiles, leaders, VSC,
+and Safety Car receive zero benefit. Future traffic/wear prediction is deferred;
+existing pace and accumulated-wear mechanics remain. All 245 tests pass.
+
+## Next task: Phase 5.4
+
+Propose pit-exit traffic evaluation before implementation. Keep team choices
+limited to pit strategy and pace strategy; later passing models use pace mode
+and the automatic proximity benefit, without introducing an Attack action.
 
 ### Original Phase 5.2 design (implemented)
 

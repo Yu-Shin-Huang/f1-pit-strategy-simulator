@@ -1491,17 +1491,27 @@ strength, loss, and added wear. Disabled profiles preserve earlier results.
 The planner remains clean-air, and existing timing-crossing classification
 remains until passing resolution is implemented. The suite has 241 tests.
 
-#### 5.3 Add attack-mode eligibility
+#### 5.3 Automatic close-range pace benefit — Complete
 
-- Make `Attack` available only when the following car is close enough to have
-  a realistic passing opportunity; keep `Normal` and `Conserve` separate.
-- Give Attack an immediate pace or energy-deployment benefit, extra effective
-  tire wear, and later an optional energy or error cost.
-- Apply dirty-air loss and Attack benefit together rather than assuming that
-  being within one second automatically produces a faster lap.
-- Treat the first implementation as a whole-lap expected effect; add
-  zone-specific DRS only if the simpler version is insufficient.
-- Do not guarantee a pass merely because Attack is selected.
+Attack is not a separate action or mode. Teams retain pit decisions and
+Conserve/Normal/Push pace choices. On GREEN laps with interactions enabled,
+the environment automatically grants a benefit relative to the directly
+preceding car in the starting classification:
+
+`strength = max(0, 1 - starting_gap / attack_threshold_seconds)`
+
+`time_gain = strength * attack_time_gain`
+
+The existing parameter names are retained; the threshold now defaults to
+0.5 seconds for all profiles. At the boundary the gain is zero; at 0.25
+seconds the balanced gain is 0.125 seconds. This is a synthetic proximity
+benefit, not a literal DRS rule. Dirty-air loss still applies. There is no
+additional wear charge or action branch. Whole-lap starting-gap exposure
+also applies on pit laps, consistent with 5.2. Lap diagnostics record the
+close-range strength and gain, and the timing breakdown subtracts the gain.
+Leader, disabled, VSC, and Safety Car cases receive zero benefit. Pre-race
+planning remains clean-air; predicting future traffic wear is deferred.
+No passing outcome or new order-resolution rule is introduced.
 
 #### 5.4 Add pit-exit traffic
 
@@ -1514,7 +1524,7 @@ remains until passing resolution is implemented. The suite has 241 tests.
 #### 5.5 Calculate pass eligibility and outcome
 
 - Calculate effective attack from clean-air pace advantage, tire advantage,
-  Attack mode, DRS benefit, attacker rating, defender rating, defending
+  selected pace mode, automatic proximity benefit, attacker rating, defender rating, defending
   advantage, and circuit difficulty.
 - Require the second car to be inside the track's attack range before a pass
   can be attempted; being within one second does not guarantee a pass.
@@ -1557,7 +1567,8 @@ remains until passing resolution is implemented. The suite has 241 tests.
   represents the second car being blocked rather than silently changing the
   recorded order.
 - Prevent impossible repeated passes within one lap.
-- Prevent cost-free Attack on every close-following lap.
+- Retain pace-mode and dirty-air wear costs; the automatic proximity benefit
+  carries no separate wear charge.
 
 #### 5.8 Resolve multiple-car interactions consistently
 
@@ -1598,8 +1609,8 @@ remains until passing resolution is implemented. The suite has 241 tests.
 #### Phase 5 completion gate
 
 Phase 5 is complete when a faster car can catch without automatically passing,
-close following compromises pace and effective tire wear, Attack creates a
-measurable benefit and cost, track characteristics can favor either the
+close following compromises pace and effective tire wear, the automatic
+proximity benefit combines consistently with dirty air and selected pace, track characteristics can favor either the
 following or leading car, successful and failed pass branches produce
 order-consistent end-of-lap gaps, multi-car ordering remains valid, failed
 attempts have consequences, and seeded pass outcomes are reproducible.

@@ -135,3 +135,47 @@ class FollowingTests(unittest.TestCase):
             env.step({"first": StayOut(), "second": StayOut(), "third": Pit("H1")})
         self.assertEqual(env.state, before)
         self.assertEqual(env.history, ())
+
+    def test_close_range_boundary_scaling_and_profile_gain(self):
+        for profile in (TrackInteractionParameters.balanced(),
+                        TrackInteractionParameters.attacker_friendly(),
+                        TrackInteractionParameters.defender_friendly()):
+            for gap, strength in ((.6, 0), (.5, 0), (.499, .002), (.25, .5), (0, 1)):
+                with self.subTest(profile=profile, gap=gap):
+                    effect = calculate_following_effect(profile, RaceControlState.GREEN, 100, "ahead", gap)
+                    self.assertAlmostEqual(effect.close_range_strength, strength)
+                    self.assertAlmostEqual(effect.close_range_time_gain, strength * profile.attack_time_gain)
+        custom = replace(TrackInteractionParameters.balanced(), attack_threshold_seconds=1)
+        self.assertEqual(calculate_following_effect(custom, RaceControlState.GREEN, 100, "ahead", .5).close_range_strength, .5)
+
+    def test_close_range_combines_with_dirty_air_without_extra_wear(self):
+        for mode in DriverPaceMode:
+            env = self.make_environment(gap=.25, pace_mode_models=standard_pace_mode_models())
+            record = self.step(env, StayOut(mode)).for_car("second").record
+            base = env.config.pace_mode_model(mode)
+            self.assertAlmostEqual(record.following_effect.time_loss, .2625)
+            self.assertAlmostEqual(record.following_effect.close_range_time_gain, .125)
+            self.assertAlmostEqual(record.time_breakdown.close_range_time_gain, .125)
+            self.assertAlmostEqual(record.total_time, 100 + base.lap_time_adjustment + .2625 - .125)
+            self.assertEqual(record.wear_increment_units, round(base.wear_increment_units * 1.0875))
+            self.assertEqual(record.resulting_state.current_tire_age, 1)
+
+    def test_close_range_disabled_controlled_and_leader_exclusions(self):
+        for state in RaceControlState:
+            for profile in (TrackInteractionParameters.disabled(), TrackInteractionParameters.balanced()):
+                effect = calculate_following_effect(profile, state, 100, "ahead", .1)
+                expected = .2 if profile.enabled and state is RaceControlState.GREEN else 0
+                self.assertAlmostEqual(effect.close_range_time_gain, expected)
+                leader = calculate_following_effect(profile, state, 100)
+                self.assertEqual(leader.close_range_time_gain, 0)
+
+    def test_close_range_uses_snapshot_and_whole_pit_lap(self):
+        env = self.make_environment(gap=.25)
+        lap = env.step({"first": Pit("M1"), "second": Pit("M1"), "third": StayOut()})
+        second = lap.for_car("second").record
+        third = lap.for_car("third").record
+        self.assertEqual(second.following_effect.car_ahead_id, "first")
+        self.assertAlmostEqual(second.total_time, 105.1375)
+        self.assertEqual(second.resulting_state.effective_wear_units, 0)
+        self.assertEqual(third.following_effect.car_ahead_id, "second")
+        self.assertEqual(third.following_effect.close_range_time_gain, 0)

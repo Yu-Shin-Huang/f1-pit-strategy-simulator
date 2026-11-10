@@ -194,7 +194,8 @@ class TrackInteractionParameters:
 
     enabled: bool = False
     following_threshold_seconds: float = 2.0
-    attack_threshold_seconds: float = 1.0
+    # Automatic close-range benefit; no separate Attack action.
+    attack_threshold_seconds: float = 0.5
     maximum_dirty_air_time_loss: float = 0.30
     maximum_dirty_air_wear_increase: float = 0.10
     attack_time_gain: float = 0.25

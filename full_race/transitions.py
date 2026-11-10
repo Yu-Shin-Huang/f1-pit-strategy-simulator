@@ -152,7 +152,10 @@ def transition(
         config.track_interactions, status.state, wear_increment,
         car_ahead_id, starting_gap,
     )
-    lap_time = replace(lap_time, dirty_air_loss=effect.time_loss)
+    lap_time = replace(
+        lap_time, dirty_air_loss=effect.time_loss,
+        close_range_time_gain=effect.close_range_time_gain,
+    )
     wear_increment += effect.added_wear_units
     if isinstance(action, StayOut):
         outcome = _stay_out_transition(

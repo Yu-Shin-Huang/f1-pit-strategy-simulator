@@ -625,8 +625,17 @@ exposure to the outgoing tire before resetting replacement-tire wear.
 strength, time loss, and added wear. The timing breakdown includes
 `dirty_air_loss`; gaps evolve from actual times. VSC/SC effects are zero.
 The default disabled profile and clean-air planner retain prior behavior.
-Attack and pass resolution remain future work; existing timing crossovers
-still change classification. Run focused verification with
+Phase 5.3 adds an automatic synthetic close-range benefit, with no Attack
+action. The existing `attack_threshold_seconds` defaults to 0.5 seconds;
+`max(0, 1 - starting_gap / threshold) * attack_time_gain` is subtracted from
+lap time alongside dirty-air loss. There is no separate wear charge. The
+benefit is zero for leaders, disabled interactions, VSC, and Safety Car.
+Whole-lap starting-gap exposure applies on pit laps too. Diagnostics retain
+`close_range_strength` and `close_range_time_gain`; the timing breakdown
+records the positive gain and subtracts it from the total. Team choices remain
+pit strategy and pace strategy. Future traffic-wear prediction is deferred.
+Pass resolution remains future work; existing timing crossovers still change
+classification. Run focused verification with
 `python -m unittest tests.test_full_race_interactions`.
 
 ## 11. Uncertainty and team knowledge
