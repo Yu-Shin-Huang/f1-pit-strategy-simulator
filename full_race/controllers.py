@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Protocol, runtime_checkable
 
+from full_race.background_traffic import TrafficForecast, traffic_forecast
+from full_race.interactions import calculate_following_effect
 from full_race.environment import TeamRaceObservation
 from full_race.models import (
     CarPerformanceParameters,
@@ -186,12 +188,47 @@ class SequentialPitObservation:
 
 
 @dataclass(frozen=True)
+class TrafficProjection:
+    car_id: str
+    rejoin_position: int
+    car_ahead_id: str | None
+    gap: float | None
+    dirty_air_loss: float
+    close_range_gain: float
+    background_delay: float
+
+
+@dataclass(frozen=True)
+class TrafficPayoffBranch:
+    probability: float
+    predicted_times: tuple[tuple[str, float], ...]
+    projections: tuple[TrafficProjection, ...]
+    current_background_delays: tuple[tuple[str, float], ...]
+
+
+def _traffic_branches(forecasts: dict[str, TrafficForecast]):
+    """Independent Bernoulli branches; no random draws in a team evaluator."""
+    branches = [(1.0, {})]
+    for car_id, forecast in forecasts.items():
+        choices = ((1 - forecast.probability, 0.0),
+                   (forecast.probability, forecast.delay_seconds))
+        branches = [
+            (weight * probability, dict(delays, **{car_id: delay}))
+            for weight, delays in branches for probability, delay in choices
+            if probability > 0
+        ]
+    return branches
+
+
+@dataclass(frozen=True)
 class PredictedGameOutcome:
     """One joint-action leaf and its time-derived final classification."""
 
     predicted_times: tuple[tuple[str, float], ...]
     predicted_order: tuple[str, ...]
     chosen_actions: tuple[tuple[str, RaceAction], ...]
+    expected_positions: tuple[tuple[str, float], ...] = ()
+    traffic_branches: tuple[TrafficPayoffBranch, ...] = ()
 
     @classmethod
     def from_times_and_actions(
@@ -212,7 +249,9 @@ class PredictedGameOutcome:
     def time_for(self, car_id: str) -> float:
         return next(time for candidate, time in self.predicted_times if candidate == car_id)
 
-    def position_for(self, car_id: str) -> int:
+    def position_for(self, car_id: str) -> float:
+        if self.expected_positions:
+            return next(value for candidate, value in self.expected_positions if candidate == car_id)
         return self.predicted_order.index(car_id) + 1
 
 
@@ -1440,24 +1479,90 @@ class SequentialGameTheoryController:
         elapsed: dict[str, float],
         actions: dict[str, RaceAction],
     ) -> PredictedGameOutcome:
-        times = []
-        for car_id in order:
-            result = transition(
-                self.config,
-                states[car_id],
-                actions[car_id],
-                self.plan.car_performance,
+        # Preserve the earlier clean-air baseline exactly when both features are off.
+        active = self.config.track_interactions.enabled or self.config.background_traffic.enabled
+        status = getattr(self, "_evaluation_status", RaceControlStatus()) if active else RaceControlStatus()
+        pending = getattr(self, "_evaluation_pending", {}) if active else {}
+        forecast = traffic_forecast(
+            self.config.background_traffic, status.state,
+            states[order[0]].lap, self.config.race_laps,
+        )
+        outcomes = {}
+        for index, car_id in enumerate(order):
+            ahead = order[index - 1] if index else None
+            outcomes[car_id] = transition(
+                self.config, states[car_id], actions[car_id],
+                self.plan.car_performance, status,
+                car_ahead_id=ahead if active else None,
+                starting_gap=max(0.0, elapsed[car_id] - elapsed[ahead]) if active and ahead else None,
             )
-            future = self._solver.solve_state(result.next_state).remaining_time
-            times.append((car_id, elapsed[car_id] + result.immediate_time + future))
+        baseline = {
+            car_id: elapsed[car_id] + result.immediate_time
+            + self._solver.solve_state(result.next_state).remaining_time
+            for car_id, result in outcomes.items()
+        }
+        has_next = states[order[0]].lap < self.config.race_laps
+        future_forecasts = {
+            car_id: forecast if isinstance(actions[car_id], Pit) and has_next else TrafficForecast()
+            for car_id in order
+        }
+        # Pending events are resolved this lap; a controlled lap cancels their delay.
+        current_forecasts = {
+            car_id: pending.get(car_id, TrafficForecast())
+            if status.state is RaceControlState.GREEN else TrafficForecast()
+            for car_id in order
+        }
+        branches = []
+        expected_times = {car_id: 0.0 for car_id in order}
+        expected_positions = {car_id: 0.0 for car_id in order}
+        for current_weight, current_delays in _traffic_branches(current_forecasts):
+            projected_elapsed = {
+                car_id: elapsed[car_id] + outcomes[car_id].immediate_time + current_delays[car_id]
+                for car_id in order
+            }
+            rejoin_order = sorted(order, key=lambda car_id: (projected_elapsed[car_id], order.index(car_id)))
+            effects = {}
+            for index, car_id in enumerate(rejoin_order):
+                ahead = rejoin_order[index - 1] if index else None
+                gap = max(0.0, projected_elapsed[car_id] - projected_elapsed[ahead]) if ahead else None
+                # One-lap traffic-time estimate only; do not forecast future traffic wear.
+                effect = calculate_following_effect(
+                    self.config.track_interactions, RaceControlState.GREEN,
+                    100, ahead, gap,
+                ) if has_next and status.state is RaceControlState.GREEN else None
+                effects[car_id] = (index + 1, ahead, gap, effect)
+            for future_weight, future_delays in _traffic_branches(future_forecasts):
+                probability = current_weight * future_weight
+                times = {}
+                projections = []
+                for car_id in order:
+                    position, ahead, gap, effect = effects[car_id]
+                    loss = effect.time_loss if effect else 0.0
+                    gain = effect.close_range_time_gain if effect else 0.0
+                    times[car_id] = baseline[car_id] + current_delays[car_id] + loss - gain + future_delays[car_id]
+                    projections.append(TrafficProjection(
+                        car_id, position, ahead, gap, loss, gain, future_delays[car_id],
+                    ))
+                final_order = sorted(order, key=lambda car_id: (times[car_id], order.index(car_id)))
+                for car_id in order:
+                    expected_times[car_id] += probability * times[car_id]
+                    expected_positions[car_id] += probability * (final_order.index(car_id) + 1)
+                branches.append(TrafficPayoffBranch(
+                    probability, tuple(times.items()), tuple(projections), tuple(current_delays.items()),
+                ))
         chosen = tuple((car_id, actions[car_id]) for car_id in order)
-        return PredictedGameOutcome.from_times_and_actions(tuple(times), chosen)
+        result = PredictedGameOutcome.from_times_and_actions(tuple(expected_times.items()), chosen)
+        return PredictedGameOutcome(
+            result.predicted_times, result.predicted_order, chosen,
+            tuple(expected_positions.items()) if active else (),
+            tuple(branches) if active else (),
+        )
 
     @staticmethod
     def _outcome_key(
         outcome: PredictedGameOutcome,
         car_id: str,
-    ) -> tuple[int, float]:
+    ) -> tuple[float, float]:
         return outcome.position_for(car_id), outcome.time_for(car_id)
 
     def _later_car_can_see_all(
@@ -1542,6 +1647,11 @@ class SequentialGameTheoryController:
         observation: SequentialPitObservation,
     ) -> PitDecision:
         race = observation.race
+        self._evaluation_status = race.shared.race_control
+        self._evaluation_pending = {
+            self.car_id: race.own.pending_traffic_forecast,
+            **{rival.car_id: rival.pending_traffic_forecast for rival in race.competitors},
+        }
         classification = race.shared.classification
         order = tuple(car.car_id for car in classification.ordered_cars)
         own_index = order.index(self.car_id)
@@ -1611,7 +1721,7 @@ class SequentialGameTheoryController:
             position = chosen.position_for(self.car_id)
             own_time = chosen.time_for(self.car_id)
             reason = (
-                f"Game tree selects {type(selected).__name__}: predicted P{position} "
+                f"Game tree selects {type(selected).__name__}: expected position {position:.3f} "
                 f"at {own_time:.3f}s after rational later responses"
             )
         else:

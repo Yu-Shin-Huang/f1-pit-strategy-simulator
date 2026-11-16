@@ -26,9 +26,12 @@ class LapTimeBreakdown:
     race_control_adjustment: float = 0.0
     dirty_air_loss: float = 0.0
     close_range_time_gain: float = 0.0
+    background_traffic_loss: float = 0.0
+    passing_timing_adjustment: float = 0.0
 
     @property
-    def total_time(self) -> float:
+    def clean_air_time(self) -> float:
+        """GREEN baseline including selected pace, tire wear, and warm-up once."""
         return (
             self.track_base_time
             + self.fuel_penalty
@@ -37,9 +40,17 @@ class LapTimeBreakdown:
             + self.driver_mode_adjustment
             + self.degradation_loss
             + self.warmup_loss
+        )
+
+    @property
+    def total_time(self) -> float:
+        return (
+            self.clean_air_time
             + self.race_control_adjustment
             + self.dirty_air_loss
             - self.close_range_time_gain
+            + self.background_traffic_loss
+            + self.passing_timing_adjustment
         )
 
 

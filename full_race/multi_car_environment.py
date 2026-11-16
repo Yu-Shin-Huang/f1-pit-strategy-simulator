@@ -14,6 +14,7 @@ from full_race.models import (
     CarPerformanceParameters,
     FullRaceConfig,
     Pit,
+    PassingMode,
     RaceControlState,
     RaceControlStatus,
     RaceAction,
@@ -25,6 +26,13 @@ from full_race.models import (
 from full_race.terminal import is_terminal, terminal_future_cost
 from full_race.race_control import RaceControlDirector
 from full_race.transitions import transition
+from full_race.passing import FieldCarTiming, PassBranch, PassingDirector, PassingOutcome, assess_pass
+from full_race.successful_pass import resolve_successful_pass
+from full_race.failed_pass import resolve_failed_pass
+from full_race.field_interactions import resolve_field_interactions
+from full_race.background_traffic import (
+    BackgroundTrafficDirector, TrafficEvent, TrafficForecast, traffic_forecast,
+)
 from models import TireCompound
 
 
@@ -104,6 +112,7 @@ class SharedRaceObservation:
     finished: bool
     classification: FieldClassification
     race_control: RaceControlStatus
+    pit_traffic_forecast: TrafficForecast = TrafficForecast()
 
 
 @dataclass(frozen=True)
@@ -122,6 +131,7 @@ class PublicCarObservation:
     gap_to_car_behind: float | None
     last_lap_time: float | None
     last_lap_was_pit: bool
+    pending_traffic_forecast: TrafficForecast = TrafficForecast()
 
 
 @dataclass(frozen=True)
@@ -166,6 +176,8 @@ class MultiCarLapResult:
     ending_classification: FieldClassification
     observation: MultiCarRaceObservation
     finished: bool
+    passing_outcomes: tuple[PassingOutcome, ...] = ()
+    interaction_timings: tuple[FieldCarTiming, ...] = ()
 
     def for_car(self, car_id: str) -> CarLapResult:
         for result in self.car_results:
@@ -214,6 +226,9 @@ class MultiCarRaceEnvironment:
         self._history: list[MultiCarLapResult] = []
         self._classification: FieldClassification | None = None
         self._race_control = RaceControlDirector(config)
+        self._traffic = BackgroundTrafficDirector(config.background_traffic)
+        self._passing = PassingDirector(config.passing)
+        self._pending_traffic: dict[str, TrafficEvent] = {}
 
     @property
     def has_started(self) -> bool:
@@ -357,6 +372,9 @@ class MultiCarRaceEnvironment:
         self._finished = False
         self._history = []
         self._race_control.reset()
+        self._traffic.reset()
+        self._passing.reset()
+        self._pending_traffic = {}
         self._classification = self._calculate_classification(
             tuple(entry.car_id for entry in self.entries),
             initial=True,
@@ -381,6 +399,10 @@ class MultiCarRaceEnvironment:
             gap_to_car_ahead=classified.gap_to_car_ahead,
             gap_to_car_behind=classified.gap_to_car_behind,
             last_lap_time=None if last_lap is None else last_lap.total_time,
+            pending_traffic_forecast=(
+                self._pending_traffic[car_id].forecast
+                if car_id in self._pending_traffic else TrafficForecast()
+            ),
             last_lap_was_pit=(
                 last_lap is not None and isinstance(last_lap.action, Pit)
             ),
@@ -395,6 +417,8 @@ class MultiCarRaceEnvironment:
             self._finished,
             self._require_classification(),
             self._race_control.status,
+            traffic_forecast(self.config.background_traffic, self._race_control.status.state,
+                             self._lap, self.config.race_laps),
         )
         own_public = PublicRaceObservation(
             lap=state.lap,
@@ -404,6 +428,7 @@ class MultiCarRaceEnvironment:
             stops_completed=state.stops_completed,
             finished=is_terminal(self.config, state),
             race_control=self._race_control.status,
+            pit_traffic_forecast=shared.pit_traffic_forecast,
         )
         own = TeamRaceObservation(
             public=own_public,
@@ -414,6 +439,14 @@ class MultiCarRaceEnvironment:
             remaining_tire_sets=state.remaining_tires.sets,
             compounds_used=state.compounds_used,
             legal_actions=legal_race_actions(self.config, state),
+            last_background_traffic_loss=(
+                runtime.lap_history[-1].time_breakdown.background_traffic_loss
+                if runtime.lap_history else 0.0
+            ),
+            pending_traffic_forecast=(
+                self._pending_traffic[car_id].forecast
+                if car_id in self._pending_traffic else TrafficForecast()
+            ),
         )
         competitors = tuple(
             self._public_car_observation(entry.car_id)
@@ -431,6 +464,8 @@ class MultiCarRaceEnvironment:
             self._finished,
             self._require_classification(),
             self._race_control.status,
+            traffic_forecast(self.config.background_traffic, self._race_control.status.state,
+                             self._lap, self.config.race_laps),
         )
         return MultiCarRaceObservation(
             shared=shared,
@@ -525,6 +560,99 @@ class MultiCarRaceEnvironment:
             )
             for entry in self.entries
         }
+        # Starting-pair assessments support controlled and legacy comparison
+        # paths. The field resolver applies dynamic priority on GREEN below.
+        assessments = []
+        if self.config.passing.mode is not PassingMode.DISABLED:
+            ordered = starting_classification.ordered_cars
+            for defender, attacker in zip(ordered, ordered[1:]):
+                assessment = assess_pass(
+                    self.config.passing, self.config.track_interactions,
+                    race_control.state, attacker.gap_to_car_ahead,
+                    outcomes[defender.car_id].lap_time.clean_air_time
+                    - outcomes[attacker.car_id].lap_time.clean_air_time,
+                    outcomes[attacker.car_id].following_effect,
+                    attacker_pits=isinstance(actions[attacker.car_id], Pit),
+                    defender_pits=isinstance(actions[defender.car_id], Pit),
+                )
+                assessments.append((attacker.car_id, defender.car_id, assessment))
+        forecast = traffic_forecast(
+            self.config.background_traffic, race_control.state,
+            self._lap, self.config.race_laps,
+        )
+        # Stable identity order keeps draws independent of entry tuple order.
+        sampled = {
+            car_id: self._traffic.sample(self._lap, forecast)
+            for car_id in sorted(actions) if isinstance(actions[car_id], Pit)
+        }
+        for car_id, outcome in outcomes.items():
+            pending = self._pending_traffic.get(car_id)
+            loss = pending.delay_on(race_control.state) if pending else 0.0
+            outcomes[car_id] = replace(outcome, lap_time=replace(
+                outcome.lap_time, background_traffic_loss=loss,
+            ))
+        field_timings = ()
+        if (self.config.passing.resolve_three_car_interactions
+                and self.config.passing.mode is not PassingMode.DISABLED
+                and self.config.track_interactions.enabled
+                and race_control.state is RaceControlState.GREEN):
+            outcomes, passing_outcomes, field_timings = resolve_field_interactions(
+                self.config, self._passing,
+                tuple(car.car_id for car in starting_classification.ordered_cars),
+                {car: runtime.elapsed_time for car, runtime in self._runtimes.items()},
+                {car: runtime.strategy_state for car, runtime in self._runtimes.items()},
+                outcomes,
+            )
+        else:
+            passing_outcomes = tuple(
+                self._passing.resolve(attacker, defender, assessment)
+                for attacker, defender, assessment in assessments
+            )
+            eligible = [item for item in passing_outcomes if item.assessment.eligible]
+            for index, selected in enumerate(passing_outcomes):
+                if not selected.assessment.eligible:
+                    continue
+                reason = None
+                apply_timing = (
+                    self.config.passing.apply_successful_passes if selected.branch is PassBranch.PASS
+                    else self.config.passing.apply_failed_passes
+                )
+                if not apply_timing:
+                    reason = "DIAGNOSTIC_ONLY"
+                elif len(eligible) != 1:
+                    reason = "MULTIPLE_ELIGIBLE_PAIRS"
+                else:
+                    pair = (selected.attacker_id, selected.defender_id)
+                    elapsed = {car: runtime.elapsed_time for car, runtime in self._runtimes.items()}
+                    # Three-car following and position conflicts await Phase 5.8.
+                    if any(
+                        min(abs(elapsed[other] - elapsed[car]) for car in pair)
+                        <= self.config.track_interactions.following_threshold_seconds
+                        for other in elapsed if other not in pair
+                    ):
+                        reason = "THIRD_CAR_FOLLOWING"
+                    else:
+                        if selected.branch is PassBranch.PASS:
+                            proposed, applied = resolve_successful_pass(
+                                self.config, selected, elapsed,
+                                {car: runtime.strategy_state for car, runtime in self._runtimes.items()},
+                                outcomes,
+                            )
+                        else:
+                            proposed, applied = resolve_failed_pass(self.config, selected, elapsed, outcomes)
+                        expected = [car.car_id for car in starting_classification.ordered_cars]
+                        if selected.branch is PassBranch.PASS:
+                            left, right = expected.index(pair[0]), expected.index(pair[1])
+                            expected[left], expected[right] = expected[right], expected[left]
+                        projected = sorted(expected, key=lambda car: elapsed[car] + proposed[car].immediate_time)
+                        if projected != expected:
+                            reason = "THIRD_CAR_ORDER_CONFLICT"
+                        else:
+                            outcomes = proposed
+                            passing_outcomes = passing_outcomes[:index] + (applied,) + passing_outcomes[index + 1:]
+                if reason is not None:
+                    deferred = replace(selected, deferred_reason=reason)
+                    passing_outcomes = passing_outcomes[:index] + (deferred,) + passing_outcomes[index + 1:]
         new_runtimes: dict[str, CarRuntimeState] = {}
         car_results: list[CarLapResult] = []
         for entry in self.entries:
@@ -550,6 +678,8 @@ class MultiCarRaceEnvironment:
                 cumulative_time=cumulative_time,
                 resulting_state=outcome.next_state,
                 following_effect=outcome.following_effect,
+                sampled_traffic=sampled.get(entry.car_id),
+                resolved_traffic=self._pending_traffic.get(entry.car_id),
             )
             new_runtimes[entry.car_id] = CarRuntimeState(
                 car_id=entry.car_id,
@@ -560,6 +690,7 @@ class MultiCarRaceEnvironment:
             car_results.append(CarLapResult(entry.car_id, record))
 
         completed_lap = self._lap
+        self._pending_traffic = {key: event for key, event in sampled.items() if event is not None}
         self._runtimes = new_runtimes
         previous_order = tuple(
             car.car_id for car in starting_classification.ordered_cars
@@ -591,6 +722,8 @@ class MultiCarRaceEnvironment:
             ending_classification=self._require_classification(),
             observation=self.observe(),
             finished=self._finished,
+            passing_outcomes=passing_outcomes,
+            interaction_timings=field_timings,
         )
         self._history.append(result)
         return result

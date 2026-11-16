@@ -1,6 +1,9 @@
 """Full-race Formula 1 strategy planning and simulation package."""
 
 from .models import (
+    BackgroundTrafficParameters,
+    PassingMode,
+    PassingParameters,
     CarPerformanceParameters,
     DriverPaceMode,
     PaceModeModel,
@@ -58,6 +61,9 @@ from .plan_execution import (
 )
 
 __all__ = [
+    "BackgroundTrafficParameters",
+    "PassingMode",
+    "PassingParameters",
     "FullRaceOptimizer",
     "ControlledRaceResult",
     "FixedPlanRaceController",

@@ -1513,33 +1513,110 @@ Leader, disabled, VSC, and Safety Car cases receive zero benefit. Pre-race
 planning remains clean-air; predicting future traffic wear is deferred.
 No passing outcome or new order-resolution rule is introduced.
 
-#### 5.4 Add pit-exit traffic
+#### 5.4 Add probabilistic background pit-exit traffic — Complete
 
-- Predict rejoin position for each pit action.
-- Identify the car or traffic group immediately ahead.
-- Replace the fixed traffic penalty with simulated following loss.
-- Let predicted dirty-air loss and passing difficulty influence whether clean
-  air makes an undercut or overcut attractive.
+The three competing cars remain explicitly simulated. Other cars are represented
+by an independent Bernoulli background-traffic event after each GREEN pit stop.
+This replaces the original proposal to model exact background-car rejoin order.
 
-#### 5.5 Calculate pass eligibility and outcome
+- `BackgroundTrafficParameters` is disabled by default. Its synthetic enabled
+  defaults are probability 0.30 and a conditional 0.80-second delay, with a
+  separate configurable seed. Probability is currently constant across teams
+  and laps; it is not calibrated race data.
+- Every start-of-lap observation publishes `pit_traffic_forecast`: the risk if
+  pitting now, conditional on the following lap also being GREEN. Controlled
+  laps and the final lap publish a neutral forecast.
+- Legal joint actions are validated before any draw. The environment samples
+  pitting cars in stable car-ID order using a dedicated local random stream.
+  Draws and outcomes stay out of team observations. Reset replays the stream.
+- On the immediately following lap, a sampled event adds its delay if that lap
+  is GREEN, then expires. A VSC/SC out-lap cancels it without postponement.
+  Background delay affects elapsed time and classification, not tire wear.
+- Explicit-car dirty-air loss and background delay are additive; the automatic
+  proximity benefit is subtracted normally. There is no `max` rule.
+- Teams see pending forecast probabilities, not sampled outcomes. Their own
+  experienced background loss is reported after the lap. Authoritative lap
+  records retain sampled/resolved events, forecasts, draws, and the actual
+  `background_traffic_loss` timing component.
 
-- Calculate effective attack from clean-air pace advantage, tire advantage,
-  selected pace mode, automatic proximity benefit, attacker rating, defender rating, defending
-  advantage, and circuit difficulty.
-- Require the second car to be inside the track's attack range before a pass
-  can be attempted; being within one second does not guarantee a pass.
-- First compare effective attack with a deterministic threshold so catching,
-  passing, and position changes can be tested independently.
-- Then convert the same score into a logistic probability and use a seeded
-  random draw to select exactly one `Pass` or `No Pass` branch.
-- Keep the probability responsible only for selecting the branch. Calculate
-  the resulting end-of-lap gap from branch-specific timing, never from the
-  probability value itself.
-- Verify catching and passing are separate processes.
-- Test the same two cars at an attacker-favoring track and a
-  defender-favoring track.
+The sequential game controller now evaluates current-lap interactions and
+projects post-pit order/gaps for each joint-action leaf. It adds one next-lap
+explicit following/proximity adjustment for both pit and stay-out alternatives,
+plus independent background traffic/no-traffic branches for new stops. Already
+pending events are branched on the current lap and are not charged again on
+the next lap. Expected position is the weighted position across branch finish
+orders; expected time is weighted separately. Decision diagnostics retain every
+branch and projected rejoin position, neighbor, gap, and time adjustments.
 
-#### 5.6 Calculate the gap after a successful pass
+For example, a projected 1-second rejoin gap in the balanced profile contributes
+0.15 seconds of dirty-air loss, while 30% of 0.80 seconds contributes 0.24
+seconds of expected background delay: 0.39 seconds in total. Actual background
+delay is either zero or 0.80 seconds.
+
+This remains a one-lap traffic-time approximation. Clean-air Bellman values
+already include replacement-tire pace and warm-up. No future traffic-wear
+forecast, future-stop traffic rollout, pass probability, or passing-difficulty
+surcharge is added. Next-lap estimates assume GREEN continuation of a current
+GREEN lap; controllers do not inspect private scripted events. Fixed, reactive,
+and race-control-adaptive controllers retain their existing objectives and
+policies; only the sequential game controller values this risk explicitly.
+Single-car execution also supports the event lifecycle, while pre-race planning
+stays clean-air. All 262 tests pass, including 17 focused background-traffic tests.
+
+#### 5.5 Calculate pass eligibility and outcome — Complete
+
+Implemented as pure `assess_pass` / `passing_probability` functions and a
+separate seeded `PassingDirector`. No Attack action or driver-rating system
+is added: drivers have equal ratings, and pace remains Conserve/Normal/Push.
+
+Eligibility uses adjacent pairs in the start-of-lap classification, GREEN,
+enabled track interactions, neither car pitting, a starting gap at or below
+`attack_threshold_seconds` (default 0.5 seconds), and nonzero passing-opportunity
+quality. A car that catches from outside range becomes eligible next lap.
+Excluded pairs have zero probability, no score, no draw, and an exclusion reason.
+
+The simplified synthetic score is:
+
+```text
+effective difficulty = (overtaking difficulty + defending advantage
+                        + 1 - passing opportunity quality) / 3
+score = defender clean-air lap time - attacker clean-air lap time
+        + attacker close-range benefit - attacker dirty-air loss
+        - difficulty_weight_seconds * effective difficulty
+P(pass) = 1 / (1 + exp(-(score - score_threshold) / probability_scale))
+```
+
+The combined track difficulty replaces separate overlapping track bonuses.
+Clean-air lap times already include tire compound, effective wear, warm-up,
+car performance, and selected pace, so these are not added again. Background
+traffic delay, pit loss, and race-control time adjustments are excluded from
+passing ability. The probability is conditional on eligibility.
+
+`PassingParameters` defaults to DISABLED. DETERMINISTIC selects Pass only when
+score strictly exceeds the threshold; equality selects No Pass. STOCHASTIC
+uses the logistic probability and one local random draw per eligible pair.
+Defaults are threshold 0, scale 0.2, difficulty weight 0.5 seconds, and seed 0.
+These are transparent synthetic assumptions, not calibrated F1 measurements.
+At score offsets -0.4, 0, and +0.4, default probabilities are about 12%, 50%,
+and 88%. Sampling is stable in starting track order, resets reproducibly,
+and is independent of the background-traffic and race-control streams.
+
+The environment logs immutable `MultiCarLapResult.passing_outcomes`: pair IDs,
+starting gap, eligibility/exclusion, score components, probability, mode, seed,
+draw, and exactly one Pass/No Pass branch for eligible pairs. Draws and outcomes
+are not added to team observations. `applied_to_classification` is explicitly
+false in 5.5 diagnostic mode; 5.6 now applies isolated successes. Existing timing
+crossovers still change positions, even when a diagnostic says No Pass. Failed
+timing (5.7) and consistent three-car resolution (5.8) will connect the remaining
+selections to actual classification. The game controller does not yet
+use passing branches; full strategic integration remains assigned to 5.11.
+
+All 278 tests pass, including 16 focused passing tests covering the mapping,
+range boundaries, exclusions, tire/pace accounting, profile differences,
+positive-gap Pass, negative projected-gap No Pass, seeded full-race replay,
+stream independence, and unchanged physics/classification.
+
+#### 5.6 Calculate the gap after a successful pass — Complete
 
 - Store a representative primary overtake-point fraction for each track,
   such as `0.60` for a pass occurring 60 percent through the lap.
@@ -1554,24 +1631,128 @@ No passing outcome or new order-resolution rule is introduced.
 - Verify that an early pass permits more post-pass separation than an
   otherwise identical pass at the final corner.
 
-#### 5.7 Calculate the gap after a failed pass
+Implemented in `full_race/successful_pass.py` and the multi-car environment.
+Passing remains DISABLED by default. When enabled, an isolated selected Pass
+now changes actual lap timing, wear, cumulative time, and classification.
+`PassingParameters.apply_successful_passes=False` retains the 5.5 diagnostic
+behavior for comparison. There is no pass-back cooldown or new action.
 
-- Preserve the first-car/second-car order.
-- Begin with the ordinary projected gap:
-  `start_gap + second_car_lap_time - first_car_lap_time`.
-- Add dirty-air loss, failed-attack time loss, and any defensive disturbance
-  assigned to the two cars.
-- Increase effective tire wear and optionally add an energy or error cost.
-- If raw pace would make the gap negative even though the sampled branch says
-  `No Pass`, clamp it to a small positive minimum following gap. This
-  represents the second car being blocked rather than silently changing the
-  recorded order.
-- Prevent impossible repeated passes within one lap.
-- Retain pace-mode and dirty-air wear costs; the automatic proximity benefit
-  carries no separate wear charge.
+The current lap is split at `primary_overtake_point_fraction`. Pre-pass
+following uses the starting snapshot; post-pass following is evaluated for
+the former leader at `pass_exit_gap_seconds`. Clean pace, dirty-air loss,
+proximity gain, and any background delay are prorated across each portion.
+The later pre-pass arrival anchors the pass-completion clock, so neither car
+receives a time credit to catch the other. The former leader exits behind by
+the configured gap. These synchronization costs are logged explicitly as
+`passing_timing_adjustment`, rather than changing classification alone.
 
-#### 5.8 Resolve multiple-car interactions consistently
+The raw finishing gap is exit gap plus the former leader's remaining time
+minus the new leader's remaining time. If caught again before the finish, only
+a small positive minimum (0.01 seconds by default) preserves the one-pass-per-
+car-per-lap branch; the clamp cost is logged. This is not a large finishing-gap
+floor. Next-lap eligibility and probability are recalculated normally, including
+counterattacks against the same car. Wear uses weighted pre/post dirty-air
+strength, rounding total wear once. Physical age advances once, and background
+delay is charged once. `following_effect` retains the starting-snapshot estimate;
+actual pre/post effects are in the successful timing record, while the timing
+breakdown and wear increment contain the applied totals.
 
+Application is deliberately limited to one eligible pair with the third car
+outside following range of both participants and no projected third-car order
+conflict. Overlapping pairs and nearby third-car interactions remain unapplied
+with explicit deferred reasons until 5.8. Phase 5.7 now applies isolated No Pass timing; deferred three-car branches
+can still disagree with timing-based classification until 5.8.
+The game controller's full branch-aware valuation remains in 5.11.
+
+`passing_outcomes[*].successful_timing` logs the fraction, exit gap, pass clock,
+raw/final gaps, pre/post effects and times, synchronization/clamp losses, and
+wear. Applied successes set `applied_to_classification=True`. Proportional
+segment physics and fixed post-pass exposure at the exit gap are documented
+approximations, not corner-level simulation or calibrated telemetry.
+
+Run `python -m full_race.passing_examples` for seeded two-lap environment runs.
+With a 0.25-second starting gap and 0.20-second exit gap:
+
+| Pass point | New leader clean-air advantage | Finishing gap |
+| --- | ---: | ---: |
+| 50% | 0.20 s/lap | 0.360 s |
+| 60% | 0.20 s/lap | 0.328 s |
+| 90% | 0.20 s/lap | 0.232 s |
+| 50% | 0.80 s/lap | 0.660 s |
+| 60% | 0.80 s/lap | 0.568 s |
+| 90% | 0.80 s/lap | 0.292 s |
+
+A second 90% example has the former leader choose Push against Conserve on the
+next lap: counterpass probability 42.0%, seeded draw 0.103, successful pass back,
+and a 0.237-second new finishing gap. No cooldown is imposed. All 291 tests pass,
+including 13 focused successful-pass tests.
+
+#### 5.7 Calculate the gap after a failed pass — Complete
+
+Implemented in `full_race/failed_pass.py` and the shared isolated-pair resolution
+path. An eligible No Pass branch now preserves the leader/follower order:
+
+```text
+projected_gap = starting_gap + follower_lap_time - leader_lap_time
+raw_gap = projected_gap + failed_attack_time_loss
+finishing_gap = max(minimum_failed_pass_gap_seconds, raw_gap)
+blocking_delay = finishing_gap - raw_gap
+```
+
+The balanced profile charges a 0.10-second failed attempt and uses the existing
+0.15-second minimum failed-pass separation. Add the attempt and blocking losses
+only to the follower's `passing_timing_adjustment`. The leader's result is
+unchanged. Baseline lap times already include tire degradation, pace, dirty-air
+loss, automatic proximity benefit, and background delay; none are charged twice.
+Existing pace-mode and dirty-air wear remain unchanged, with no extra failure
+wear, energy cost, or defensive disturbance in this version. Each car advances
+one lap and its physical tire age once.
+
+Only eligible attempts selecting No Pass receive the loss. Outside-range,
+controlled-lap, pit-participant, and no-opportunity cases receive none. The same
+5.6 restrictions apply: exactly one eligible pair, a distant third car, and no
+projected third-car order conflict. Otherwise retain unapplied diagnostics with
+a deferred reason until 5.8. Set `PassingParameters.apply_failed_passes=False`
+for diagnostic comparison; set both application flags false to reproduce 5.5.
+Passing remains DISABLED by default. There is no cooldown: eligible cars can
+attempt again on the next lap.
+
+`PassingOutcome.failed_timing` logs projected gap, attempt loss, raw gap,
+blocking delay, and finishing gap. Applied failures set
+`applied_to_classification=True`; actual times and classification agree with
+the selected branch. Probability selects the outcome, not the gap. The
+strategic controller's full passing valuation remains assigned to 5.11.
+
+Actual environment runs from `python -m full_race.passing_examples` use seed 2
+and produce these eligible No Pass outcomes (draw 0.956):
+
+| Projected gap | Attempt loss | Blocking delay | Finishing gap |
+| ---: | ---: | ---: | ---: |
+| 0.400 s | 0.100 s | 0.000 s | 0.500 s |
+| 0.060 s | 0.100 s | 0.000 s | 0.160 s |
+| -0.300 s | 0.100 s | 0.350 s | 0.150 s |
+
+All 302 tests pass, including 11 focused failed-pass tests covering arithmetic,
+order, unchanged wear/leader timing, traffic accounting, exclusions, deferred
+three-car cases, diagnostic toggling, repeated attempts, and seeded replay.
+
+#### 5.8 Resolve multiple-car interactions consistently — Complete
+
+- Add a configurable defending time loss for an eligible failed passing
+  battle, alongside the existing attacker failed-attempt loss. Begin with
+  a synthetic balanced defending loss of 0.10 seconds. Both participants
+  can therefore lose time relative to an uninvolved Third Car.
+- Apply both battle losses before calculating the failed-pass gap:
+  `raw_gap = start_gap + (follower_time + attacker_loss)
+  - (leader_time + defending_loss)`. Then add only the blocking delay
+  needed to preserve the configured minimum separation. Count existing
+  pace, tire, following, and background effects once. Do not charge defending
+  loss to a car merely because another car is within range; require a
+  resolved eligible No Pass battle. Successful-pass timing remains the
+  explicit split-lap branch unless a separate success cost is justified.
+- Let uninvolved cars gain naturally through cumulative timing; do not add
+  a special bonus to the Third Car. Recalculate its gap and following context
+  as the fighting cars lose time. This adds time costs, not new wear costs.
 - Normally evaluate only adjacent cars; a car cannot attack through another
   car directly ahead of it.
 - Process interaction events in track order and update the ordering after
@@ -1583,6 +1764,60 @@ No passing outcome or new order-resolution rule is introduced.
   after all interactions are resolved.
 - Test three-car chains containing a successful pass, a failed pass, and a car
   that begins outside attack range.
+
+Implemented in `full_race/field_interactions.py`. When passing and track
+interactions are enabled on GREEN, the field now uses a shared split-lap
+boundary and resolves adjacent battles from front to back. Each car can enter
+one battle per lap, so three cars can have at most one resolved battle. A
+front battle takes priority; its participants cannot attack or defend again
+that lap. A suppressed overlapping attempt is logged as ALREADY_BATTLED and
+consumes no random draw. A success immediately updates adjacency; the remaining
+cars use that order for their post-event following exposure. No next-lap
+cooldown is imposed.
+
+Eligible failures add `failed_attack_time_loss` to the attacker and the new
+`defending_time_loss` to the defender (balanced synthetic defaults: 0.10 seconds
+each). Successful and ineligible pairs receive no defending loss. An unaffected
+Third Car gains naturally because the fighting cars are slower. There is no
+bonus or new battle-wear charge. Actual wear can change with post-event dirty
+air, and total wear is rounded once after combining both segment exposures.
+
+At the segment boundary and finish, projected on-track catches without a
+selected pass become logged obstruction delays, rather than automatic position
+changes. Passive separation uses the existing 0.01-second positive minimum;
+a resolved No Pass pair uses the configured 0.15-second finishing minimum.
+If a new leader catches the Third Car, delay both passing participants together
+where necessary to preserve their exit gap and prevent a second pass. Pit
+entrants keep their original transition and pit loss, and are excluded from
+on-track queues, so pit-cycle position changes remain possible. VSC/SC and
+disabled passing retain their prior execution paths.
+
+`MultiCarLapResult.interaction_timings` logs every non-pitting car's pre/post
+neighbor and following effects, total point adjustment, its point-obstruction
+component, finishing obstruction, and actual wear. These are authoritative
+records, not new opponent-private observations. `passing_timing_adjustment`
+contains the actual synchronization, battle, and obstruction time costs.
+`failed_timing.defending_loss` exposes the new loss. Its projected gap includes
+the updated segment context and point queuing, but excludes the explicit
+attacker-minus-defender battle costs; its blocking delay is the final minimum-
+gap clamp. Background delay is prorated and charged once.
+
+The shared segment boundary and constant post-segment following strength are
+synthetic approximations. This replaces the isolated-pair guards of 5.6/5.7;
+`PassingParameters.resolve_three_car_interactions=False` retains that legacy
+isolated behavior (including its attacker-only failure cost) for regression
+comparison. The default is true when passing is enabled; passing itself remains
+DISABLED by default. Full strategic payoff integration remains in 5.11.
+
+Run `python -m full_race.field_examples` for executable examples. In a failed
+front battle, both participants lose 0.100 seconds relative to a zero-battle-
+cost comparison, while the Third Car loses none and closes its leader gap from
+4.000 to 3.900 seconds. A front success updates Third Car's neighbor and blocks
+an overlapping attempt. A rear success can catch First Car but cannot pass
+through it in the same lap. Existing `passing_examples` now uses the current
+field model, so its failed-gap numbers supersede the historical 5.7 table.
+All 316 tests pass, including 14 focused field tests and a 40-scenario invariant
+sweep across gaps, pace differences, seeds, and passing-point fractions.
 
 #### 5.9 Log and reproduce probabilistic passing
 
@@ -1606,6 +1841,50 @@ No passing outcome or new order-resolution rule is introduced.
 - Perform sensitivity tests so conclusions do not depend on one arbitrary
   parameter set.
 
+#### 5.11 Complete the game-theory strategy controller
+
+Integrate the verified environment mechanics into a complete game-theory
+pit-strategy baseline before Phase 6 evaluates repeated races and Phase 7
+compares independent AI agents with it. Extend the existing Phase 3 sequential
+controller and Phase 5.4 traffic valuation rather than building a separate
+decision model. Historical telemetry calibration in 5.10 is not a prerequisite;
+documented synthetic track profiles are sufficient for this integration.
+
+- Recalculate the payoff table each lap from the team's permitted observation.
+  Use exact own-car effective wear and documented public estimates for rivals;
+  never read hidden opponent state, future incidents, or random outcomes.
+- Enumerate legal pit/stay-out and Conserve/Normal/Push alternatives, subject
+  to the configured pace modes and tire inventory. Keep the existing protocol:
+  pace choices are private and simultaneous, followed by sequential pit
+  commitments with the public reaction-time visibility rule. Specify opponent
+  pace beliefs and the pace-selection solution method before implementation;
+  backward induction alone does not resolve simultaneous hidden pace choices.
+- Evaluate joint actions using current tire state, authoritative lap physics,
+  pit loss, replacement-tire warm-up, public race-control information,
+  explicit-car following/proximity effects, background traffic, and the
+  successful/failed passing branches implemented in 5.5--5.9.
+- Weight stochastic branches to calculate expected finishing position and
+  expected race time separately. Select actions lexicographically: prefer
+  lower expected finishing position, then lower expected time, with stable
+  tie-breaking. Preserve the distinct shortest-time objective of the
+  independent race-control-adaptive baseline.
+- Retain the documented short-horizon traffic-time estimate and clean-air
+  Bellman continuation. Detailed future traffic-wear prediction is deferred;
+  accumulated wear and existing pace-mode wear mechanics remain included.
+  State the forecast horizon and assumptions explicitly and count each
+  timing or traffic cost once.
+- Log candidate actions, modeled rival responses, chance-branch probabilities,
+  expected positions and times, selected action, and its explanation so pit
+  timing, compound, and pace decisions can be compared with AI decisions.
+- Validate payoff arithmetic and action selection against independently
+  enumerated small games, including pit/stay-out tradeoffs, pace tradeoffs,
+  traffic risk, race-control changes, passing outcomes, and hidden commitments.
+
+Completion requires a legal, reproducible controller that actively evaluates
+pit and pace alternatives each lap, selects actions under the declared game
+and information rules, and exposes auditable payoff tables. Its output is the
+game-theory baseline used in Phases 6 and 7, with approximation limits recorded.
+
 #### Phase 5 completion gate
 
 Phase 5 is complete when a faster car can catch without automatically passing,
@@ -1613,7 +1892,10 @@ close following compromises pace and effective tire wear, the automatic
 proximity benefit combines consistently with dirty air and selected pace, track characteristics can favor either the
 following or leading car, successful and failed pass branches produce
 order-consistent end-of-lap gaps, multi-car ordering remains valid, failed
-attempts have consequences, and seeded pass outcomes are reproducible.
+attempts have consequences, and seeded pass outcomes are reproducible. The
+integrated 5.11 controller must also evaluate pit and pace alternatives through
+auditable payoff tables and select legal actions under its declared objective
+and information constraints.
 
 ### Phase 6: Stochastic evaluation
 
@@ -1643,6 +1925,8 @@ attempts have consequences, and seeded pass outcomes are reproducible.
 #### 6.5 Build the Monte Carlo runner
 
 - Run the same controller matchup across many seeds.
+- Evaluate the completed 5.11 game-theory baseline alongside fixed-plan and
+  rule-based controllers, using matched race seeds and shared configurations.
 - Execute matchups in both favorable and unfavorable starting orders.
 - Aggregate results without losing individual-race logs.
 
@@ -1702,6 +1986,12 @@ summary metrics match the underlying individual results.
 - Race agents against fixed-plan controllers.
 - Race agents against rule-based controllers.
 - Race agents against game-theory controllers.
+- Use the completed 5.11 game-theory pit-and-pace controller as the strategic
+  baseline, with the same observations, legal actions, environment settings,
+  and matched race seeds available to AI teams.
+- Compare pit timing, compound choices, pace selections, and responses to
+  traffic and race control alongside race results, using logged payoff
+  alternatives and AI decision explanations.
 - Rotate starting positions and car characteristics.
 
 #### 7.7 Evaluate reasoning and behavior

@@ -188,6 +188,66 @@ class SafetyCarParameters:
             raise ValueError("Safety Car compression fraction must be in [0, 1]")
 
 
+class PassingMode(str, Enum):
+    DISABLED = "DISABLED"
+    DETERMINISTIC = "DETERMINISTIC"
+    STOCHASTIC = "STOCHASTIC"
+
+
+@dataclass(frozen=True)
+class PassingParameters:
+    """Synthetic scoring, sampling, and branch/field application settings."""
+
+    mode: PassingMode = PassingMode.DISABLED
+    seed: int = 0
+    score_threshold: float = 0.0
+    probability_scale: float = 0.2
+    difficulty_weight_seconds: float = 0.5
+    apply_successful_passes: bool = True
+    apply_failed_passes: bool = True
+    resolve_three_car_interactions: bool = True
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.mode, PassingMode):
+            raise TypeError("passing mode must be PassingMode")
+        if not isinstance(self.apply_successful_passes, bool):
+            raise TypeError("apply_successful_passes must be boolean")
+        if not isinstance(self.apply_failed_passes, bool):
+            raise TypeError("apply_failed_passes must be boolean")
+        if not isinstance(self.resolve_three_car_interactions, bool):
+            raise TypeError("resolve_three_car_interactions must be boolean")
+        if isinstance(self.seed, bool) or not isinstance(self.seed, int):
+            raise TypeError("passing seed must be an integer")
+        if not all(math.isfinite(value) for value in (
+            self.score_threshold, self.probability_scale, self.difficulty_weight_seconds,
+        )):
+            raise ValueError("passing score parameters must be finite")
+        if self.probability_scale <= 0:
+            raise ValueError("passing probability scale must be positive")
+        if self.difficulty_weight_seconds < 0:
+            raise ValueError("passing difficulty weight must be non-negative")
+
+
+@dataclass(frozen=True)
+class BackgroundTrafficParameters:
+    """Synthetic unmodeled-car delay on the GREEN lap after a GREEN stop."""
+
+    enabled: bool = False
+    probability: float = 0.30
+    delay_seconds: float = 0.80
+    seed: int = 0
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.enabled, bool):
+            raise TypeError("enabled must be boolean")
+        if not math.isfinite(self.probability) or not 0 <= self.probability <= 1:
+            raise ValueError("traffic probability must be finite and between zero and one")
+        if not math.isfinite(self.delay_seconds) or self.delay_seconds < 0:
+            raise ValueError("traffic delay must be finite and non-negative")
+        if isinstance(self.seed, bool) or not isinstance(self.seed, int):
+            raise TypeError("traffic seed must be an integer")
+
+
 @dataclass(frozen=True)
 class TrackInteractionParameters:
     """Public circuit characteristics for later traffic and passing physics."""
@@ -200,12 +260,14 @@ class TrackInteractionParameters:
     maximum_dirty_air_wear_increase: float = 0.10
     attack_time_gain: float = 0.25
     failed_attack_time_loss: float = 0.10
+    defending_time_loss: float = 0.10
     overtaking_difficulty: float = 0.50
     defending_advantage: float = 0.20
     passing_opportunity_quality: float = 0.60
     primary_overtake_point_fraction: float = 0.60
     pass_exit_gap_seconds: float = 0.20
     minimum_failed_pass_gap_seconds: float = 0.15
+    minimum_successful_pass_gap_seconds: float = 0.01
 
     def __post_init__(self) -> None:
         if not isinstance(self.enabled, bool):
@@ -217,12 +279,14 @@ class TrackInteractionParameters:
             self.maximum_dirty_air_wear_increase,
             self.attack_time_gain,
             self.failed_attack_time_loss,
+            self.defending_time_loss,
             self.overtaking_difficulty,
             self.defending_advantage,
             self.passing_opportunity_quality,
             self.primary_overtake_point_fraction,
             self.pass_exit_gap_seconds,
             self.minimum_failed_pass_gap_seconds,
+            self.minimum_successful_pass_gap_seconds,
         )
         if not all(math.isfinite(value) for value in values):
             raise ValueError("track interaction parameters must be finite")
@@ -231,6 +295,7 @@ class TrackInteractionParameters:
         if not 0 < self.attack_threshold_seconds <= self.following_threshold_seconds:
             raise ValueError("attack threshold must be positive and within following range")
         nonnegative = (
+            self.defending_time_loss,
             self.maximum_dirty_air_time_loss,
             self.maximum_dirty_air_wear_increase,
             self.attack_time_gain,
@@ -250,6 +315,8 @@ class TrackInteractionParameters:
             raise ValueError("normalized track interaction parameters must be in [0, 1]")
         if self.minimum_failed_pass_gap_seconds <= 0:
             raise ValueError("minimum failed-pass gap must be positive")
+        if self.minimum_successful_pass_gap_seconds <= 0:
+            raise ValueError("minimum successful-pass gap must be positive")
 
     @classmethod
     def disabled(cls) -> "TrackInteractionParameters":
@@ -454,6 +521,11 @@ class FullRaceConfig:
         default_factory=TrackInteractionParameters.disabled
     )
 
+    background_traffic: BackgroundTrafficParameters = field(
+        default_factory=BackgroundTrafficParameters
+    )
+    passing: PassingParameters = field(default_factory=PassingParameters)
+
     def __post_init__(self) -> None:
         if not self.race_name.strip():
             raise ValueError("race_name must not be empty")
@@ -480,6 +552,10 @@ class FullRaceConfig:
             raise TypeError("race_control_seed must be an integer")
         if not isinstance(self.markov_race_control, MarkovRaceControlParameters):
             raise TypeError("markov_race_control must be MarkovRaceControlParameters")
+        if not isinstance(self.background_traffic, BackgroundTrafficParameters):
+            raise TypeError("background_traffic must be BackgroundTrafficParameters")
+        if not isinstance(self.passing, PassingParameters):
+            raise TypeError("passing must be PassingParameters")
         if not isinstance(self.track_interactions, TrackInteractionParameters):
             raise TypeError("track_interactions must be TrackInteractionParameters")
 

@@ -1,11 +1,12 @@
 """Authoritative lap-by-lap environment for one deterministic car."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from full_race.models import (
     CarPerformanceParameters,
     FullRaceConfig,
     RaceAction,
+    Pit,
     RaceControlState,
     RaceControlStatus,
     SelectStartingTire,
@@ -19,6 +20,9 @@ from full_race.interactions import FollowingEffect
 from full_race.race_control import RaceControlDirector
 from full_race.terminal import is_terminal, terminal_future_cost
 from full_race.transitions import transition
+from full_race.background_traffic import (
+    BackgroundTrafficDirector, TrafficEvent, TrafficForecast, traffic_forecast,
+)
 from models import TireCompound
 
 
@@ -33,6 +37,7 @@ class PublicRaceObservation:
     stops_completed: int
     finished: bool
     race_control: RaceControlStatus
+    pit_traffic_forecast: TrafficForecast = TrafficForecast()
 
 
 @dataclass(frozen=True)
@@ -47,6 +52,8 @@ class TeamRaceObservation:
     remaining_tire_sets: tuple[TireSet, ...]
     compounds_used: frozenset[TireCompound]
     legal_actions: tuple[RaceAction, ...]
+    pending_traffic_forecast: TrafficForecast = TrafficForecast()
+    last_background_traffic_loss: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -68,7 +75,11 @@ class EnvironmentLapRecord:
     cumulative_time: float
     resulting_state: StrategyState
     gap_compression_gain: float = 0.0
+    # Starting-snapshot estimate; an applied pass logs actual pre/post exposure
+    # in MultiCarLapResult.passing_outcomes[*].successful_timing.
     following_effect: FollowingEffect = FollowingEffect()
+    sampled_traffic: TrafficEvent | None = None
+    resolved_traffic: TrafficEvent | None = None
 
 
 @dataclass(frozen=True)
@@ -106,6 +117,8 @@ class FullRaceEnvironment:
         self._finished = False
         self._legal_finish: bool | None = None
         self._race_control = RaceControlDirector(config)
+        self._traffic = BackgroundTrafficDirector(config.background_traffic)
+        self._pending_traffic: TrafficEvent | None = None
 
     @property
     def has_started(self) -> bool:
@@ -136,6 +149,8 @@ class FullRaceEnvironment:
         self._finished = False
         self._legal_finish = None
         self._race_control.reset()
+        self._traffic.reset()
+        self._pending_traffic = None
         return self.observe()
 
     def public_observe(self) -> PublicRaceObservation:
@@ -151,6 +166,10 @@ class FullRaceEnvironment:
             stops_completed=state.stops_completed,
             finished=self._finished,
             race_control=self._race_control.status,
+            pit_traffic_forecast=traffic_forecast(
+                self.config.background_traffic, self._race_control.status.state,
+                state.lap, self.config.race_laps,
+            ),
         )
 
     def legal_actions(self) -> tuple[RaceAction, ...]:
@@ -169,6 +188,12 @@ class FullRaceEnvironment:
             remaining_tire_sets=state.remaining_tires.sets,
             compounds_used=state.compounds_used,
             legal_actions=self.legal_actions(),
+            last_background_traffic_loss=(
+                self._history[-1].time_breakdown.background_traffic_loss if self._history else 0.0
+            ),
+            pending_traffic_forecast=(
+                self._pending_traffic.forecast if self._pending_traffic else TrafficForecast()
+            ),
         )
 
     def step(self, action: RaceAction) -> EnvironmentStepResult:
@@ -186,6 +211,13 @@ class FullRaceEnvironment:
             self.car_performance,
             self._race_control.status,
         )
+        pending = self._pending_traffic
+        loss = pending.delay_on(self._race_control.status.state) if pending else 0.0
+        outcome = replace(outcome, lap_time=replace(
+            outcome.lap_time, background_traffic_loss=loss,
+        ))
+        forecast = self.public_observe().pit_traffic_forecast
+        sampled = self._traffic.sample(state.lap, forecast) if isinstance(action, Pit) else None
         lap_total = outcome.immediate_time
         cumulative_time = self._elapsed_time + lap_total
         record = EnvironmentLapRecord(
@@ -205,8 +237,11 @@ class FullRaceEnvironment:
             total_time=lap_total,
             cumulative_time=cumulative_time,
             resulting_state=outcome.next_state,
+            sampled_traffic=sampled,
+            resolved_traffic=pending,
         )
 
+        self._pending_traffic = sampled
         self._state = outcome.next_state
         self._elapsed_time = cumulative_time
         self._history.append(record)

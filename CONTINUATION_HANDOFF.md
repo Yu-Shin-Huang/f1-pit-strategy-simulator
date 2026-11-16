@@ -11,9 +11,9 @@ Copy this into the new chat:
 > Continue the F1 pit strategy simulator in this repository. First read
 > `CONTINUATION_HANDOFF.md`, `README.md`, and `NEXT_STEPS.md`. Inspect the git
 > status and existing tests before changing anything. Phases 1–4 are complete,
-> Phases 5.1–5.3 are implemented; the next planned task is Phase 5.4.
+> Phases 5.1–5.8 are implemented; the next planned task is Phase 5.9.
 > Preserve the modeling decisions and information boundaries documented in
-> those files. Propose Phase 5.4 before implementing it unless I explicitly ask
+> those files. Propose Phase 5.9 before implementing it unless I explicitly ask
 > you to implement it.
 
 ## Repository and current Git state
@@ -23,8 +23,8 @@ Copy this into the new chat:
 - Phases 5.1 and 5.2, laptop setup, and this handoff were committed in
   `f2f6a55 Complete phase 5.2 dirty-air interactions and laptop setup`.
   The user confirmed pushing that commit to GitHub.
-- Phase 5.4 is the next planned task. Earlier sections describing local work
-  record its implementation history; the commit above includes that work.
+- Phases 5.4--5.8 and the 5.11 roadmap addition are currently local changes.
+  Phase 5.9 is the next planned task; preserve pending implementation files.
 - Run `git status --short` when resuming and preserve any newer local changes.
 
 ## Setup on the new laptop
@@ -207,11 +207,159 @@ Whole-lap exposure applies on pit laps too. Disabled profiles, leaders, VSC,
 and Safety Car receive zero benefit. Future traffic/wear prediction is deferred;
 existing pace and accumulated-wear mechanics remain. All 245 tests pass.
 
-## Next task: Phase 5.4
+## Phase 5.4 — Complete locally
 
-Propose pit-exit traffic evaluation before implementation. Keep team choices
-limited to pit strategy and pace strategy; later passing models use pace mode
-and the automatic proximity benefit, without introducing an Attack action.
+Background cars are abstract probability events, distinct from the three
+explicitly simulated competitors. `BackgroundTrafficParameters` defaults to
+disabled; enabled synthetic defaults are 30% probability and a 0.8-second
+conditional delay. Use a separate configurable traffic seed. Every team sees
+`shared.pit_traffic_forecast` (also `own.public.pit_traffic_forecast`). The
+forecast is conditional on pitting on the current GREEN lap and the out-lap
+also being GREEN. It is neutral on controlled and final laps.
+
+Legal GREEN stops sample independent events after joint-action validation,
+in stable car-ID order. Events apply once on the following GREEN lap; a
+controlled out-lap cancels them. They add time, not wear. Background delay
+adds to explicit dirty-air loss; proximity gain remains subtracted. Teams
+see pending forecast probabilities only and their own experienced delay after
+the lap; hidden draws are confined to authoritative event logs. Both single-
+and multi-car environments support reset/replay and out-lap execution.
+
+The sequential game controller projects rejoin order/gaps for each leaf and
+adds one next-lap explicit traffic-time adjustment, including stay-out options.
+It branches on background events (including current pending risk), weights
+positions separately from times, and logs branch projections. The clean-air
+continuation already includes warm-up. Future traffic wear and later-stop
+traffic forecasting are deferred. GREEN continuation is an explicit forecast
+assumption; private race-control schedules remain hidden. Other baseline
+controllers do not newly optimize background risk. All 262 tests pass.
+
+## Phase 5.5 — Complete locally
+
+`full_race/passing.py` implements eligibility, an inspectable synthetic score,
+a numerically stable logistic probability, and deterministic/seeded branch
+selection. `FullRaceConfig.passing` defaults to `PassingParameters()` (DISABLED).
+Enable DETERMINISTIC or STOCHASTIC explicitly. Eligible cars are adjacent in
+the starting classification, within the 0.5-second default threshold, on GREEN,
+with enabled interactions and neither pitting. Zero passing opportunity also
+excludes attempts. Ineligible pairs consume no random draws.
+
+Driver ratings remain equal; the three track factors are collapsed into one
+mean difficulty. The score is relative clean-air lap time plus the follower's
+proximity gain minus its dirty-air loss minus weighted difficulty. Clean-air
+timing already includes tire wear, compound, warm-up, car performance, and pace.
+The logistic threshold is 0, scale 0.2, and difficulty weight 0.5 seconds by
+default. These values are synthetic. Deterministic selection requires score
+strictly above the threshold. Stochastic mode draws from a separate seeded
+passing stream. Reset and rejected-action behavior are reproducible.
+
+`MultiCarLapResult.passing_outcomes` retains eligibility, exclusion reason,
+pair, gap, score components, probability, mode/seed, draw, and selected branch.
+These are authoritative diagnostics, not team observations. Crucially,
+`applied_to_classification` was false in 5.5; 5.6 now applies isolated
+successful outcomes as described below. Existing timing crossovers can disagree with these diagnostics
+until 5.6--5.8 implement physical branch resolution. No new actions or wear
+costs are added. The payoff controller's passing integration remains in 5.11.
+All 278 tests pass, including 16 focused passing tests.
+
+## Phase 5.6 — Complete locally
+
+`full_race/successful_pass.py` applies isolated successes with proportional
+pre/post-pass timing and dirty-air wear. The later pre-pass arrival anchors
+pass completion, the former leader exits behind by `pass_exit_gap_seconds`,
+and post-pass timing determines the finishing gap. Timing synchronization
+and any 0.01-second minimum successful-gap clamp are logged in
+`LapTimeBreakdown.passing_timing_adjustment`. Cumulative times, lap records,
+wear, and classification remain consistent; age advances once and total wear
+is rounded once. Background delay is prorated and charged once.
+
+The snapshot `following_effect` is retained for inspection; actual segment
+following effects and timing are in `PassingOutcome.successful_timing`.
+Applied successes set `applied_to_classification=True`. Set
+`PassingParameters.apply_successful_passes=False` for 5.5 diagnostic-only
+comparison. Passing remains DISABLED by default.
+
+Only one eligible pair with a distant third car and no projected third-car
+order conflict is applied. Multiple eligible pairs or third-car following
+are deferred with explicit reasons until 5.8. Isolated No Pass timing is now implemented in 5.7. There is no cooldown: next-lap counterattacks are eligible normally.
+The score and random draw select a branch, never the finishing gap. Future
+payoff integration remains in 5.11.
+
+Run `python -m full_race.passing_examples`: with seed 4 and a 0.20-second
+clean-air advantage, passing at 50%, 60%, and 90% gives measured finishing gaps
+0.360, 0.328, and 0.232 seconds. A next-lap Push-versus-Conserve response in
+the 90% example successfully counterpasses with a 0.237-second new gap.
+All 291 tests pass, including 13 focused successful-pass tests.
+
+## Phase 5.7 — Complete locally
+
+`full_race/failed_pass.py` applies eligible isolated No Pass outcomes. The
+follower pays the configured failed-attack loss (balanced 0.10 seconds), plus
+any blocking delay required to keep the end gap at or above the existing
+0.15-second failed-pass minimum. These costs are added once to
+`passing_timing_adjustment`; the leader's timing and both cars' existing wear
+are unchanged. Baseline traffic, proximity, tire, and pace effects are not
+charged twice. There is no additional failure wear or cooldown.
+
+`PassingOutcome.failed_timing` records projected gap, attempt loss, raw gap,
+blocking delay, and final gap. Applied failures set
+`applied_to_classification=True`. The 5.6 isolated-pair guards now cover both
+branches; multiple eligible pairs, nearby third-car following, and third-car
+order conflicts remain deferred to 5.8. `apply_failed_passes=False` disables
+failure application for comparison; set both application flags false for
+5.5 diagnostic-only behavior. Passing remains DISABLED by default.
+
+Run `python -m full_race.passing_examples`. Seeded failed-pass examples turn
+projected gaps 0.400, 0.060, and -0.300 seconds into final gaps 0.500, 0.160,
+and 0.150 seconds. The last case includes 0.350 seconds of blocking delay.
+All 302 tests pass, including 11 focused failed-pass tests.
+
+## Phase 5.8 — Complete locally
+
+`full_race/field_interactions.py` replaces isolated-pair deferral with front-
+to-back resolution at a shared segment boundary for all non-pitting cars.
+One battle per car per lap gives at most one actual battle in the three-car
+field. A front battle suppresses overlapping attempts without extra draws;
+a success updates adjacency before computing all post-event following effects.
+Eligibility can resume normally next lap; there is no cooldown.
+
+A resolved failed attempt now slows both participants: balanced synthetic
+attacker and defending losses are each 0.10 seconds. Third Car gains through
+ordinary cumulative timing, not a bonus. Successes and ineligible pairs receive
+no defending loss. There is no additional battle-wear cost; following wear
+uses actual pre/post exposure and rounds once. Background delay is counted once.
+
+Projected catches without selected passes are blocked at the segment boundary
+and finish. Passive queues use the 0.01-second positive separation; failed pairs
+retain the 0.15-second minimum at the finish. A successful pair caught behind a
+third car is delayed together where necessary. Pit transitions remain separate
+and may change classification; controlled laps retain prior behavior.
+`interaction_timings` logs actual segment context, total point adjustment,
+point obstruction, final obstruction, and wear. Timing costs are in
+`passing_timing_adjustment`; failed diagnostics also log `defending_loss`.
+The projected failed gap now reflects segment/queue context and excludes the
+explicit attacker-minus-defender losses; final blocking is logged separately.
+
+`resolve_three_car_interactions=False` selects the legacy 5.6/5.7 isolated path
+for comparison, including the former attacker-only failure cost. Default true
+uses the new model when passing is enabled; passing remains DISABLED by default.
+Full strategic integration remains assigned to 5.11. Shared segment boundaries
+and fixed post-event following strength remain documented approximations.
+
+Run `python -m full_race.field_examples`: both front participants lose 0.100
+seconds while an unaffected Third Car closes from 4.000 to 3.900 seconds behind
+the leader. Front and rear success examples also show changed adjacency and
+no second simultaneous pass. The current passing_examples failed-gap outputs
+supersede the earlier historical 5.7 table. All 316 tests pass, including 14
+focused field tests and a 40-scenario field-invariant sweep.
+
+## Next task: Phase 5.9
+
+Propose complete passing logs/replay and deterministic expected-value support
+before implementation. Reuse the existing score, seeded stream, branch and
+field timing diagnostics; do not duplicate physics. Keep future traffic-wear
+prediction deferred, and preserve the later 5.11 full game-theory integration
+before baseline evaluation and AI-team comparison.
 
 ### Original Phase 5.2 design (implemented)
 
@@ -242,7 +390,7 @@ The discussion about overtaking goes beyond 5.2:
 - On a failed pass, preserve order and use at least the configured 0.15-second
   separation rather than an impossible 0.06-second gap.
 - If a pass happens partway through a lap, dirty-air exposure applies only to
-  the pre-pass portion; that split-lap calculation is deferred to Phase 5.6.
+  the pre-pass portion; that split-lap calculation is implemented for isolated successes in Phase 5.6.
 
 ## Modeling decisions that must be preserved
 
