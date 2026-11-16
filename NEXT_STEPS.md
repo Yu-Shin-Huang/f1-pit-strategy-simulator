@@ -1819,27 +1819,103 @@ field model, so its failed-gap numbers supersede the historical 5.7 table.
 All 316 tests pass, including 14 focused field tests and a 40-scenario invariant
 sweep across gaps, pace differences, seeds, and passing-point fractions.
 
-#### 5.9 Log and reproduce probabilistic passing
+#### 5.9 Verify and report passing probabilities and outcomes — Complete
 
-- Use seeded random draws.
-- Retain deterministic expected-value mode for optimization and testing.
-- Log the starting gap, input score, probability, random draw, branch result,
-  overtake-point fraction, timing adjustments, finishing order, and finishing
-  gap for explanation and exact reproduction.
-- Keep the probability conditional on being in passing range; do not generate
-  passes between cars that have not first closed the gap.
-- Leave large repeated-simulation distributions, win rates, and uncertainty
-  analysis to Phase 6; Phase 5 only needs one seeded race to be reproducible.
+The probability calculation was already implemented in 5.5. This focused phase
+adds inspection and verification without introducing another formula, changing
+physics, tuning parameters, or changing controller decisions.
 
-#### 5.10 Calibrate circuit difficulty
+- `validate_passing_probabilities(config, lap)` checks the existing logistic
+  mapping against the recorded score and threshold/scale, validates stochastic
+  draw bounds and branch selection, validates deterministic threshold selection,
+  and requires zero probability/no draw/no application for excluded pairs.
+- `format_passing_lap(config, lap)` prints race-control state, mode/seed, starting
+  order/gaps, eligibility/exclusion, score components, probability/draw/branch,
+  applied versus diagnostic status, pass-point and gap details, attack/defending
+  losses, point/final obstruction, actual wear, lap/cumulative time, and finishing
+  order/gaps. These are authoritative reports, not expanded team observations.
+- `verify_passing_replay(config, entries, starting_tires, history)` creates a
+  fresh environment and re-executes recorded joint actions. Every lap field
+  must match exactly, including random draws, branch outcomes, segment timing,
+  wear, classification, and filtered observations. The verifier distinguishes a
+  replayed prefix from a complete race and identifies the first mismatching lap
+  field. It does not re-run controllers or change the original environment.
+- Configuration, entrants, starting tires, and action history are passed in
+  memory. Persistent/versioned JSON replay-artifact export is deferred; this
+  phase does not claim cross-version serialization or controller-reasoning replay.
+- Existing deterministic threshold mode remains available for mechanism tests;
+  it is not a probability-weighted expected-value mode. Pure Pass/No Pass branch
+  evaluation and weighted payoff integration belong to 5.11. Monte Carlo
+  distributions remain in Phase 6.
 
-- Begin with transparent synthetic parameters.
-- Compare qualitative track profiles such as strong-DRS/low-difficulty and
-  high-dirty-air/high-difficulty circuits.
-- Later fit passing difficulty, DRS benefit, following loss, and dirty-air tire
-  wear from historical close-following and passing data.
-- Perform sensitivity tests so conclusions do not depend on one arbitrary
-  parameter set.
+Run `python -m full_race.passing_log_examples`. With synthetic defaults, one
+logged attempt has score -0.120833, P(pass)=35.339%, and draw 0.236048: applied
+Pass with a 0.328-second final gap. Its overlapping attempt is ALREADY_BATTLED
+with no draw. Another has score +0.366667, P(pass)=86.216%, and draw 0.956034:
+applied No Pass with both 0.100-second battle costs and a 0.150-second final
+gap. Both two-lap runs verify exactly. Logs separate point obstruction from
+final blocking so their costs are not confused.
+
+All 326 tests pass, including 10 focused reporting/replay tests for corruption
+detection, partial/full replay, diagnostic/disabled modes, deterministic versus
+stochastic selection, background traffic, controlled out-laps, and no live-state
+or random-stream mutation during reporting/verification.
+
+#### 5.10 Compare synthetic track profiles and sensitivity — Complete
+
+`full_race/passing_sensitivity.py` checks the existing suggested parameters;
+no scoring coefficients, physics, policies, or eligibility rules were changed.
+Historical fitting remains deferred until suitable data exists. Synthetic
+profile validation is sufficient to proceed to 5.11; this is not telemetry
+calibration.
+
+The user suggested 30--50% successful passes among attempts as a provisional
+race-design goal. The report labels this a reference band, not an established
+realism requirement, a per-attempt probability clamp, or an observed race rate.
+Only eligible attempts count: exclude NOT_ELIGIBLE and ALREADY_BATTLED. An
+aggregate expectation depends on the mix of gaps, pace/tire advantages, and
+tracks; observed rates require enough actual attempts in Phase 6.
+
+The report compares balanced, attacker-friendly, and defender-friendly profiles
+using identical synthetic cars/tires, Normal pace, a 0.25-second starting gap,
+and a 0.20-second clean-air advantage. It also explicitly defines a uniform
+reference grid: gaps 0.10/0.25/0.40 seconds crossed with advantages 0/0.20/0.40
+seconds per lap (nine eligible cases per profile). Results are means of
+probabilities, not sampled success frequencies:
+
+| Profile | Baseline P(pass) | Reference-grid expected rate |
+| --- | ---: | ---: |
+| Balanced | 35.3% | 37.4% |
+| Attacker-friendly | 68.9% | 66.1% |
+| Defender-friendly | 9.0% | 11.2% |
+
+The equal-weight mean across all 27 cases is 38.2%, but the illustrative weights
+are not a claim about actual race exposure. No tuning was performed to make
+this grid enter the desired band. Individual probabilities can appropriately
+be above or below 30--50%.
+
+One-factor sweeps cover starting gap, clean-air advantage, overtaking difficulty
+(with other track factors fixed), and logistic scale. Executed timing sweeps
+cover passing point and equal attacker/defender battle losses. Greater pace
+advantage raises probability; greater difficulty lowers it. Larger logistic
+scale moves probabilities toward 50%, raising below-half probabilities and
+lowering above-half ones. Passing point and battle losses affect timing, not
+passing probability, in the current model. Eligibility introduces an explicit
+boundary jump: baseline P is 26.1% at 0.5 seconds and zero just outside range.
+This behavior is reported, not silently changed.
+
+Matched seeds 4, 2, and 31 compare actual outcomes and gaps on all profiles
+(including both success and failure on each). Every two-lap executed example
+is exactly replay-verified. The same first draw across profiles makes it clear
+that a sampled failure alone does not imply a harder track. The uninvolved
+Third Car gains naturally as equal battle losses increase.
+
+Run `python -m full_race.passing_sensitivity`. All 335 tests pass, including
+nine focused tests for directionality, unchanged defaults, no probability
+clamping, explicit grid weighting, excluded-case denominators, matched draws,
+replay agreement, passing-point separation, and both-car battle costs.
+Large repeated-race evaluation remains in Phase 6; pure branch evaluation and
+full strategic action selection remain in 5.11.
 
 #### 5.11 Complete the game-theory strategy controller
 
@@ -1863,6 +1939,10 @@ documented synthetic track profiles are sufficient for this integration.
   pit loss, replacement-tire warm-up, public race-control information,
   explicit-car following/proximity effects, background traffic, and the
   successful/failed passing branches implemented in 5.5--5.9.
+- Add a pure branch evaluator that reuses the field resolver for Pass/No Pass
+  timing and overlapping-battle priority without consuming the live random
+  stream. This probability-weighted evaluation is distinct from the existing
+  deterministic score-threshold sampling mode.
 - Weight stochastic branches to calculate expected finishing position and
   expected race time separately. Select actions lexicographically: prefer
   lower expected finishing position, then lower expected time, with stable

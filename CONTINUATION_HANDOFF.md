@@ -11,9 +11,9 @@ Copy this into the new chat:
 > Continue the F1 pit strategy simulator in this repository. First read
 > `CONTINUATION_HANDOFF.md`, `README.md`, and `NEXT_STEPS.md`. Inspect the git
 > status and existing tests before changing anything. Phases 1–4 are complete,
-> Phases 5.1–5.8 are implemented; the next planned task is Phase 5.9.
+> Phases 5.1–5.10 are implemented; the next planned task is Phase 5.11.
 > Preserve the modeling decisions and information boundaries documented in
-> those files. Propose Phase 5.9 before implementing it unless I explicitly ask
+> those files. Propose Phase 5.11 before implementing it unless I explicitly ask
 > you to implement it.
 
 ## Repository and current Git state
@@ -23,8 +23,8 @@ Copy this into the new chat:
 - Phases 5.1 and 5.2, laptop setup, and this handoff were committed in
   `f2f6a55 Complete phase 5.2 dirty-air interactions and laptop setup`.
   The user confirmed pushing that commit to GitHub.
-- Phases 5.4--5.8 and the 5.11 roadmap addition are currently local changes.
-  Phase 5.9 is the next planned task; preserve pending implementation files.
+- Phases 5.4--5.8 were pushed in commit `2e1f7fe`; Phases 5.9--5.10 are local.
+  Phase 5.11 is the next planned task; preserve pending implementation files.
 - Run `git status --short` when resuming and preserve any newer local changes.
 
 ## Setup on the new laptop
@@ -353,13 +353,68 @@ no second simultaneous pass. The current passing_examples failed-gap outputs
 supersede the earlier historical 5.7 table. All 316 tests pass, including 14
 focused field tests and a 40-scenario field-invariant sweep.
 
-## Next task: Phase 5.9
+## Phase 5.9 — Complete locally
 
-Propose complete passing logs/replay and deterministic expected-value support
-before implementation. Reuse the existing score, seeded stream, branch and
-field timing diagnostics; do not duplicate physics. Keep future traffic-wear
-prediction deferred, and preserve the later 5.11 full game-theory integration
-before baseline evaluation and AI-team comparison.
+This phase verifies and reports the probability model already implemented in
+5.5; it does not add a new mapping or change physics/controller decisions.
+`full_race/passing_report.py` provides:
+
+- `validate_passing_probabilities`: audits recorded score-to-probability mapping,
+  stochastic draw/branch agreement, deterministic threshold decisions, and
+  excluded-pair zero probability/no draw.
+- `format_passing_lap`: readable authoritative logs of score, probability, draw,
+  branch, application status, exclusion, segment/battle/obstruction costs, wear,
+  actual times, and finishing order/gaps. Teams do not receive extra observations.
+- `verify_passing_replay`: fresh-environment replay of recorded joint actions,
+  comparing every lap field exactly. Inputs are config, entrants, starting tires,
+  and in-memory history. It distinguishes a verified prefix from a full race.
+  It does not replay controller reasoning, mutate the original environment, or
+  provide persistent/versioned JSON artifact export.
+
+Run `python -m full_race.passing_log_examples`. Success example: score -0.120833,
+P(pass)=35.339%, draw 0.236048, applied Pass, final gap 0.328 seconds. Failure
+example: score +0.366667, P(pass)=86.216%, draw 0.956034, applied No Pass,
+final gap 0.150 seconds. Both two-lap executions replay exactly. Suppressed
+attempts consume no draw; point obstruction and final blocking are shown
+separately. All 326 tests pass, including 10 focused report/replay tests.
+
+Deterministic threshold mode is not expected-value evaluation. Pure weighted
+branch evaluation is explicitly assigned to 5.11; large distributions remain
+in Phase 6.
+
+## Phase 5.10 — Complete locally
+
+Run `python -m full_race.passing_sensitivity` to compare suggested synthetic
+profiles and one-factor sweeps. No physics, probabilities, or coefficients
+were retuned. Historical fitting remains deferred; this validates synthetic
+behavior, not telemetry calibration.
+
+The user's proposed 30--50% success rate is a provisional design reference
+for eligible attempts, not a per-attempt clamp or a realism guarantee. The
+explicit reference grid uses three gaps (0.10/0.25/0.40 seconds) and three
+advantages (0/0.20/0.40 seconds/lap), equally weighted. Expected means are
+37.4% balanced, 66.1% attacker-friendly, and 11.2% defender-friendly; their
+uniform combined mean is 38.2%. These are mean probabilities, not observed
+race success. Other scenario weights change the result; do not fit to this
+small grid. Phase 6 will assess sampled rates, excluding ineligible and
+suppressed attempts from the denominator.
+
+Sweeps cover gap, pace advantage, difficulty, scale, passing point, and equal
+battle losses. Reported caveats include the eligibility discontinuity beyond
+0.5 seconds and scale moving probabilities toward 50% rather than always
+raising them. Matched seeds 4/2/31 yield comparable full replay-verified
+executions, with both successful and failed outcomes on every profile.
+All 335 tests pass, including nine focused sensitivity tests.
+
+## Next task: Phase 5.11
+
+Propose complete game-theory pit/pace integration before implementing. Include
+pure branch evaluation reusing field physics, independently weighted expected
+positions/times, simultaneous private pace choices and sequential visible pit
+commitments, audit logs, and small-game verification. Specify opponent pace
+beliefs and the simultaneous-choice solution before coding. Future traffic-wear
+prediction remains deferred. This baseline must precede Phase 6 evaluation and
+Phase 7 AI-team comparison.
 
 ### Original Phase 5.2 design (implemented)
 

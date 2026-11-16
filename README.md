@@ -844,6 +844,66 @@ while Third Car closes from 4.000 to 3.900 seconds behind the leader. Other
 examples show a front pass changing Third Car's neighbor and a rear pass
 catching First Car without granting a second pass that lap.
 
+### Passing probability logs and replay (Phase 5.9)
+
+The probability formula remains the existing 5.5 logistic mapping. Inspect it
+and verify actual executions with:
+
+```bash
+python -m full_race.passing_log_examples
+python -m unittest tests.test_full_race_passing_report
+```
+
+`full_race.passing_report.format_passing_lap(config, lap)` prints score components,
+logistic settings, probability, draw, eligibility/exclusion, applied/diagnostic
+branch, segment/battle/obstruction losses, actual times/wear, and finishing
+order/gaps. Deterministic mode explicitly labels the probability as a logistic
+reference: its branch is chosen by a score threshold, not a draw. These are
+inspection logs, not additional team observations.
+
+`validate_passing_probabilities(config, lap)` checks the probability and selection
+rules without drawing random numbers. `verify_passing_replay(config, entries,
+starting_tires, history)` reconstructs a fresh environment and re-executes
+recorded joint actions, requiring every lap field to match exactly. Its result
+distinguishes partial-prefix verification from a complete race. The source
+simulation and random streams are untouched. This in-memory verifier does not
+re-run controllers or export a persistent/versioned JSON replay artifact.
+
+The examples include a 35.339% probability with draw 0.236048 selecting Pass,
+and an 86.216% probability with draw 0.956034 selecting No Pass. Both two-lap
+races replay exactly. A high probability is not a guaranteed pass. Pure weighted
+branch evaluation remains in 5.11, separate from deterministic threshold mode;
+Monte Carlo distributions remain in Phase 6.
+
+### Synthetic profile validation (Phase 5.10)
+
+```bash
+python -m full_race.passing_sensitivity
+python -m unittest tests.test_full_race_passing_sensitivity
+```
+
+This compares our suggested parameters without retuning them. For identical
+tires/Normal pace, a 0.25-second gap and a 0.20-second clean-air advantage,
+passing probabilities are 35.3% balanced, 68.9% attacker-friendly, and 9.0%
+defender-friendly. One-factor sweeps inspect gap, pace advantage, difficulty,
+and logistic scale. Executed timing examples vary the passing point and equal
+attacker/defender losses, with matched seeds and exact replay verification.
+
+A 30--50% overall passing-success band is a provisional user design goal for
+eligible attempts, not an individual probability limit or a calibrated realism
+claim. On an explicitly uniform synthetic grid of three gaps and three pace
+advantages, mean probabilities are 37.4%, 66.1%, and 11.2% for the three profiles;
+the equal-weight combined mean is 38.2%. These are expected fractions for those
+weights, not observed race rates. Different race exposure changes the result.
+NOT_ELIGIBLE/ALREADY_BATTLED cases are excluded from the attempt denominator.
+No tuning was performed to enter the band; Phase 6 will evaluate actual rates.
+
+The report highlights model limits: eligibility creates a probability jump
+just outside 0.5 seconds, scale moves probabilities toward 50%, and passing
+point/battle losses currently affect timing rather than probability. Historical
+telemetry fitting remains deferred. The next step is the 5.11 complete
+strategic controller, not a new probability formula.
+
 ## 11. Uncertainty and team knowledge
 
 Pre-race planning uses estimated fixed parameters. The eventual stochastic

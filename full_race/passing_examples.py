@@ -15,7 +15,7 @@ from full_race.multi_car_environment import CarEntry, MultiCarRaceEnvironment
 from models import TireCompound
 
 
-def run_example(fraction: float, advantage: float, counterattack: bool = False, seed: int = 4):
+def create_example_environment(fraction: float, advantage: float, seed: int = 4):
     config = FullRaceConfig(
         race_name="Synthetic pass-gap example", race_laps=2,
         track_base_time=100.0, pit_loss=5.0, lap_1_fuel_time_loss=0.0,
@@ -33,6 +33,12 @@ def run_example(fraction: float, advantage: float, counterattack: bool = False, 
     )
     env = MultiCarRaceEnvironment(config, entries)
     env.reset({car.car_id: SelectStartingTire(TireCompound.HARD.value) for car in entries})
+    return env
+
+
+def run_example(fraction: float, advantage: float, counterattack: bool = False, seed: int = 4):
+    env = create_example_environment(fraction, advantage, seed)
+    entries = env.entries
     initial = env.step({car.car_id: StayOut() for car in entries})
     actions = {car.car_id: StayOut() for car in entries}
     if counterattack:
