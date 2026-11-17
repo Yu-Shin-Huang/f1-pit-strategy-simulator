@@ -108,6 +108,10 @@ class RaceControlContinuationSolver:
         self._chance_cache[key] = value
         return value
 
+    def remaining_after_lap(self, state: StrategyState, status: RaceControlStatus) -> float:
+        """Public continuation value after a resolved lap, using public beliefs only."""
+        return self._after_current_lap(state, status)
+
     def _after_current_lap(
         self,
         state: StrategyState,

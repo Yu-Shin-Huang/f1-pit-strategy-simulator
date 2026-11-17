@@ -30,6 +30,7 @@ from full_race.passing import FieldCarTiming, PassBranch, PassingDirector, Passi
 from full_race.successful_pass import resolve_successful_pass
 from full_race.failed_pass import resolve_failed_pass
 from full_race.field_interactions import resolve_field_interactions
+from full_race.field_timing import compressed_safety_car_times
 from full_race.background_traffic import (
     BackgroundTrafficDirector, TrafficEvent, TrafficForecast, traffic_forecast,
 )
@@ -490,21 +491,14 @@ class MultiCarRaceEnvironment:
         """Compress provisional post-pit gaps without changing that order."""
         provisional = self._calculate_classification(previous_order)
         ordered = provisional.ordered_cars
-        leader_time = ordered[0].cumulative_elapsed_time
-        parameters = self.config.safety_car_parameters
+        compressed = compressed_safety_car_times(
+            self.config, {car.car_id: car.cumulative_elapsed_time for car in ordered},
+            tuple(car.car_id for car in ordered), ending_this_lap,
+        )
         adjusted: dict[str, CarRuntimeState] = {}
         for car in ordered:
-            target_gap = (car.position - 1) * parameters.queue_gap
-            if ending_this_lap:
-                new_gap = target_gap
-            else:
-                excess = max(0.0, car.gap_to_leader - target_gap)
-                new_gap = (
-                    target_gap
-                    + excess * parameters.compression_remaining_fraction
-                )
             runtime = self._runtimes[car.car_id]
-            new_elapsed = leader_time + new_gap
+            new_elapsed = compressed[car.car_id]
             compression_gain = runtime.elapsed_time - new_elapsed
             old_record = runtime.lap_history[-1]
             new_record = replace(

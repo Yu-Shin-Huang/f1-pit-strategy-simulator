@@ -884,7 +884,7 @@ python -m unittest tests.test_full_race_passing_sensitivity
 
 This compares our suggested parameters without retuning them. For identical
 tires/Normal pace, a 0.25-second gap and a 0.20-second clean-air advantage,
-passing probabilities are 35.3% balanced, 68.9% attacker-friendly, and 9.0%
+passing probabilities are 35.3% balanced, 68.9% attacker-friendly, and 19.9%
 defender-friendly. One-factor sweeps inspect gap, pace advantage, difficulty,
 and logistic scale. Executed timing examples vary the passing point and equal
 attacker/defender losses, with matched seeds and exact replay verification.
@@ -892,17 +892,88 @@ attacker/defender losses, with matched seeds and exact replay verification.
 A 30--50% overall passing-success band is a provisional user design goal for
 eligible attempts, not an individual probability limit or a calibrated realism
 claim. On an explicitly uniform synthetic grid of three gaps and three pace
-advantages, mean probabilities are 37.4%, 66.1%, and 11.2% for the three profiles;
-the equal-weight combined mean is 38.2%. These are expected fractions for those
+advantages, mean probabilities are 37.4%, 66.1%, and 22.9% for the three profiles;
+the equal-weight combined mean is 42.1%. These are expected fractions for those
 weights, not observed race rates. Different race exposure changes the result.
 NOT_ELIGIBLE/ALREADY_BATTLED cases are excluded from the attempt denominator.
-No tuning was performed to enter the band; Phase 6 will evaluate actual rates.
+The defender-friendly baseline was adjusted to about 20% at the user's request; Phase 6 will evaluate actual rates.
 
 The report highlights model limits: eligibility creates a probability jump
 just outside 0.5 seconds, scale moves probabilities toward 50%, and passing
 point/battle losses currently affect timing rather than probability. Historical
 telemetry fitting remains deferred. The next step is the 5.11 complete
 strategic controller, not a new probability formula.
+
+### Independent game-theory team decisions (Phase 5.11)
+
+```bash
+python -m full_race.game_team_examples
+python -m full_race --three-car-game
+python -m unittest tests.test_full_race_game_team
+```
+
+`GameTheoryTeamController` is instantiated separately for each team. Every lap,
+each team selects the smallest `(expected finishing position, expected total
+race time)` cost: position takes priority, time breaks a tie. The environment
+receives the selected actions, validates them, resolves physics and chance,
+and publishes the resulting next-lap order, gaps, and filtered observations.
+It does not choose the teams' actions.
+
+Each team compares enabled pace modes privately against a declared rival-pace
+belief (Normal by default), then evaluates legal pit alternatives with visible
+sequential commitments and modeled later responses. Unseen earlier commitments
+use an independent legal DP-action belief. Modeled rivals cannot see actual
+private pace or wear; their decision policy uses public-only state estimates.
+Own state/performance are exact for own payoffs; rivals use public stint-based
+Normal-wear and neutral-performance estimates. This is a belief-based best
+response baseline, not a full Nash-equilibrium claim. Existing independent
+race-control-adaptive controllers retain their shortest-time objective.
+
+`JointActionEvaluator` enumerates Pass/No Pass and background traffic outcomes
+without random draws or access to live race state. It reuses authoritative
+transitions, field physics, and shared SC compression. Expected positions are
+weighted across branch classifications, not obtained by sorting expected times.
+The forecast uses one current lap, one next-lap traffic-time adjustment, and
+existing clean-air/public-belief race-control continuation. Current wear is
+included; future traffic wear, repeated future battles, and a full future
+race-control position distribution are not rolled out. No private schedule or
+future draw is used. Forecast branch records are unsampled predictions, not
+actual passing logs.
+
+`team.payoff_history` exposes both stages, own state and rival estimates,
+assumed hidden actions, visible commitments, candidates, modeled responses,
+branch probabilities and selected action. `format_team_payoffs(team)` prints
+the tables. The eight-lap example enables all pace modes, traffic/passing,
+and a VSC; three teams finish legally after independently pitting on lap 4,
+with gaps 1.333 and 2.219 seconds. The 61-lap CLI scenario retains its original
+Normal-only, interaction-disabled configuration. The legacy
+`SequentialGameTheoryController` remains available for Phase 3 comparisons.
+
+### Phase 5.12 completion gate
+
+```bash
+python -m full_race --validate-phase-5
+python -m unittest tests.test_full_race_phase_five_validation
+```
+
+The executable gate runs seven complete scenarios, including GREEN, VSC, Safety
+Car, hidden/visible commitments, defender-friendly interactions, pace tradeoffs,
+and the existing 61-lap default regression. First runs total 97 laps and 582
+team decision stages. Each race and payoff history must repeat exactly with
+fresh team instances; executed joint actions also undergo independent replay.
+
+Checks cover legal finishes/actions, minimum expected-cost selection, weighted
+payoff/probability arithmetic, public-state estimates and commitment visibility,
+actual execution, consistent timing/order/gaps, and battle limits. Separate
+physics probes check successful/failed passing, natural Third Car gains,
+overlapping-attempt suppression, and catching without automatic passing.
+Deliberately corrupted evidence is tested to ensure the gate rejects errors.
+
+The report prints scenario counts, action alternatives, chance branches,
+selected paces, final order/gaps, and replay verification. The team objective
+remains `(expected finishing position, expected total race time)`. This checks
+the declared finite-horizon baseline; race distributions and performance
+comparisons remain in Phase 6.
 
 ## 11. Uncertainty and team knowledge
 

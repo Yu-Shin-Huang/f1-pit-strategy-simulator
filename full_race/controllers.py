@@ -6,6 +6,7 @@ from typing import Protocol, runtime_checkable
 
 from full_race.background_traffic import TrafficForecast, traffic_forecast
 from full_race.interactions import calculate_following_effect
+from full_race.game_evaluation import JointForecastBranch
 from full_race.environment import TeamRaceObservation
 from full_race.models import (
     CarPerformanceParameters,
@@ -229,6 +230,7 @@ class PredictedGameOutcome:
     chosen_actions: tuple[tuple[str, RaceAction], ...]
     expected_positions: tuple[tuple[str, float], ...] = ()
     traffic_branches: tuple[TrafficPayoffBranch, ...] = ()
+    joint_branches: tuple[JointForecastBranch, ...] = ()
 
     @classmethod
     def from_times_and_actions(

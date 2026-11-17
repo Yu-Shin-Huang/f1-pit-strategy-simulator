@@ -5,9 +5,9 @@ import argparse
 from full_race.controllers import (
     FixedPlanRaceController,
     MultiCarRaceRunner,
-    SequentialGameTheoryController,
     format_controlled_race_result,
 )
+from full_race.game_team import GameTheoryTeamController
 from full_race.multi_car_environment import CarEntry, MultiCarRaceEnvironment
 from full_race.optimizer import FullRaceOptimizer
 from full_race.plan import (
@@ -80,6 +80,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="run the fixed scripted race-control Phase 4 completion gate",
     )
     ranking.add_argument(
+        "--validate-phase-5",
+        action="store_true",
+        help="run the executable Phase 5.12 traffic, passing, and team-decision completion gate",
+    )
+    ranking.add_argument(
         "--three-car-fixed",
         action="store_true",
         help="run three conditional Bellman plans as fixed controllers",
@@ -87,13 +92,17 @@ def build_parser() -> argparse.ArgumentParser:
     ranking.add_argument(
         "--three-car-game",
         action="store_true",
-        help="run three sequential game-theory controllers",
+        help="run three independent game-theory pit-and-pace teams",
     )
     return parser
 
 
 def main() -> None:
     args = build_parser().parse_args()
+    if args.validate_phase_5:
+        from full_race.phase_five_validation import format_phase_five_completion, validate_phase_five_completion
+        print(format_phase_five_completion(validate_phase_five_completion()))
+        return
     if args.validate_phase_4:
         print(format_phase_four_validation(validate_phase_four_scenarios()))
         return
@@ -129,7 +138,7 @@ def main() -> None:
             environment,
             tuple(
                 (
-                    SequentialGameTheoryController(
+                    GameTheoryTeamController(
                         entry.car_id, scenario.config, plan
                     )
                     if args.three_car_game

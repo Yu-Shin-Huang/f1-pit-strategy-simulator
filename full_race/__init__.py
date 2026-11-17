@@ -60,7 +60,16 @@ from .plan_execution import (
     validate_phase_two_completion,
 )
 
+from .game_team import GameTheoryTeamController, TeamPayoffAnalysis, format_team_payoffs
+from .game_evaluation import JointActionEvaluator, JointPayoff, JointForecastBranch
+
 __all__ = [
+    "GameTheoryTeamController",
+    "TeamPayoffAnalysis",
+    "format_team_payoffs",
+    "JointActionEvaluator",
+    "JointPayoff",
+    "JointForecastBranch",
     "BackgroundTrafficParameters",
     "PassingMode",
     "PassingParameters",

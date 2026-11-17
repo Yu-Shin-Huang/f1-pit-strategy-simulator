@@ -344,7 +344,8 @@ class TrackInteractionParameters:
         return cls(
             enabled=True,
             following_threshold_seconds=2.5,
-            maximum_dirty_air_time_loss=0.45,
+            # About 20% P(pass) at gap=.25 s and clean-air advantage=.20 s/lap.
+            maximum_dirty_air_time_loss=0.245,
             maximum_dirty_air_wear_increase=0.15,
             attack_time_gain=0.15,
             overtaking_difficulty=0.80,

@@ -18,6 +18,7 @@ class PassingSensitivityTests(unittest.TestCase):
 
     def test_profile_comparison_matches_authoritative_execution_and_matched_draws(self):
         pure = {label: evaluate_probability(track, self.parameters) for label, track in PROFILES}
+        self.assertAlmostEqual(pure['Defender-friendly'].probability, .20, delta=.005)
         self.assertGreater(pure['Attacker-friendly'].probability, pure['Balanced'].probability)
         self.assertGreater(pure['Balanced'].probability, pure['Defender-friendly'].probability)
         for seed in (2, 4, 31):
@@ -115,7 +116,7 @@ class PassingSensitivityTests(unittest.TestCase):
         second = format_sensitivity_report()
         self.assertEqual(first, second)
         self.assertIn('not observed race success rates', first)
-        self.assertIn('No tuning to this small grid', first)
+        self.assertIn('No automatic tuning to this small grid', first)
         self.assertIn('ALREADY_BATTLED', first)
         self.assertEqual((self.track, self.parameters), before)
         self.assertEqual(TrackInteractionParameters.balanced(), self.track)

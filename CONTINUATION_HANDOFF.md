@@ -11,9 +11,9 @@ Copy this into the new chat:
 > Continue the F1 pit strategy simulator in this repository. First read
 > `CONTINUATION_HANDOFF.md`, `README.md`, and `NEXT_STEPS.md`. Inspect the git
 > status and existing tests before changing anything. Phases 1–4 are complete,
-> Phases 5.1–5.10 are implemented; the next planned task is Phase 5.11.
+> Phases 1–5 are implemented; the next planned task is Phase 6.1.
 > Preserve the modeling decisions and information boundaries documented in
-> those files. Propose Phase 5.11 before implementing it unless I explicitly ask
+> those files. Propose Phase 6.1 before implementing it unless I explicitly ask
 > you to implement it.
 
 ## Repository and current Git state
@@ -23,8 +23,9 @@ Copy this into the new chat:
 - Phases 5.1 and 5.2, laptop setup, and this handoff were committed in
   `f2f6a55 Complete phase 5.2 dirty-air interactions and laptop setup`.
   The user confirmed pushing that commit to GitHub.
-- Phases 5.4--5.8 were pushed in commit `2e1f7fe`; Phases 5.9--5.10 are local.
-  Phase 5.11 is the next planned task; preserve pending implementation files.
+- Phases 5.4--5.8 were pushed in commit `2e1f7fe`; Phases 5.9--5.10 were pushed in `d132360`; the defender-friendly adjustment
+  and Phases 5.11--5.12 are local.
+  Phase 6.1 is the next planned task; preserve pending implementation files.
 - Run `git status --short` when resuming and preserve any newer local changes.
 
 ## Setup on the new laptop
@@ -385,16 +386,16 @@ in Phase 6.
 ## Phase 5.10 — Complete locally
 
 Run `python -m full_race.passing_sensitivity` to compare suggested synthetic
-profiles and one-factor sweeps. No physics, probabilities, or coefficients
-were retuned. Historical fitting remains deferred; this validates synthetic
+profiles and one-factor sweeps. The report itself does not retune parameters. A subsequent user-requested
+profile adjustment targets about 20% defender-friendly baseline probability. Historical fitting remains deferred; this validates synthetic
 behavior, not telemetry calibration.
 
 The user's proposed 30--50% success rate is a provisional design reference
 for eligible attempts, not a per-attempt clamp or a realism guarantee. The
 explicit reference grid uses three gaps (0.10/0.25/0.40 seconds) and three
 advantages (0/0.20/0.40 seconds/lap), equally weighted. Expected means are
-37.4% balanced, 66.1% attacker-friendly, and 11.2% defender-friendly; their
-uniform combined mean is 38.2%. These are mean probabilities, not observed
+37.4% balanced, 66.1% attacker-friendly, and 22.9% defender-friendly; their
+uniform combined mean is 42.1%. These are mean probabilities, not observed
 race success. Other scenario weights change the result; do not fit to this
 small grid. Phase 6 will assess sampled rates, excluding ineligible and
 suppressed attempts from the denominator.
@@ -406,15 +407,76 @@ raising them. Matched seeds 4/2/31 yield comparable full replay-verified
 executions, with both successful and failed outcomes on every profile.
 All 335 tests pass, including nine focused sensitivity tests.
 
-## Next task: Phase 5.11
+## Phase 5.11 — Complete locally
 
-Propose complete game-theory pit/pace integration before implementing. Include
-pure branch evaluation reusing field physics, independently weighted expected
-positions/times, simultaneous private pace choices and sequential visible pit
-commitments, audit logs, and small-game verification. Specify opponent pace
-beliefs and the simultaneous-choice solution before coding. Future traffic-wear
-prediction remains deferred. This baseline must precede Phase 6 evaluation and
-Phase 7 AI-team comparison.
+`GameTheoryTeamController` now selects pace and pit actions independently for
+each team, minimizing (expected finishing position, expected total race time).
+Pace is a private best response to a fixed rival-pace belief (default Normal);
+pit choices follow sequential visibility rules. This is not a Nash equilibrium.
+Hidden earlier commitments use an independent legal DP-action belief while
+still evaluating all own choices. Rival responses use public-only state and
+pace estimates, never the team's exact private wear or chosen pace.
+
+`game_evaluation.py` enumerates current passing and pending/new background
+traffic branches with no random draws, reusing authoritative transition/field
+physics. `field_timing.py` shares ordering/SC compression with execution.
+Positions are weighted across branches separately from time. Current wear is
+included; one next-lap traffic-time correction and clean-air/public-belief RC
+continuation approximate the rest of the race. Future traffic wear and repeated
+future battles remain deferred. Finish-position estimates do not integrate
+all future race-control outcome distributions.
+
+Own wear/performance are exact, rivals use public stint-based Normal wear,
+visible compound history, and neutral performance estimates. No private future
+schedule or environment RNG is consulted. Public-policy estimates conceal own
+private pace/wear from modeled rivals as well. Pure solver caches are separate
+from race execution. `payoff_history` logs both stages, candidate costs,
+responses/chance branches, observations/estimates, and the selected minimum.
+
+Run `python -m full_race.game_team_examples`: three independently instantiated
+teams complete an eight-lap race with all pace modes, background traffic,
+passing, and a VSC. All pit on lap 4; final gaps are 1.333 and 2.219 seconds.
+`python -m full_race --three-car-game` now uses the new controller and also
+completes the existing default 61-lap case (Normal-only, interactions disabled).
+The legacy Phase 3 controller remains for historical baseline validation.
+All 349 tests pass, including 14 focused strategic validation tests.
+
+Defender-friendly follow-up: maximum dirty-air loss is now 0.245 seconds,
+producing about 19.9% P(pass) in the 0.25-second/0.20-second-advantage baseline.
+Reference-grid expected rates are now 37.4%, 66.1%, and 22.9% (42.1% combined),
+not the original defender-friendly numbers. This is synthetic design tuning.
+
+## Phase 5.12 — Completion gate implemented locally
+
+Run `python -m full_race --validate-phase-5` (or
+`python -m full_race.phase_five_validation`). Seven full team races cover
+GREEN, VSC, Safety Car, partial/full commitment visibility, defender-friendly
+track, Push/Conserve tradeoffs, and the default 61-lap regression. First runs
+total 97 laps and 582 team decision stages. Each is repeated with fresh teams
+and exactly compared, and recorded actions are separately replay-verified.
+
+The gate audits independent team instances, legal finishes/actions, every
+pace/pit table and selected minimum (expected position, expected total time),
+branch probability and weighted-payoff arithmetic, exact own wear/public rival
+beliefs, commitment visibility/hidden assumptions, chosen versus executed
+actions, lap/time/classification/gap consistency, and battle participation.
+Five physics probes cover front/rear success, failed battles slowing both cars,
+Third Car's natural gain, overlap suppression, outside-range catching, and
+track-profile directionality. The formatter prints evidence counts, paces,
+final order/gaps, and replay results. Failures raise PhaseFiveValidationError.
+The objective has not changed to gap minimization.
+
+All 355 tests pass, including six gate tests with deliberate corrupted evidence.
+This is a deterministic completion gate, not a Monte Carlo performance study
+or a Nash-equilibrium/calibration claim. Phase 6.1 is the next task.
+
+## Next task: Phase 6.1
+
+Propose unified seeded evaluation infrastructure, reusing the separate passing,
+background-traffic, and race-control streams, before implementation. Preserve
+matched-seed comparisons for game-theory and later AI teams, logs and replay,
+and information boundaries. Phase 7 adds AI agents through the same interface;
+the game-theory baseline now runs independently of those future agents.
 
 ### Original Phase 5.2 design (implemented)
 

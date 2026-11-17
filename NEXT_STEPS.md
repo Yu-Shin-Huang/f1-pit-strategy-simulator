@@ -1887,11 +1887,11 @@ probabilities, not sampled success frequencies:
 | --- | ---: | ---: |
 | Balanced | 35.3% | 37.4% |
 | Attacker-friendly | 68.9% | 66.1% |
-| Defender-friendly | 9.0% | 11.2% |
+| Defender-friendly | 19.9% | 22.9% |
 
-The equal-weight mean across all 27 cases is 38.2%, but the illustrative weights
-are not a claim about actual race exposure. No tuning was performed to make
-this grid enter the desired band. Individual probabilities can appropriately
+The equal-weight mean across all 27 cases is 42.1%, but the illustrative weights
+are not a claim about actual race exposure. The defender-friendly profile was subsequently adjusted at the user's request
+to about 20% in the baseline matchup, not to fit the aggregate grid. Individual probabilities can appropriately
 be above or below 30--50%.
 
 One-factor sweeps cover starting gap, clean-air advantage, overtaking difficulty
@@ -1917,7 +1917,15 @@ replay agreement, passing-point separation, and both-car battle costs.
 Large repeated-race evaluation remains in Phase 6; pure branch evaluation and
 full strategic action selection remain in 5.11.
 
-#### 5.11 Complete the game-theory strategy controller
+Defender-friendly follow-up adjustment: at the user's request, reduce its
+maximum dirty-air loss from 0.45 to 0.245 seconds. With the default logistic
+parameters, a 0.25-second gap and 0.20-second/lap clean-air advantage now give
+19.9% passing probability (previously about 9%). Its reference-grid expected
+rate is 22.9%. The other profiles and score mapping are unchanged. This is a
+synthetic scenario-specific design adjustment, not a fixed 20% chance for all
+attempts or telemetry calibration.
+
+#### 5.11 Complete the game-theory strategy controller — Complete
 
 Integrate the verified environment mechanics into a complete game-theory
 pit-strategy baseline before Phase 6 evaluates repeated races and Phase 7
@@ -1965,7 +1973,67 @@ pit and pace alternatives each lap, selects actions under the declared game
 and information rules, and exposes auditable payoff tables. Its output is the
 game-theory baseline used in Phases 6 and 7, with approximation limits recorded.
 
-#### Phase 5 completion gate
+Implemented as `GameTheoryTeamController`, with three independent instances
+sharing only the environment's permitted observation/action interface. The
+legacy `SequentialGameTheoryController` remains available for historical
+Phase 3 comparisons; `--three-car-game` now uses the completed team controller.
+Starting tires still come from each team's independent pre-race DP plan.
+
+Each team chooses its own minimum-cost action, comparing expected finishing
+position first, then expected total race time. Pace is a private best response
+to a declared fixed opponent-pace belief (Normal by default), followed by a
+sequential pit decision. This is a belief-based baseline, not a full Nash
+solution. Rival decision policies use public-only estimates, including an
+own-team public projection rather than the team's exact private wear or pace.
+Observed rivals are estimated at Normal stint wear and neutral performance;
+own performance/wear are exact for the team's own payoff calculation.
+
+Visible earlier pit commitments are held fixed. Hidden commitments use an
+independent legally finishable DP-action belief; teams still evaluate every
+own legal alternative rather than simply executing their base plan. Modeled
+rival responses use only the commitments visible under the reaction-time rule.
+Actions with no legal compound/inventory finish are excluded. Equal payoffs
+use stable action ordering and numerical tie tolerances (12 decimals for
+position, 9 for time).
+
+`JointActionEvaluator` enumerates pending/new background traffic and reachable
+Pass/No Pass branches without consuming any RNG. It calls the same transitions,
+field resolver, and shared Safety Car compression as execution. Branching respects
+front-to-back priority and one battle per car. Forecast records are explicitly
+unsampled (no draw); they are not actual passing logs. Expected positions are
+weighted across branch finish orders, separately from expected times.
+
+The horizon is one authoritative current lap plus one next-GREEN-lap traffic-
+time correction; remaining values come from existing clean-air/public-belief
+race-control continuation solvers. Current accumulated and predicted current-lap
+wear are included. Future traffic wear and repeated future battles are deferred.
+Race-control continuation time is an expectation under public beliefs; sorting
+these continuation-valued branch times approximates finishing position rather
+than rolling out every future race-control outcome. Hidden scripted incidents,
+seeds/draws, rivals' private pace, inventory, and wear are never read from the
+live environment. Pure solver caches may change, not race state or random streams.
+
+`payoff_history` stores both decision stages, exact-own/estimated-rival state,
+pace belief, assumed hidden earlier actions, visible commitments, candidates,
+modeled responses, branch probabilities/timing, and selected action. Formatting
+is available through `format_team_payoffs`. Run:
+
+```bash
+python -m full_race.game_team_examples
+python -m full_race --three-car-game
+python -m unittest tests.test_full_race_game_team
+```
+
+The synthetic eight-lap all-pace example completes legally with traffic,
+passing, and a public VSC. All teams independently choose to pit on lap 4;
+final gaps are 1.333 and 2.219 seconds. The existing 61-lap default scenario
+also completes with the new controller (its historical config enables Normal
+pace only and disables traffic/passing). All 349 tests pass, including 14
+focused strategic tests: independent small-game enumeration, exact physical
+Pass/No Pass branch comparisons, probability weighting, Conserve/Push tradeoffs,
+private-information invariance, controlled physics, and seeded full-race replay.
+
+#### 5.12 Phase 5 completion gate — Complete
 
 Phase 5 is complete when a faster car can catch without automatically passing,
 close following compromises pace and effective tire wear, the automatic
@@ -1976,6 +2044,48 @@ attempts have consequences, and seeded pass outcomes are reproducible. The
 integrated 5.11 controller must also evaluate pit and pace alternatives through
 auditable payoff tables and select legal actions under its declared objective
 and information constraints.
+
+The gate is executable:
+
+```bash
+python -m full_race --validate-phase-5
+```
+
+`full_race/phase_five_validation.py` runs seven complete three-team races:
+balanced GREEN, VSC with hidden commitments, Safety Car with fully visible
+commitments, defender-friendly VSC, Push-favored and Conserve-favored tradeoffs,
+and the existing 61-lap default regression. These total 97 racing laps and
+582 pace/pit team decisions per first run. Every scenario also runs again with
+fresh controllers, requiring identical race results and payoff histories.
+Independent replay re-executes the recorded actions exactly in another fresh
+environment. The 61-lap default keeps its historical Normal-only, interaction-
+disabled setup; the short scenarios exercise enabled traffic, passing, all
+pace modes, and public race control.
+
+Audits require three independent team instances, legal finishes and submitted
+actions, exactly one pace/pit stage per car per lap, minimum lexicographic
+expected cost, chance weights summing to one, independently recomputed weighted
+positions/times, and unsampled forecast branches. They verify own exact wear,
+declared public Normal-stint rival estimates, visible commitments and hidden
+prior assumptions, actual execution of chosen actions, timing/classification/gap
+consistency, and one battle per car per lap. The objective remains expected
+finishing position first and expected total race time second; gap is reported
+as a race outcome, not substituted into the objective.
+
+Five explicit physics probes cover both-car failed-battle losses and natural
+Third Car gain, front-pass adjacency and overlapping-attempt suppression,
+rear-pass order without a second pass, out-of-range catching without an
+automatic pass, and track-profile probability directionality. Reports show
+scenario counts, alternatives/chance branches, hidden assumptions, selected
+pace modes, final order and gaps, and replay results. Violations raise
+`PhaseFiveValidationError`; no success report is returned for a failed audit.
+
+All 355 tests pass, including six gate tests exercising the complete suite,
+CLI exclusivity, and deliberate corruption of action selection, weighted
+payoffs, hidden-commitment assumptions, and actual lap timing. This gate
+validates the documented finite-horizon belief-based baseline; it does not
+claim a Nash solution, calibrated realism, or Monte Carlo performance evidence.
+Phase 6.1 is next.
 
 ### Phase 6: Stochastic evaluation
 

@@ -132,7 +132,7 @@ def execute_case(
 def format_sensitivity_report() -> str:
     parameters = PassingParameters(PassingMode.STOCHASTIC)
     lines = [
-        'Phase 5.10: SYNTHETIC track comparison and sensitivity; no coefficients changed.',
+        'Phase 5.10: SYNTHETIC track comparison and sensitivity; current parameters, no automatic tuning.',
         'Baseline: GREEN, Normal pace, identical tire models, gap 0.25 s, follower advantage 0.20 s/lap.',
         'Design reference: 30--50% success among eligible attempts; not a per-attempt limit or realism claim.',
         'Expected rates below are means of probabilities, not observed race success rates.',
@@ -179,7 +179,7 @@ def format_sensitivity_report() -> str:
                   'Scale moves probabilities toward 50% when increased; it does not always increase them.',
                   'Passing point and battle losses affect timing, not the score probability in this model.',
                   'Every executed example is replay-verified. Phase 6 will assess observed success across many attempts;',
-                  'exclude NOT_ELIGIBLE/ALREADY_BATTLED from the attempt denominator. No tuning to this small grid.'])
+                  'exclude NOT_ELIGIBLE/ALREADY_BATTLED from the attempt denominator. No automatic tuning to this small grid.'])
     return '\n'.join(lines)
 
 
