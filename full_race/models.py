@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 
 from models import TireCompound
+from full_race.uncertainty import PhysicsUncertaintyParameters
 
 
 WEAR_UNITS_PER_NORMAL_LAP = 100
@@ -98,10 +99,10 @@ class MarkovRaceControlParameters:
     """Probabilities for the next-lap race-control Markov process."""
 
     green_to_vsc: float = 0.010
-    green_to_safety_car: float = 0.005
-    vsc_continue_by_lap: tuple[float, ...] = (0.65, 0.35, 0.15)
-    vsc_to_safety_car: float = 0.05
-    safety_car_continue_by_lap: tuple[float, ...] = (0.90, 0.70, 0.40, 0.15)
+    green_to_safety_car: float = 0.015
+    vsc_continue_by_lap: tuple[float, ...] = (0.30, 0.0)
+    vsc_to_safety_car: float = 0.0
+    safety_car_continue_by_lap: tuple[float, ...] = (0.90, 5 / 9, 0.30, 0.0)
 
     def __post_init__(self) -> None:
         if self.green_to_vsc + self.green_to_safety_car > 1:
@@ -132,6 +133,26 @@ class MarkovRaceControlParameters:
             "safety_car_continue_by_lap",
             tuple(self.safety_car_continue_by_lap),
         )
+
+    @classmethod
+    def from_duration_distributions(cls, *, green_to_vsc=0.010,
+                                    green_to_safety_car=0.015,
+                                    vsc_durations=(0.70, 0.30),
+                                    safety_car_durations=(0.10, 0.40, 0.35, 0.15)):
+        """PMF entry i is P(duration=i+1 laps); disable escalation.
+
+        Convert to conditional survival probabilities shared by sampling and
+        public continuation forecasts. The final zero bounds the duration.
+        """
+        def survival(values):
+            values = tuple(values)
+            if (not values or any(not math.isfinite(p) or p < 0 for p in values)
+                    or not math.isclose(math.fsum(values), 1.0, abs_tol=1e-12, rel_tol=0)):
+                raise ValueError("duration probabilities must be nonnegative and sum to one")
+            return tuple(math.fsum(values[i+1:]) / math.fsum(values[i:])
+                         if math.fsum(values[i:]) else 0.0 for i in range(len(values)))
+        return cls(green_to_vsc, green_to_safety_car, survival(vsc_durations),
+                   0.0, survival(safety_car_durations))
 
 
 @dataclass(frozen=True)
@@ -526,10 +547,20 @@ class FullRaceConfig:
         default_factory=BackgroundTrafficParameters
     )
     passing: PassingParameters = field(default_factory=PassingParameters)
+    race_seed: int | None = None
+    physics_uncertainty: PhysicsUncertaintyParameters = field(default_factory=PhysicsUncertaintyParameters)
+    markov_forecast_laps: int | None = None
 
     def __post_init__(self) -> None:
         if not self.race_name.strip():
             raise ValueError("race_name must not be empty")
+        if not isinstance(self.physics_uncertainty, PhysicsUncertaintyParameters):
+            raise TypeError("physics_uncertainty must be PhysicsUncertaintyParameters")
+        if self.markov_forecast_laps is not None and (
+            isinstance(self.markov_forecast_laps, bool) or not isinstance(self.markov_forecast_laps, int)
+            or self.markov_forecast_laps < 0
+        ):
+            raise ValueError("markov_forecast_laps must be a nonnegative integer or None")
         if self.race_laps < 1:
             raise ValueError("race_laps must be positive")
         if self.track_base_time <= 0:
@@ -559,6 +590,12 @@ class FullRaceConfig:
             raise TypeError("passing must be PassingParameters")
         if not isinstance(self.track_interactions, TrackInteractionParameters):
             raise TypeError("track_interactions must be TrackInteractionParameters")
+
+        if self.race_seed is not None:
+            from full_race.seeding import derive_seed
+            derive_seed(self.race_seed, "race_control")
+            if any((self.race_control_seed, self.passing.seed, self.background_traffic.seed)):
+                raise ValueError("race_seed cannot be combined with nondefault subsystem seeds")
 
         model_compounds = tuple(model.compound for model in self.compound_models)
         if len(model_compounds) != len(set(model_compounds)):

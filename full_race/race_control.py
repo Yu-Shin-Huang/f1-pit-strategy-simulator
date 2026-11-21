@@ -1,6 +1,7 @@
 """Runtime scripted and seeded-Markov race-control lifecycle."""
 
 import random
+from full_race.seeding import seed_metadata
 
 from full_race.models import (
     FullRaceConfig,
@@ -15,7 +16,7 @@ class RaceControlDirector:
 
     def __init__(self, config: FullRaceConfig) -> None:
         self.config = config
-        self._random = random.Random(config.race_control_seed)
+        self._random = random.Random(seed_metadata(config).race_control)
         self._lap = 1
         self._state = RaceControlState.GREEN
         self._consecutive_laps = 0
@@ -27,7 +28,7 @@ class RaceControlDirector:
         return self._status
 
     def reset(self) -> RaceControlStatus:
-        self._random = random.Random(self.config.race_control_seed)
+        self._random = random.Random(seed_metadata(self.config).race_control)
         self._lap = 1
         if self.config.race_control_mode is RaceControlMode.SCRIPTED:
             self._status = self.config.race_control_status(1)

@@ -1,6 +1,8 @@
 """Authoritative lap-by-lap environment for one deterministic car."""
 
 from dataclasses import dataclass, replace
+from full_race.seeding import RaceSeedMetadata, seed_metadata
+from full_race.uncertainty import PhysicsSample, sample_physics
 
 from full_race.models import (
     CarPerformanceParameters,
@@ -99,6 +101,10 @@ class EnvironmentResult:
     legal_finish: bool
     final_state: StrategyState
     lap_history: tuple[EnvironmentLapRecord, ...]
+    seeds: RaceSeedMetadata | None = None
+    retired: bool = False
+    retirement_lap: int | None = None
+    physics_sample: PhysicsSample | None = None
 
 
 class FullRaceEnvironment:
@@ -111,13 +117,16 @@ class FullRaceEnvironment:
     ) -> None:
         self.config = config
         self.car_performance = car_performance or CarPerformanceParameters()
+        self._physics_sample = None
+        self._actual_performance = self.car_performance
         self._state: StrategyState | None = None
         self._elapsed_time = 0.0
         self._history: list[EnvironmentLapRecord] = []
         self._finished = False
         self._legal_finish: bool | None = None
         self._race_control = RaceControlDirector(config)
-        self._traffic = BackgroundTrafficDirector(config.background_traffic)
+        self._traffic = BackgroundTrafficDirector(replace(
+            config.background_traffic, seed=seed_metadata(config).background_traffic))
         self._pending_traffic: TrafficEvent | None = None
 
     @property
@@ -144,6 +153,10 @@ class FullRaceEnvironment:
     def reset(self, starting_tire: SelectStartingTire) -> TeamRaceObservation:
         """Start a fresh race on one prepared physical tire set."""
         self._state = create_initial_state(self.config, starting_tire)
+        self._physics_sample = sample_physics(self.config.physics_uncertainty,
+                                             seed_metadata(self.config).physics, 'single-car')
+        self._actual_performance = (self._physics_sample.apply(self.car_performance)
+                                    if self._physics_sample else self.car_performance)
         self._elapsed_time = 0.0
         self._history = []
         self._finished = False
@@ -208,7 +221,7 @@ class FullRaceEnvironment:
             self.config,
             state,
             action,
-            self.car_performance,
+            self._actual_performance,
             self._race_control.status,
         )
         pending = self._pending_traffic
@@ -264,4 +277,6 @@ class FullRaceEnvironment:
             legal_finish=self._legal_finish,
             final_state=state,
             lap_history=tuple(self._history),
+            seeds=seed_metadata(self.config),
+            physics_sample=self._physics_sample,
         )

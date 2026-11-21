@@ -28,6 +28,18 @@ class BellmanResult:
     best_action: RaceAction | None
 
 
+def continuation_key(state):
+    """Physical age is observed but does not affect future costs at fixed wear.
+
+    Validate the original state first. Physics uses effective wear and explicit
+    warmup_step; legal actions/terminal compound rules do not depend on age.
+    Only values/actions are cached, never an age-dependent next-state object.
+    """
+    return (state.lap, state.current_tire, state.remaining_tires,
+            state.compounds_used, state.stops_completed, state.warmup_step,
+            state.effective_wear_units)
+
+
 class FullRaceStrategySolver:
     """Solve minimum remaining race time and retain the optimal policy."""
 
@@ -41,21 +53,31 @@ class FullRaceStrategySolver:
         self._cache: dict[StrategyState, BellmanResult] = {}
         self.cache_hits = 0
         self.evaluated_states = 0
+        from full_race.compact_solver import CompactGreenSolver
+        self._compact = CompactGreenSolver(config, self.car_performance) if config.race_laps > 12 else None
 
     @property
     def cached_states(self) -> int:
-        return len(self._cache)
+        return len(self._compact.cache) if self._compact else len(self._cache)
 
     def clear_cache(self) -> None:
         self._cache.clear()
+        if self._compact:
+            self._compact.cache.clear()
+            self._compact.hits = 0
         self.cache_hits = 0
         self.evaluated_states = 0
 
     def solve_state(self, state: StrategyState) -> BellmanResult:
         """Return the fastest legal continuation from ``state``."""
         validate_state_consistency(self.config, state)
-
-        cached = self._cache.get(state)
+        if self._compact:
+            value, action = self._compact.solve_state(state)
+            self.cache_hits = self._compact.hits
+            self.evaluated_states = len(self._compact.cache)
+            return BellmanResult(value, action)
+        key = continuation_key(state)
+        cached = self._cache.get(key)
         if cached is not None:
             self.cache_hits += 1
             return cached
@@ -66,7 +88,7 @@ class FullRaceStrategySolver:
                 remaining_time=terminal_future_cost(self.config, state),
                 best_action=None,
             )
-            self._cache[state] = result
+            self._cache[key] = result
             return result
 
         best_time = math.inf
@@ -88,7 +110,7 @@ class FullRaceStrategySolver:
                 best_action = action
 
         result = BellmanResult(best_time, best_action)
-        self._cache[state] = result
+        self._cache[key] = result
         return result
 
 
@@ -208,6 +230,9 @@ class FixedPitScheduleStrategySolver:
         self._cache: dict[StrategyState, BellmanResult] = {}
         self.cache_hits = 0
         self.evaluated_states = 0
+        from full_race.compact_solver import CompactGreenSolver
+        self._compact = (CompactGreenSolver(config, self.car_performance, self._required_pits)
+                         if config.race_laps > 12 else None)
 
     def _scheduled_actions(self, state: StrategyState) -> tuple[RaceAction, ...]:
         required_set = self._required_pits.get(state.lap)
@@ -223,7 +248,13 @@ class FixedPitScheduleStrategySolver:
     def solve_state(self, state: StrategyState) -> BellmanResult:
         """Return the fastest mode sequence for the configured pit schedule."""
         validate_state_consistency(self.config, state)
-        cached = self._cache.get(state)
+        if self._compact:
+            value, action = self._compact.solve_state(state)
+            self.cache_hits = self._compact.hits
+            self.evaluated_states = len(self._compact.cache)
+            return BellmanResult(value, action)
+        key = continuation_key(state)
+        cached = self._cache.get(key)
         if cached is not None:
             self.cache_hits += 1
             return cached
@@ -236,7 +267,7 @@ class FixedPitScheduleStrategySolver:
                 0.0 if used_all_stops and legal_finish else math.inf,
                 None,
             )
-            self._cache[state] = result
+            self._cache[key] = result
             return result
 
         best_time = math.inf
@@ -255,7 +286,7 @@ class FixedPitScheduleStrategySolver:
                 best_action = action
 
         result = BellmanResult(best_time, best_action)
-        self._cache[state] = result
+        self._cache[key] = result
         return result
 
 

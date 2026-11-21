@@ -1,6 +1,7 @@
 """Probability audits, readable passing logs, and exact in-memory race replay."""
 
 import math
+from full_race.seeding import seed_metadata
 from dataclasses import dataclass, fields
 
 from full_race.models import FullRaceConfig, PassingMode, SelectStartingTire
@@ -13,7 +14,7 @@ def validate_passing_probabilities(config: FullRaceConfig, lap: MultiCarLapResul
     for selected in lap.passing_outcomes:
         assessment = selected.assessment
         prefix = f'lap {lap.completed_lap}, {selected.attacker_id} vs {selected.defender_id}'
-        if selected.mode is not config.passing.mode or selected.seed != config.passing.seed:
+        if selected.mode is not config.passing.mode or selected.seed != seed_metadata(config).passing:
             raise ValueError(f'{prefix}: passing mode/seed mismatch')
         if not assessment.eligible:
             if (assessment.probability != 0 or selected.draw is not None
@@ -46,7 +47,7 @@ def format_passing_lap(config: FullRaceConfig, lap: MultiCarLapResult) -> str:
     def name(car_id):
         return names[car_id] if car_id else 'clean air'
     status = lap.car_results[0].record.race_control_state.value
-    lines = [f'Lap {lap.completed_lap} | {status} | passing={config.passing.mode.value} | seed={config.passing.seed}',
+    lines = [f'Lap {lap.completed_lap} | {status} | passing={config.passing.mode.value} | seed={seed_metadata(config).passing}',
              f'  Start: {" -> ".join(name(car.car_id) for car in lap.starting_classification.ordered_cars)}',
              f'  Logistic threshold={config.passing.score_threshold:.3f}, scale={config.passing.probability_scale:.3f}; '
              f'passing point={config.track_interactions.primary_overtake_point_fraction:.0%}']

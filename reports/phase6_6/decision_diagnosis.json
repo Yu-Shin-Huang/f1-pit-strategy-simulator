@@ -1,0 +1,1757 @@
+{
+  "seed": 1,
+  "assignment": [
+    "game",
+    "fixed",
+    "reactive"
+  ],
+  "car_id": "1",
+  "actual_position": 3,
+  "actual_time": 6618.3481653201015,
+  "counterfactual_error": null,
+  "traces": [
+    {
+      "lap": 1,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.167400071087817,
+          "time": 6559.082001664354
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.4123723812613767,
+          "time": 6559.187033002878
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.13774148340511,
+          "time": 6559.206287699462
+        }
+      ],
+      "actual_lap_time": 109.49999999999999
+    },
+    {
+      "lap": 2,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6559.152725145315
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6559.155680562657
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6559.319727789186
+        }
+      ],
+      "actual_lap_time": 109.53473084426228
+    },
+    {
+      "lap": 3,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6559.152293680783
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6559.160559346875
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6559.311278451531
+        }
+      ],
+      "actual_lap_time": 109.46263018852459
+    },
+    {
+      "lap": 4,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6559.151850972499
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6559.165566887344
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6559.302607870123
+        }
+      ],
+      "actual_lap_time": 109.39122953278687
+    },
+    {
+      "lap": 5,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6559.151397020469
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6559.170703184063
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6559.293716044967
+        }
+      ],
+      "actual_lap_time": 109.32052887704918
+    },
+    {
+      "lap": 6,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6559.150931824688
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6559.175968237032
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6559.284602976061
+        }
+      ],
+      "actual_lap_time": 109.25052822131147
+    },
+    {
+      "lap": 7,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6559.150455385157
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6559.18136204625
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6559.275268663406
+        }
+      ],
+      "actual_lap_time": 109.18122756557376
+    },
+    {
+      "lap": 8,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6559.149967701875
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6559.186884611718
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6559.265713106999
+        }
+      ],
+      "actual_lap_time": 109.11262690983605
+    },
+    {
+      "lap": 9,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6559.1494687748445
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6559.192535933437
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6559.255936306843
+        }
+      ],
+      "actual_lap_time": 109.04472625409835
+    },
+    {
+      "lap": 10,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6559.1489586040625
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6559.198316011406
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6559.245938262937
+        }
+      ],
+      "actual_lap_time": 108.97752559836064
+    },
+    {
+      "lap": 11,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6559.148437189532
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6559.204224845624
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6559.23571897528
+        }
+      ],
+      "actual_lap_time": 108.91102494262294
+    },
+    {
+      "lap": 12,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6559.147904531251
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6559.210262436092
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6559.225278443875
+        }
+      ],
+      "actual_lap_time": 108.84522428688524
+    },
+    {
+      "lap": 13,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6559.147360629219
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6559.216428782813
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6559.214616668718
+        }
+      ],
+      "actual_lap_time": 108.78012363114753
+    },
+    {
+      "lap": 14,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6559.146805483437
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6559.22272388578
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6559.2037336498115
+        }
+      ],
+      "actual_lap_time": 108.71572297540983
+    },
+    {
+      "lap": 15,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.691339386873
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.691339386873
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.691339386873
+        }
+      ],
+      "actual_lap_time": 137.62295081967213
+    },
+    {
+      "lap": 16,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.690767375467
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.776031004218
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.738861360469
+        }
+      ],
+      "actual_lap_time": 108.57125416393441
+    },
+    {
+      "lap": 17,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.690189278437
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.782654573437
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.727428264061
+        }
+      ],
+      "actual_lap_time": 108.50860350819671
+    },
+    {
+      "lap": 18,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.689631583529
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.789445170281
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.715801406531
+        }
+      ],
+      "actual_lap_time": 108.44665285245901
+    },
+    {
+      "lap": 19,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.6889450909985
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.796469641499
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.703437800249
+        }
+      ],
+      "actual_lap_time": 108.3854021967213
+    },
+    {
+      "lap": 20,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.683204100875
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.798931992875
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.685369119374
+        }
+      ],
+      "actual_lap_time": 108.3248515409836
+    },
+    {
+      "lap": 21,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.675918846562
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.800606679062
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.664384202498
+        }
+      ],
+      "actual_lap_time": 108.0650008852459
+    },
+    {
+      "lap": 22,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.6634437554985
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.796419971499
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.639649278998
+        }
+      ],
+      "actual_lap_time": 108.01774972950818
+    },
+    {
+      "lap": 23,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.643963109998
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.785586009999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.607143009999
+        }
+      ],
+      "actual_lap_time": 107.97168157377048
+    },
+    {
+      "lap": 24,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.623775384
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.773453733999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.574820921499
+        }
+      ],
+      "actual_lap_time": 107.92679641803278
+    },
+    {
+      "lap": 25,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.606971491499
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.7648827415
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.5456164914995
+        }
+      ],
+      "actual_lap_time": 107.88309426229507
+    },
+    {
+      "lap": 26,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.593567883499
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.759889483499
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.519546170999
+        }
+      ],
+      "actual_lap_time": 107.84057510655737
+    },
+    {
+      "lap": 27,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.583572766999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.758482166999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.496618166999
+        }
+      ],
+      "actual_lap_time": 107.79923895081966
+    },
+    {
+      "lap": 28,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.576966560999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.760641210999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.476812898499
+        }
+      ],
+      "actual_lap_time": 107.75908579508196
+    },
+    {
+      "lap": 29,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.573744772499
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.766362122499
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.4601258725
+        }
+      ],
+      "actual_lap_time": 107.72011563934426
+    },
+    {
+      "lap": 30,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.573754107499
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.775491607499
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.446403794998
+        }
+      ],
+      "actual_lap_time": 107.68232848360655
+    },
+    {
+      "lap": 31,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.577040231999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.788075331999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.435692331999
+        }
+      ],
+      "actual_lap_time": 107.64572432786885
+    },
+    {
+      "lap": 32,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.583719192999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.804229342999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.428107530499
+        }
+      ],
+      "actual_lap_time": 107.61030317213114
+    },
+    {
+      "lap": 33,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.593821787499
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.823984437498
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.4236801874995
+        }
+      ],
+      "actual_lap_time": 107.57606501639343
+    },
+    {
+      "lap": 34,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.607325094499
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.847317694499
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.422387381999
+        }
+      ],
+      "actual_lap_time": 107.54300986065573
+    },
+    {
+      "lap": 35,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6587.703704284999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6587.943519434999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6587.519032747498
+        }
+      ],
+      "actual_lap_time": 107.51113770491803
+    },
+    {
+      "lap": 36,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 0.9999999999999999,
+          "time": 6587.928128367498
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 0.9999999999999999,
+          "time": 6588.1677660674995
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 0.9999999999999999,
+          "time": 6587.743723004999
+        }
+      ],
+      "actual_lap_time": 107.48044854918032
+    },
+    {
+      "lap": 37,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6588.281798086999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6588.521258336999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6588.097658899499
+        }
+      ],
+      "actual_lap_time": 107.45094239344262
+    },
+    {
+      "lap": 38,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6588.7606935144995
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6588.999976314499
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6588.5768205019995
+        }
+      ],
+      "actual_lap_time": 107.42261923770491
+    },
+    {
+      "lap": 39,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6589.367628644999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6589.606733994999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6589.184021807499
+        }
+      ],
+      "actual_lap_time": 107.3954790819672
+    },
+    {
+      "lap": 40,
+      "selected": "Pit(set_id='M1', mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "Pit(set_id='M1', mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "Pit(set_id='M1', mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6589.895860549999
+        },
+        {
+          "action": "Pit(set_id='M1', mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6590.145860549999
+        },
+        {
+          "action": "Pit(set_id='M1', mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6589.6958605499985
+        }
+      ],
+      "actual_lap_time": 129.36952192622948
+    },
+    {
+      "lap": 41,
+      "selected": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6589.713436499999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6589.713240809999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6589.891123884999
+        }
+      ],
+      "actual_lap_time": 106.4155737704918
+    },
+    {
+      "lap": 42,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6589.4799882
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6589.490298369999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6589.641796794998
+        }
+      ],
+      "actual_lap_time": 105.6037251147541
+    },
+    {
+      "lap": 43,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6589.47920989
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6589.499069199999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6589.626574774999
+        }
+      ],
+      "actual_lap_time": 105.25244445901639
+    },
+    {
+      "lap": 44,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6589.504834549745
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6589.508134329999
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6589.673395724744
+        }
+      ],
+      "actual_lap_time": 105.20276380327869
+    },
+    {
+      "lap": 45,
+      "selected": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6589.5589139376025
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6589.543150613203
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6589.712147956602
+        }
+      ],
+      "actual_lap_time": 105.41270625761842
+    },
+    {
+      "lap": 46,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6589.581470385669
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6589.587702305668
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6589.727336756068
+        }
+      ],
+      "actual_lap_time": 105.10608638176359
+    },
+    {
+      "lap": 47,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6589.65512256818
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6589.67207652218
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6589.78424567738
+        }
+      ],
+      "actual_lap_time": 105.09033290913757
+    },
+    {
+      "lap": 48,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6589.760069568252
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6589.788030934253
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6589.872004708852
+        }
+      ],
+      "actual_lap_time": 105.07333621735354
+    },
+    {
+      "lap": 49,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6589.892608581378
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6589.923617200378
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6589.986892483179
+        }
+      ],
+      "actual_lap_time": 105.05555417062189
+    },
+    {
+      "lap": 50,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6590.049314955256
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6590.092520286055
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6590.1254652272555
+        }
+      ],
+      "actual_lap_time": 105.03737888870803
+    },
+    {
+      "lap": 51,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6590.2198577094505
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6590.27562868005
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6590.284495600651
+        }
+      ],
+      "actual_lap_time": 105.01914625357924
+    },
+    {
+      "lap": 52,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6590.4133213376135
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 1.0,
+          "time": 6590.4828727602135
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6590.456824764815
+        }
+      ],
+      "actual_lap_time": 105.00054451051042
+    },
+    {
+      "lap": 53,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 1.0,
+          "time": 6590.635972673918
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 2.0,
+          "time": 6590.719573348518
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 1.0,
+          "time": 6590.657932037118
+        }
+      ],
+      "actual_lap_time": 104.97527396434965
+    },
+    {
+      "lap": 54,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 2.0,
+          "time": 6590.826877718995
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 2.0,
+          "time": 6590.924796445594
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 2.0,
+          "time": 6590.8268834181945
+        }
+      ],
+      "actual_lap_time": 104.93019893234398
+    },
+    {
+      "lap": 55,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 2.0,
+          "time": 6591.021700208366
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 2.0,
+          "time": 6591.134245762566
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 2.0,
+          "time": 6590.9992817283655
+        }
+      ],
+      "actual_lap_time": 104.6990551033067
+    },
+    {
+      "lap": 56,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 2.0,
+          "time": 6591.240836952831
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 2.0,
+          "time": 6591.367699349432
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 2.0,
+          "time": 6591.196466652031
+        }
+      ],
+      "actual_lap_time": 104.71667935520861
+    },
+    {
+      "lap": 57,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 2.0,
+          "time": 6591.476340492288
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 2.0,
+          "time": 6591.614987720488
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 2.0,
+          "time": 6591.409301308288
+        }
+      ],
+      "actual_lap_time": 104.73524069522573
+    },
+    {
+      "lap": 58,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 2.0,
+          "time": 6591.623551368718
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 3.0,
+          "time": 6591.780443796399
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 2.0,
+          "time": 6591.5009522927185
+        }
+      ],
+      "actual_lap_time": 104.75505801145678
+    },
+    {
+      "lap": 59,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 3.0,
+          "time": 6591.551235484643
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 3.0,
+          "time": 6591.722233471282
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 3.0,
+          "time": 6591.357094484367
+        }
+      ],
+      "actual_lap_time": 104.77567190350109
+    },
+    {
+      "lap": 60,
+      "selected": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 3.0,
+          "time": 6619.068168522031
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 3.0,
+          "time": 6619.068168522031
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 3.0,
+          "time": 6619.068168522031
+        }
+      ],
+      "actual_lap_time": 133.19672131147541
+    },
+    {
+      "lap": 61,
+      "selected": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "actual_action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+      "rival_pace_belief": "Normal",
+      "alternatives": [
+        {
+          "action": "StayOut(mode=<DriverPaceMode.NORMAL: 'Normal'>)",
+          "position": 3.0,
+          "time": 6618.548165320101
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.CONSERVE: 'Conserve'>)",
+          "position": 3.0,
+          "time": 6618.792142204572
+        },
+        {
+          "action": "StayOut(mode=<DriverPaceMode.PUSH: 'Push'>)",
+          "position": 3.0,
+          "time": 6618.331365320101
+        }
+      ],
+      "actual_lap_time": 104.73619028180802
+    }
+  ],
+  "rule": "Replace only game controller by fixed; fresh other controllers, same identity/exogenous seeds. Action-dependent traffic/passing opportunities can diverge. This is not a same-draw causal oracle.",
+  "assumptions": "Rivals assumed Normal; current interactions plus limited future interaction correction; new Markov event horizon=1, deterministic GREEN tail; future DNF excluded from payoff.",
+  "counterfactual_position": 1,
+  "counterfactual_time": 6613.843975500001,
+  "observed_rival_pace_mismatches": [
+    {
+      "lap": 1,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Conserve",
+        "3": "Conserve"
+      }
+    },
+    {
+      "lap": 2,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Conserve",
+        "3": "Conserve"
+      }
+    },
+    {
+      "lap": 21,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 22,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 23,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 24,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 25,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 26,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 27,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 28,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 29,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 30,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 31,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 32,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 33,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 34,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 35,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 36,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Conserve",
+        "3": "Conserve"
+      }
+    },
+    {
+      "lap": 37,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Conserve",
+        "3": "Conserve"
+      }
+    },
+    {
+      "lap": 38,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Conserve",
+        "3": "Conserve"
+      }
+    },
+    {
+      "lap": 39,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Conserve",
+        "3": "Conserve"
+      }
+    },
+    {
+      "lap": 40,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Conserve",
+        "3": "Conserve"
+      }
+    },
+    {
+      "lap": 41,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Conserve",
+        "3": "Conserve"
+      }
+    },
+    {
+      "lap": 42,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Conserve",
+        "3": "Conserve"
+      }
+    },
+    {
+      "lap": 43,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Conserve",
+        "3": "Conserve"
+      }
+    },
+    {
+      "lap": 53,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 54,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 55,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 56,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 57,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 58,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 59,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 60,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    },
+    {
+      "lap": 61,
+      "assumed": "Normal",
+      "realized": {
+        "2": "Push",
+        "3": "Push"
+      }
+    }
+  ],
+  "interpretation": "Declared forecasts are internally minimized, but opponent pace beliefs often differ from realized choices. The counterfactual demonstrates policy regret in this race; it does not uniquely attribute causation or prove a general ranking."
+}

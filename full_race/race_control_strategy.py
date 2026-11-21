@@ -9,11 +9,12 @@ from full_race.models import (
     MarkovRaceControlParameters,
     RaceAction,
     RaceControlState,
+    RaceControlMode,
     RaceControlStatus,
     StrategyState,
     legal_race_actions,
 )
-from full_race.solver import FullRaceStrategySolver
+from full_race.solver import FullRaceStrategySolver, continuation_key
 from full_race.terminal import is_terminal, terminal_future_cost, validate_state_consistency
 from full_race.transitions import transition
 
@@ -43,11 +44,10 @@ class RaceControlContinuationResult:
 class RaceControlContinuationSolver:
     """Bellman decisions plus chance nodes for the active controlled period.
 
-    Green continuation uses the existing deterministic Bellman solver. If a
-    VSC or Safety Car is active, the solver follows its public ending signal
-    and public transition beliefs until that period ends, choosing again after
-    every future announcement. New incidents after a return to green are left
-    to receding-horizon replanning when they actually occur.
+    Scripted mode uses a deterministic GREEN continuation without inspecting
+    future scripts. MARKOV mode includes public event-start beliefs, optionally
+    bounded by config.markov_forecast_laps before a deterministic tail. Active
+    controlled periods follow public ending signals and duration beliefs.
     """
 
     def __init__(
@@ -82,8 +82,9 @@ class RaceControlContinuationSolver:
         state: StrategyState,
         control_state: RaceControlState,
         laps_elapsed: int,
+        budget=None,
     ) -> float:
-        key = (state, control_state, laps_elapsed)
+        key = (continuation_key(state), control_state, laps_elapsed, budget)
         cached = self._chance_cache.get(key)
         if cached is not None:
             return cached
@@ -99,36 +100,42 @@ class RaceControlContinuationSolver:
             continuing = self.solve_state(
                 state,
                 RaceControlStatus(control_state, laps_elapsed, False),
-            ).expected_remaining_time
+                _event_budget=budget,
+            ).expected_remaining_time if continue_probability > 0 else 0.0
             ending = self.solve_state(
                 state,
                 RaceControlStatus(control_state, laps_elapsed, True),
-            ).expected_remaining_time
-            value = continue_probability * continuing + (1 - continue_probability) * ending
+                _event_budget=budget,
+            ).expected_remaining_time if continue_probability < 1 else 0.0
+            value = (ending if continue_probability == 0 else continuing
+                     if continue_probability == 1 else
+                     continue_probability * continuing + (1 - continue_probability) * ending)
         self._chance_cache[key] = value
         return value
 
     def remaining_after_lap(self, state: StrategyState, status: RaceControlStatus) -> float:
         """Public continuation value after a resolved lap, using public beliefs only."""
-        return self._after_current_lap(state, status)
+        return self._after_current_lap(state, status, self.config.markov_forecast_laps)
 
     def _after_current_lap(
         self,
         state: StrategyState,
         status: RaceControlStatus,
+        budget=None,
     ) -> float:
         if is_terminal(self.config, state):
             return terminal_future_cost(self.config, state)
         if status.state is RaceControlState.GREEN:
-            return self.green_solver.solve_state(state).remaining_time
+            return self._green_continuation(state, budget=budget)
         if not status.ending_this_lap:
             return self._expected_observed_controlled_lap(
                 state,
                 status.state,
                 status.laps_elapsed + 1,
+                budget,
             )
         if status.state is RaceControlState.SAFETY_CAR:
-            return self.green_solver.solve_state(state).remaining_time
+            return self._green_continuation(state, restart=True, budget=budget)
 
         # A VSC ending announcement hides whether the next lap is green or an
         # escalation to Safety Car. Condition the public beliefs on not staying
@@ -147,24 +154,54 @@ class RaceControlContinuationSolver:
             if ending_probability > 0
             else 0.0
         )
-        green = self.green_solver.solve_state(state).remaining_time
+        green = self._green_continuation(state, budget=budget)
+        if conditional_escalation == 0:
+            return green
         safety_car = self._expected_observed_controlled_lap(
             state,
             RaceControlState.SAFETY_CAR,
             0,
+            budget,
         )
+        if conditional_escalation == 1:
+            return safety_car
         return (
             conditional_escalation * safety_car
             + (1 - conditional_escalation) * green
         )
 
+    def _green_continuation(self, state, restart=False, budget=None):
+        if self.config.race_control_mode is not RaceControlMode.MARKOV or budget == 0:
+            return self.green_solver.solve_state(state).remaining_time
+        if restart:
+            return self.solve_state(state, RaceControlStatus(is_restart=True), _event_budget=budget).expected_remaining_time
+        probabilities = self.beliefs
+        branches = (
+            (1 - probabilities.green_to_vsc - probabilities.green_to_safety_car, RaceControlState.GREEN),
+            (probabilities.green_to_vsc, RaceControlState.VSC),
+            (probabilities.green_to_safety_car, RaceControlState.SAFETY_CAR),
+        )
+        return sum(probability * (
+            self.solve_state(state, RaceControlStatus(), _event_budget=budget).expected_remaining_time
+            if control is RaceControlState.GREEN else
+            self._expected_observed_controlled_lap(state, control, 0, budget))
+            for probability, control in branches if probability > 0)
+
     def solve_state(
         self,
         state: StrategyState,
         status: RaceControlStatus,
+        _event_budget=-1,
     ) -> RaceControlContinuationResult:
         validate_state_consistency(self.config, state)
-        key = (state, status)
+        if _event_budget == -1:
+            # Public solve_state already knows the current lap's status; the
+            # configured horizon counts future laps, not this known lap.
+            budget = (None if self.config.markov_forecast_laps is None
+                      else self.config.markov_forecast_laps + 1)
+        else:
+            budget = _event_budget
+        key = (continuation_key(state), status, budget)
         cached = self._cache.get(key)
         if cached is not None:
             return cached
@@ -186,7 +223,8 @@ class RaceControlContinuationSolver:
                 self.car_performance,
                 status,
             )
-            continuation = self._after_current_lap(outcome.next_state, status)
+            continuation = self._after_current_lap(outcome.next_state, status,
+                                                   None if budget is None else max(0, budget-1))
             evaluations.append(
                 RaceControlActionEvaluation(
                     action,

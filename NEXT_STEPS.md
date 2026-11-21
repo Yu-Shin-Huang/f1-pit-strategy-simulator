@@ -2089,30 +2089,209 @@ Phase 6.1 is next.
 
 ### Phase 6: Stochastic evaluation
 
-#### 6.1 Create seeded random-event infrastructure
+#### 6.1 Create seeded random-event infrastructure — Complete
+
+Validated in the shared research environment with bytecode writes disabled:
+all 359 tests pass. The 42/42/43 example completes exact eight-lap action
+replays; repeated seed 42 also reproduces full results and team payoff histories.
+Seeds 42 and 43 produce the same final gaps in this example; different seeds
+need not produce different classifications or gaps.
+
+`FullRaceConfig.race_seed` selects SHA-256 v1 named seed derivation for race
+control, passing, and background traffic. Results retain immutable seed metadata.
+Without a master seed, existing explicit seeds retain their previous behavior.
+Nonzero individual overrides conflict with master mode; default zero fields are
+treated as unspecified. Seeds stay outside team observations. Named future
+streams can be derived without changing existing ones.
+
+Run `python -B -m full_race.seed_examples` in the research environment for
+42/42/43 fresh-team runs and exact recorded-action replay. Exact reproduction
+requires the same configuration, initial conditions, actions/controller behavior,
+and compatible runtime, in addition to the seed. Matched seeds preserve race
+control across strategies; action-dependent traffic and passing draws can differ.
 
 - Use one explicit race seed.
 - Separate random streams for race control, crashes, and passing if practical.
 - Store seeds in every result for exact replay.
 
-#### 6.2 Add event distributions
+#### 6.2 Add event distributions — Complete
+
+Generic per-GREEN-transition defaults are VSC 1%, SC 1.5%, GREEN 97.5%.
+They are historically informed assumptions, not fitted circuit hazards. Official
+F1 2025 previews report race-level SC/VSC probabilities of 38%/25% for
+[Barcelona](https://www.formula1.com/en/latest/article/need-to-know-the-most-critically%20important-facts-stats-and-trivia-ahead-of-the-2025-spanish-grand-prix.6dA4j0iVu2SKmHc3paUCNi)
+and 63%/50% for
+[Bahrain](https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-and-trivia-ahead-of-the-2025-bahrain-grand-prix.2UBRH78pLhBrYbZoChAvHZ).
+These race-level figures do not directly identify per-lap hazards.
+
+`MarkovRaceControlParameters.from_duration_distributions` converts finite duration
+PMFs into conditional survival probabilities used by both runtime and forecasts.
+Synthetic VSC durations are 1/2 laps with probabilities 70%/30%; SC durations
+are 1/2/3/4 laps with probabilities 10%/40%/35%/15%. Generic defaults disable
+escalation; distribution-based `RaceControlProfile` validates bounded durations
+and no escalation. Custom named profiles accept circuit-specific rates and
+provenance; no empirically fitted named-circuit presets are claimed.
+
+Only GREEN transitions start new events. Controlled periods return to GREEN;
+lap 1 starts GREEN, and events extending beyond the finish are censored.
+The existing final-controlled-lap announcement remains. Legacy explicitly
+configured Markov escalation is still supported outside distribution profiles.
+Scripted timelines retain their existing execution behavior. MARKOV strategy
+continuations now include future event starts, using the same public parameters;
+scripted forecasts retain their previous approximation. This expands the
+Markov solver state space and may increase cost on long races.
+
+Run `python -B -m full_race.event_examples` in research. Seeds 42/42 reproduce
+exactly; 43/44/45 demonstrate varied event histories. In 2,000 61-lap timelines,
+114,029 eligible GREEN transitions yielded VSC 1.006% and SC 1.582% starts.
+Completed-duration counts exclude events censored at the race finish and are
+diagnostic rather than unbiased duration estimates. Regression suite: 362 tests
+passed, followed by all four distribution tests including an additional future-
+event forecast test. No dependencies were installed.
 
 - Add circuit-specific VSC and Safety Car occurrence rates.
 - Add duration distributions.
 - Prevent logically incompatible simultaneous events.
 
-#### 6.3 Add crash and retirement risk
+#### 6.3 Add crash and retirement risk — Complete (exogenous all-cause model)
+
+Opt-in `CarEntry.retirement_risk` presets use
+[2024 constructor retirements](https://gpracingstats.com/seasons/2024-world-championship/constructor-stats/):
+Red Bull 6/48 car starts (12.5%), Mercedes 4/48 (8.33%), Ferrari 4/48 (8.33%).
+These one-season all-cause proportions include accidents and mechanical failures;
+they are not crash-only estimates or the probability either of two cars retires.
+Late-retirement/classification counting conventions differ across providers.
+For race length L and risk R, each active lap uses `1-(1-R)**(1/L)`, including
+controlled laps. Short examples compress full-race risk into their shorter length.
+Default risk is zero, preserving existing scenarios.
+
+A separate master-derived retirement stream has stable per-car child streams.
+Final results and shared laps retain probabilities/draws and retirement flags.
+The resolved lap completes, then retirement is announced before next decisions,
+including possible final-lap DNF. Retired state/time/history freeze, legal
+actions become empty, and the runner never requests another pace or pit choice.
+DNF is explicit and distinct from tyre-rule legality. Active cars rank ahead of
+retirees; retirees rank by completed laps, elapsed time, previous order, then ID.
+Retiree leader gaps are infinite and neighbor gaps absent. All-DNF ends early.
+
+Remaining-field physics, passing, SC compression and the integrated game-theory
+baseline support zero/one/two survivors. Its payoff forecasts exclude already
+retired rivals but remain conditional on future survival: exogenous DNF risk
+does not make Push riskier. Historical controllers remain available; the
+integrated game-theory baseline is the tested adaptive controller after DNF.
+No modeled retirement triggers an extra VSC/SC: the independent 6.2 process
+continues to represent full-field neutralizations. Risk-dependent decisions and
+incident-triggered neutralizations remain deferred.
+
+`python -B -m full_race.retirement_examples` runs seeds 0–5 over eight laps.
+Seed 2 retires Ferrari on lap 6: 12 decision stages, none on laps 7–8;
+the others complete 16 stages. All 371 tests pass, including eight retirement
+tests covering late seeded DNF replay and SC with one survivor.
+Research interpreter only; no package installation.
 
 - Begin with exogenous seeded crash probabilities.
 - Later condition risk on worn tires, close racing, weather, and pace mode.
 - Define whether an incident triggers VSC or Safety Car.
 
-#### 6.4 Add uncertain physics
+#### 6.4 Add uncertain physics — Complete
+
+`PhysicsUncertaintyParameters` is opt-in on `FullRaceConfig`. Uniform factors
+are sampled once per identity at reset, then held fixed: degradation multiplier
+[0.95,1.05], replacement warm-up multiplier [0.90,1.10], clean-air additive
+pace offset [-0.10,+0.10] seconds/lap. Ranges are synthetic experimental
+settings, not fitted distributions. Multipliers compose with nominal car
+multipliers; the pace offset adds to nominal pace. Degradation changes the
+time penalty at existing wear, not wear accumulation. Initial tyres remain
+warm under existing rules. Controlled-lap timing retains its existing physics.
+
+The independent physics seed derives stable identity/factor child streams;
+adding samples or changing entry order does not consume other event streams.
+Without a master seed, the explicit compatibility physics seed is zero.
+Single-car and multi-car environments use actual sampled performance throughout
+lap transitions and passing assessments. Both result types retain private
+sample metadata, and shared results list all samples, including retired cars.
+Configuration, entries/nominal performance and actions remain required for replay.
+
+Teams receive their usual exact wear and public lap timing, know the configured
+ranges, and continue evaluating actions with nominal physics. Actual samples
+are absent from their observation contract. There is no automatic estimation
+or distribution-integrated payoff solver. Disabled mode produces no samples and
+preserves nominal execution; constant retirement risk remains independent.
+
+Run `python -B -m full_race.uncertainty_examples` in research for seeds42/42/43,
+printed factors/times, fresh-team equality and complete eight-lap action replay.
+Seed42 car1: degradation1.01693, warmup0.96859, pace+0.08661s/lap,
+total839.412s; seed43 car1 total838.506s. These totals include adaptive strategy
+and interaction effects and do not isolate a causal contribution of one factor.
+All 377 tests passed in research; all six uncertainty tests also passed after
+adding explicit replacement-warm-up and actual passing-score assertions.
 
 - Sample degradation, warm-up, and pace within configured ranges.
 - Distinguish what teams know from the environment's true sampled values.
 
-#### 6.5 Build the Monte Carlo runner
+#### 6.5 Build the Monte Carlo runner — Complete
+
+Agreed primary comparison: identical nominal clean-air pace, degradation and
+warm-up multipliers, shared compound-specific tyre models/inventory, equal
+retirement risk and disabled physics uncertainty. Compound models still differ
+between Soft/Medium/Hard; all cars have the same model for a given compound.
+Controllers remain free to choose pace, pit and tyres. Do not impose different
+starting compounds by grid slot. `full_race.equal_car_examples` is the preliminary
+eight-lap three-game-team check using the same best nominal starting plan for
+all cars, different initial gaps, and exact replay. Historical examples retain
+their deliberate Soft/Medium/Hard assignments. The Monte Carlo runner itself
+is now implemented in `full_race.monte_carlo`. Robustness experiments can enable matched-seed
+physics variation and rotate controller assignments over car identities.
+
+`BatchExperiment` validates seeds, three unique identities, supported assignments
+and equal nominal performance/retirement risk. Default experiment uses the
+eight-lap synthetic config, Markov race control instead of scripted VSC, seeded
+passing/background traffic, uncertainty off, and zero/equal retirement risk.
+The six permutations of game/fixed/reactive each put every controller in every
+grid slot twice per seed. Homogeneous triple-controller matchups also work.
+All receive the same best nominal starting plan and compound inventory; actual
+starting positions, identity-specific seeds and physical profiles remain fixed
+while controller assignments rotate.
+
+`run_batch` returns immutable in-memory `BatchResult`/`BatchRace` records with
+actual seeded config, entries, starting tires, executed decisions, full shared
+laps, game payoff tables, final results, replay flag, errors and runtime. Fresh
+controllers/environments are instantiated each race; only immutable nominal
+plans/windows are reused. Runtime is excluded from replay equality. Setup errors
+raise before a batch runs; execution errors remain explicit per-race failures
+with available partial evidence. No failed run enters summary metrics silently:
+the report states its successful-run denominator and lists every failure.
+
+The fixed baseline explicitly uses `strict_wear=False`: keep its scheduled
+compound/pace/pit actions, validating physical tire state and legality while
+accepting exogenous wear differences. Historical strict behavior remains the
+default. Reactive controllers ignore retired rivals when considering undercuts.
+All completed runs are action-replayed by default and checked for post-DNF
+decisions. Failing legality/replay audits become recorded race failures.
+
+Summary reports successful-run car starts, legal wins, DNF rate, average
+classified position including DNFs and mean total time among non-retirees.
+Total times include configured initial timing offsets. Illegal finishes are
+recorded as errors; all-DNF races are counted separately and never award a win.
+Detailed distributions/confidence intervals remain 6.6. Matched seeds preserve
+exogenous race-control/physics/retirement streams, but passing/background-traffic
+draw sequences can diverge when strategies change opportunities.
+
+Commands: `python -B -m full_race.monte_carlo --seeds 1` for six races;
+`--seeds 10` for 60. Default length is eight laps; `--laps` is configurable.
+Six-race timing check passed, approximately 8–9 seconds/race. All 384 tests
+pass, including seven batch tests covering repeatability, rotations, independent
+summary arithmetic, all-DNF, matched physics, homogeneous matchups and retained
+failures. Long 61-lap batch performance is not yet established; the full Markov
+continuation state space can be expensive. No large 61-lap batch was launched.
+
+The complete default demonstration passed: seeds0–9 x six assignments =60
+eight-lap full races (480 laps), no failures, every run action-replayed exactly.
+Each controller had60carstarts and20wins. Mean classified position: game2.067,
+fixed1.967, reactive1.967; mean total time:811.427s,811.339s,811.339s respectively.
+DNF rates are zero because this primary demonstration disables retirement risk.
+These ten matched seed groups are not60independent seed samples and do not
+establish a significant strategy ranking; paired/grouped analysis remains6.6.
 
 - Run the same controller matchup across many seeds.
 - Evaluate the completed 5.11 game-theory baseline alongside fixed-plan and
@@ -2120,16 +2299,163 @@ Phase 6.1 is next.
 - Execute matchups in both favorable and unfavorable starting orders.
 - Aggregate results without losing individual-race logs.
 
-#### 6.6 Report distributions
+#### 6.6 Full-race dynamics validation and strategy evaluation — Complete for declared model
 
-- Report win rate, average finish, expected gap, DNF rate, and variance.
-- Report confidence intervals where appropriate.
-- Compare expected race time with probability of winning.
+Implemented and executed in `full_race.phase_six_evaluation`,
+`evaluation_report`, `evaluation_profile`, `evaluation_summary` and
+`verify_phase_six_evidence.py`. Evidence is saved under `reports/phase6_6`.
+Read `gate.json` for execution status; a RUNNING or INCOMPLETE status must not
+be treated as completion. The saved-evidence gate passed: 158 complete 61-lap
+races (9,638 racing laps), comprising one feasibility run, ten six-assignment
+scripted scenario groups, 72 stochastic races, 24 robustness races, and one
+counterfactual. Every saved race was reloaded from tagged JSON/gzip, independently
+audited against physics/wear/decision invariants, statistically recomputed and
+action-replayed exactly. No race failures or saved-evidence audit errors.
+All 391 regression tests and twelve invariant-matrix rows passed.
+
+Stochastic coverage (counts include six assignment repetitions): 54 VSC starts,
+30 SC starts, 768 eligible pass attempts (104 successes, 664 failures), 4,478
+dirty-air car-laps, 30 resolved traffic delays and all three selected pace modes.
+The 12 unique stochastic seed timelines include two entirely GREEN timelines.
+Robustness enables identity-matched physics and equal 10% synthetic all-cause
+retirement risk: 12 recorded retirements across the 24 assignment races, with
+no post-DNF decisions. The short invariant tests separately guarantee one/two/
+all-retiree branches and reduced-field SC behavior.
+
+Observed stochastic wins: game18/72, fixed27/72, reactive27/72; mean positions
+2.333/1.833/1.833. The paired game-minus-fixed mean-position difference is0.5,
+with a seed-grouped 95% percentile bootstrap interval[-0.25,1.167], so this small
+sample does not establish a general ranking. A diagnostic seed1/car1 replacement
+finishes P1 under the fixed plan versus actual game P3; payoff alternatives and
+realized rival-pace mismatches are saved, without claiming a unique causal
+explanation. Parameters were not tuned to make game-theory win.
+
+Read `reports/phase6_6/summary.md`, `coverage_matrix.json`,
+`saved_evidence_audit.json`, `decision_diagnosis.json`, and the complete
+`sample_race_lap_by_lap.md`. The latter selects a multiple-neutralization race
+with actual passing, and prints all61laps, actions, tyre age/wear, times, gaps,
+following/traffic and battle evidence. Runtime profile: approximately3.74s
+unprofiled feasibility execution; dedicated profiling measured11.82s including
+overhead and peakRSS about495MB. The complete suite took about767s. No packages
+were installed; research interpreter only, bytecode writing disabled.
+
+The unrestricted 61-lap Markov forecast exceeded a 120-second initial budget
+before completing lap1. Exact cache reduction and a scalar GREEN Bellman
+kernel remove redundant physical-age state and dataclass traversal overhead;
+values/actions are tested against the original solver, without rounding wear
+or disabling physics. The executable evaluation additionally declares
+`markov_forecast_laps=1`: one future-lap opportunity for new neutralization
+starts, followed by an exact deterministic GREEN tyre/pace/pit continuation.
+Already active controlled periods are modeled to their public end. Actual
+events, physics and all three pace actions continue across every lap. Default
+`None` preserves unrestricted event forecasts; this practical horizon is a
+modeling limitation, not a claim of full-horizon stochastic optimality.
+
+Full-distance experiments use the documented 61-lap scenario's tyre curves,
+pit loss and fuel inputs with interactions/all pace modes enabled, rather than
+extrapolating eight-lap demonstration tyre curves. The other interaction and
+event parameters remain synthetic. This is a different evaluation configuration
+from the preliminary eight-lap demonstration, so their rankings are not a
+controlled comparison of race length alone.
+
+This is required before Phase 7. Phase 6.5 implemented the experiment runner
+and demonstrated eight-lap integration; it did not establish full-race scenario
+coverage, practical 61-lap runtime, or controller superiority. SC/VSC sampling
+was enabled in that demonstration, but actual event coverage was not reported.
+Passing an eight-lap batch alone is insufficient for this completion gate.
+
+**6.6.1 Establish full-race feasibility.** Run a complete 61-lap mixed-controller
+race with enabled interactions and all three pace modes. Measure preparation,
+decision and total runtime, memory where practical, and replay cost. Investigate
+and fix correctness/performance problems before increasing batch size. Do not
+substitute the historical Normal-only, interaction-disabled 61-lap regression
+for this integrated test. Retain a reproducible configuration and race evidence.
+
+**6.6.2 Build an explicit dynamics coverage matrix.** Use controlled setups and
+scripted event schedules to guarantee relevant branches, followed by full-race
+integration scenarios. Random sampling alone must not certify branch coverage.
+For every row, report configuration, seed, triggering lap/pair, expected
+invariant, actual evidence and PASS/FAIL. Record deliberate disabled settings.
+Cover the following implemented behaviors, including combinations:
+
+| Dynamics | Required scenarios and evidence |
+|---|---|
+| Clean-air pace and wear | Isolated cars/outside following range; fuel burn; compound pace; physical age versus effective wear; compound-specific degradation; Normal/Push/Conserve timing and wear tradeoffs. Compare recorded components with the shared physics formulas. |
+| Dirty air | Within/outside following threshold and threshold boundaries; directly-ahead-only effects; added time and effective wear; accumulated wear affecting subsequent laps; no following loss in clean air or inappropriate controlled states. |
+| Automatic proximity benefit | Within/outside 0.5s and exact boundary; consistent combination with dirty air and pace; no separate Attack decision or extra attack wear. |
+| Catching and overtaking | Catching from outside eligibility without an automatic pass; eligible/ineligible pairs; score/logistic probability arithmetic; seeded successful and failed passes; pit/controlled-state exclusions. |
+| Pass timing and defence | Early/late representative pass points; exit and finishing gaps from post-pass timing; failed attacker AND defender losses; blocking/queueing; next-lap counterpass eligibility without a cooldown. |
+| Three-car interactions | Front-pair and rear-pair battles; changed adjacency and following exposure; overlapping-attempt suppression; one battle per car per lap; third car's natural gain; no silent crossover or second pass through the leader; stable tie handling and nonnegative active gaps. |
+| Pit strategy and tyres | Stay-out versus pit; old-tyre in-lap loss; new tyres begin next lap; replacement warm-up versus initially warm tyres; inventory/compound/stop legality; no consecutive same-compound pit; legal finishing strategies across the complete race. |
+| Background pit traffic | Probability-zero/one branch checks and seeded intermediate chance; additive time alongside explicit dirty air; one applicable GREEN out-lap only; cancellation on controlled out-lap; no invented traffic wear or double charge. |
+| Race control | GREEN-only; early/middle/late VSC and SC; short/long configured durations; multiple separated neutralizations; events near/through finish; final-controlled-lap announcements and SC restart; pit-loss/wear adjustments, disabled on-track passing and SC field compression. No overlapping events or profile escalation. |
+| Retirements | No DNF; early/middle/late DNF; one/two/all retirees; retired histories/timing freeze and no later pace/pit requests; reduced-field physics/passing/SC handling; classification and all-DNF termination; no extra retirement-triggered neutralization under the current model. |
+| Uncertain physics | Disabled-mode equivalence; enabled race-constant pace/degradation/warm-up factors; correct composition with nominal physics and timing; unchanged wear rules; hidden samples and nominal team forecasts; exact replay and matched identity samples. |
+| Team decision protocol | Independent team state; own exact wear and public rival estimates; simultaneous private pace then sequential pit visibility; hidden commitments estimated without leakage; selected actions minimize the declared lexicographic forecast cost and are actually executed. |
+| Randomness and replay | Repeated seeds reproduce actions/results/payoffs; recorded-action replay reproduces all lap fields; independent stream behavior; same exogenous conditions under controller rotation where applicable, acknowledging action-dependent passing/traffic draw divergence. |
+
+Short deterministic probes are appropriate for specific boundaries, but must be
+complemented by 61-lap integrated races showing persistent wear, repeated
+decisions, multiple stints and event interactions. Include representative
+combinations such as dirty-air wear followed by a pass/pit, a battle slowing
+both cars while the third closes, pit re-entry behind an explicit rival plus
+background traffic, VSC/SC during pit windows, and SC after a retirement.
+This covers defined model branches, not every mathematically possible seed or
+event combination. Deferred mechanics (weather, damage, risk-dependent crashes,
+incident-triggered neutralizations, learning hidden physics) are not silently
+treated as implemented or tested.
+
+**6.6.3 Run fair scenario comparisons.** Keep identical nominal pace,
+degradation, warm-up and inventory, equal retirement risk, and the same starting
+tyre-selection rules. Rotate all six controller assignments in each explicit
+GREEN/VSC/SC scenario; use equal disabled uncertainty/risk for the primary
+comparison. Separately evaluate robustness with equal nonzero retirement risk
+and matched physics uncertainty. Preserve car identities and their sampled
+conditions across rotations. Scripted events guarantee coverage but must not
+be disclosed to teams; label the existing scripted forecast approximation.
+
+**6.6.4 Run stochastic full-race batches and count observed coverage.** Use the
+configured historically informed event probabilities rather than forcing
+events in the representative random batch. Choose and document seed count
+after the timing pilot; no arbitrary claim that ten seeds are sufficient.
+Report distinct seeds, assignments, completed/failed races, SC/VSC starts and
+laps, GREEN-only races, passing attempts/successes/failures/exclusions, following
+exposure, pit traffic and retirements. Distinguish unique exogenous seed
+timelines from repeated assignment runs. Missing coverage requires explicit
+scenario tests, not an assertion that enabling a feature exercised it.
+
+**6.6.5 Analyze distributions with transparent denominators.** Report wins/win
+rate, complete position counts and mean finish, finisher time and gap-to-leader
+distributions, variance and DNF/illegal-finish/failure rates. Define conditional
+finisher metrics and treatment of all-DNF races; never average infinite DNF gaps
+as ordinary times. Compare expected time with probability of winning. Use
+paired comparisons and confidence intervals/resampling grouped by seed, keeping
+all assignment rotations together; 60 races from ten seeds are not 60
+independent samples. Display per-scenario results alongside aggregates, and
+state uncertainty and sample-size limitations.
+
+**6.6.6 Diagnose controller behavior before interpreting rankings.** Trace cases
+where game-theory loses position or time relative to the fixed-plan baseline.
+Compare its payoff rows, selected action, opponent pace assumptions, realized
+physics/events and fixed-plan counterfactual under a declared matched-randomness
+rule. Separate forecast approximation, limited interaction horizon, stochastic
+variation and implementation errors. Do not tune parameters merely to make the
+game controller win. Correct bugs and rerun affected evaluations; preserve
+honest negative results and document known modeling limitations.
 
 #### Phase 6 completion gate
 
-Phase 6 is complete when a batch can be reproduced from its seed list and its
-summary metrics match the underlying individual results.
+Phase 6 is complete only when the integrated 61-lap feasibility run succeeds,
+the explicit dynamics coverage matrix has reproducible passing evidence,
+full-race scenario comparisons and stochastic batches have documented observed
+coverage, all runs retain their evidence/errors, exact replays pass, and summary
+metrics/seed-grouped uncertainty calculations match individual records.
+Required checks include no post-DNF decisions, legal actions/finishes, valid
+order/gaps, consistent wear/timing and permitted team information boundaries.
+Outstanding failures or performance blockers must be resolved or reported as
+incomplete; unavailable branches cannot be marked covered. Strategy superiority
+is not a completion requirement. Do not start Phase 7 as though the environment
+and baseline evaluation were complete until this gate is satisfied.
 
 ### Phase 7: Independent AI agents
 

@@ -1,0 +1,13 @@
+{
+  "profiled_total_seconds": 11.822644531000003,
+  "cumulative_seconds": {
+    "recover_all_plans": 0.7745924160000001,
+    "calculate_plan_pit_windows": 1.173199833,
+    "choose_pace": 10.177118882,
+    "choose_pit": 0.34391271100000004,
+    "verify_passing_replay": 0.019826792000000003
+  },
+  "peak_process_rss_bytes": 494977024,
+  "failures": [],
+  "note": "Profiler overhead included; cumulative categories may overlap. RSS is peak for this dedicated process."
+}

@@ -11,9 +11,9 @@ Copy this into the new chat:
 > Continue the F1 pit strategy simulator in this repository. First read
 > `CONTINUATION_HANDOFF.md`, `README.md`, and `NEXT_STEPS.md`. Inspect the git
 > status and existing tests before changing anything. Phases 1–4 are complete,
-> Phases 1–5 are implemented; the next planned task is Phase 6.1.
+> Phases 1–6 are implemented and validated for the declared model; next is Phase 7.2.
 > Preserve the modeling decisions and information boundaries documented in
-> those files. Propose Phase 6.1 before implementing it unless I explicitly ask
+> those files. Propose Phase 7.2 before implementing it unless I explicitly ask
 > you to implement it.
 
 ## Repository and current Git state
@@ -470,7 +470,107 @@ All 355 tests pass, including six gate tests with deliberate corrupted evidence.
 This is a deterministic completion gate, not a Monte Carlo performance study
 or a Nash-equilibrium/calibration claim. Phase 6.1 is the next task.
 
-## Next task: Phase 6.1
+## Phase 6.6 completed for declared model; next task Phase 7.2
+
+Full evaluator: `python -B -m full_race.phase_six_evaluation`. Saved reports in
+`reports/phase6_6/summary.md`, `gate.json`, invariant matrix, per-scenario tagged
+JSON/gzip full race evidence and all-lap Markdown. `python -B
+verify_phase_six_evidence.py` reloads, independently audits physics/wear/payoffs,
+recomputes statistics and exactly replays every saved race. `evaluation_summary`
+finalizes saved audit requirements and chooses a sample with successful passes.
+
+Completed158 saved61-lap races (9638laps): feasibility1 + ten scripted groups
+x6assignments + stochastic12seedsx6 + robustness4seedsx6 + counterfactual1.
+No failures/audit errors. All391tests passed plus12matrix rows. Stochastic actual
+coverage:54VSCstarts30SCstarts768attempts104passes664failures4478dirtyaircar-laps.
+Robustness has12retirements, no later decisions; all pace modes exercised.
+Primary outcomes: game18wins/72starts meanP2.333; fixed/reactive27wins meanP1.833.
+Paired game-fixed meanpositionCI[-.25,1.167] crosses0. Negative results preserved.
+Seed1car1gameP3 vs fixedreplacementP1; saved payoff traces/rivalpace mismatches
+are diagnostic, not unique causal proof. Full sample race61laps is printed and
+saved; summary links every artifact. No commits/push performed this task.
+
+Important practical approximation: unrestricted full Markov forecasting timed
+out before lap1 under120s budget. Exact scalar GREEN DP kernel and age-free
+cost caching improve speed; equivalence tests compare original Bellman values.
+61-lap evaluation explicitly sets config.markov_forecast_laps=1: forecast new
+events one lap ahead, then exact deterministic GREEN tyre/pace/pit tail. Active
+controlled periods still modeled through duration; ACTUAL full-race physics and
+events/allpace remain enabled. DefaultNone retains unrestricted forecast mode.
+Full-distance tyre/pit/fuel inputs come from the documented61-lap scenario;
+interactions/events remain synthetic. Sample size and horizon limitations must
+remain visible; do not claim equilibrium, calibration or strategy superiority.
+ResearchPython only -B, no installs/env writes. Suite~767s, feasibility~3.74s,
+profile11.82swithoverhead peakRSS~495MB. Full details NEXT_STEPS6.6.
+
+## Earlier Phase 6.1–6.5 implementation history
+
+6.5 adds `full_race.monte_carlo`: BatchExperiment/config/identity/seed/assignment
+validation, fresh independent game/fixed/reactive teams, all six permutations
+and optional homogeneous matchups. Equal nominal physics/risk, same best nominal
+starting compound. Default eight-lap Markov race control, seeded traffic/passing,
+physics uncertainty off and retirement0. Configurable robustness variations.
+Immutable in-memory race records retain configs/entries/starting choices/actions,
+laps/payoff histories/final samples/retirements/errors and replay evidence.
+Errors are explicit, summaries use successful-run denominators, all-DNF gives
+no winner. Fixed-plan strict_wear=False only in batch tolerates physical wear
+differences while keeping its schedule; historical strict default unchanged.
+Reactive controller ignores retired undercut rivals. Full suite384testsPASS.
+Six-race pilot passed ~8–9s/race. Complete60-race demo (seeds0–9 x6assignments,
+eight laps each) passed with no failures and exact replay for every race.
+Eachcontroller60starts20wins; averagepositions game2.067/fixed1.967/reactive1.967;
+meantimes811.427/811.339/811.339s. ZeroDNFs because primaryrisk0. Ten matched
+seed groups, not60independent seeds; no statistical superiority claim. Long61-lap
+runtime not established. No dependencies installed, research Python only -B.
+
+Before 6.5, user agreed identical nominal pace AND degradation/warmup across
+cars for fair comparison. `full_race.equal_car_examples` uses equal car physics,
+zero/equal retirement risk, uncertainty off, and each game team receives the
+same optimal nominal starting compound rather than assigned S/M/H. Shared tyre
+models remain compound-specific. Grid gaps differ; later rotate controllers.
+This preliminary eight-lap module remains available alongside the 6.5 runner.
+
+6.4 adds opt-in config.physics_uncertainty with uniform race-constant factors
+degradation[.95,1.05], replacementwarmup[.9,1.1], pace[-.1,.1]s/lap.
+Independent physics root/identity/factor seeds; samples are private execution
+metadata in car/shared results. Environments apply sampled performance to all
+transitions/passing; teams retain nominal physics and observe normal wear/timing,
+without sample disclosure or automated learning. No extra wear or retirement
+risk modulation. Single/multi-car reset replay supported. Example42/42/43 fresh
+teams and eight-lap action replay match exactly. Research interpreter only -B,
+no dependencies installed. Detailed assumptions in NEXT_STEPS6.4.
+All 377 tests passed, plus six uncertainty tests rechecked after adding explicit
+warm-up and passing-score assertions. No changes committed or pushed this phase.
+
+6.3 adds opt-in all-cause retirement risk on CarEntry, 2024 presets Red Bull
+6/48, Mercedes4/48, Ferrari4/48 from GP Racing Stats. Per active lap probability
+is 1-(1-R)**(1/race_laps), including VSC/SC. Master-derived per-car incident
+streams and all draws are recorded. A resolved-lap-boundary DNF freezes the
+car and stops all subsequent pace/pit requests. Remaining field physics and
+GameTheoryTeamController trees exclude it; all-DNF ends early. Payoffs remain
+conditional on future survival; no incident-triggered neutralization is added.
+All 371 tests passed, including late-DNF replay and SC survivor checks. Example seed2
+Ferrari DNF lap6:12decision stages, none on laps7–8. Details in NEXT_STEPS6.3.
+
+6.2 adds distribution-to-survival conversion, named/provenance circuit profile
+inputs, generic GREEN hazards VSC .01/SC .015 and bounded synthetic durations
+VSC (.7,.3), SC (.1,.4,.35,.15). Generic escalation disabled; legacy explicit
+Markov escalation remains supported. `full_race.event_examples` prints repeated
+and different seed timelines and a 2,000-race lightweight check (VSC1.006%,
+SC1.582% per eligible GREEN transition). Markov continuation now accounts for
+future starts; scripted forecast approximation unchanged. Fixed zero-weight
+infinite-cost NaNs. 362 regression tests passed plus all four distribution tests
+after adding one more forecast test. Research Python only, -B, no installations.
+
+Phase 6.1 code has now been added directly in the project: named SHA-256 master
+seed derivation, environment stream wiring, result metadata, updated passing-log
+validation, reproducibility tests and `full_race.seed_examples`. Validation now
+passes under the research interpreter with `-B`: 359 tests, repeated seed 42
+results/payoff histories identical, and all 42/42/43 eight-lap action replays
+exact. Both seeds happen to produce the same final gaps. No package installation
+or environment modification was attempted. All project code/helpers
+must stay in this folder. The shared research environment must not be modified
+without explicit permission.
 
 Propose unified seeded evaluation infrastructure, reusing the separate passing,
 background-traffic, and race-control streams, before implementation. Preserve

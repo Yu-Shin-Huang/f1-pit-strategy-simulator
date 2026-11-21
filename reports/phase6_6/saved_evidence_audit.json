@@ -1,0 +1,72 @@
+[
+  {
+    "scenario": "GREEN",
+    "races": 6,
+    "errors": []
+  },
+  {
+    "scenario": "SAFETY_CAR_early",
+    "races": 6,
+    "errors": []
+  },
+  {
+    "scenario": "SAFETY_CAR_late",
+    "races": 6,
+    "errors": []
+  },
+  {
+    "scenario": "SAFETY_CAR_middle",
+    "races": 6,
+    "errors": []
+  },
+  {
+    "scenario": "SC_to_finish",
+    "races": 6,
+    "errors": []
+  },
+  {
+    "scenario": "VSC_early",
+    "races": 6,
+    "errors": []
+  },
+  {
+    "scenario": "VSC_late",
+    "races": 6,
+    "errors": []
+  },
+  {
+    "scenario": "VSC_middle",
+    "races": 6,
+    "errors": []
+  },
+  {
+    "scenario": "VSC_to_finish",
+    "races": 6,
+    "errors": []
+  },
+  {
+    "scenario": "counterfactual",
+    "races": 1,
+    "errors": []
+  },
+  {
+    "scenario": "feasibility",
+    "races": 1,
+    "errors": []
+  },
+  {
+    "scenario": "multiple",
+    "races": 6,
+    "errors": []
+  },
+  {
+    "scenario": "robustness",
+    "races": 24,
+    "errors": []
+  },
+  {
+    "scenario": "stochastic",
+    "races": 72,
+    "errors": []
+  }
+]

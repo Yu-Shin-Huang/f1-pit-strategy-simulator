@@ -1,7 +1,7 @@
 """Independent game-theory teams: private pace best response, then pit commitment."""
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from full_race.controllers import (
     GameActionEvaluation, GameDecisionAnalysis, PaceDecision, PitDecision,
@@ -63,9 +63,11 @@ class GameTheoryTeamController(SequentialGameTheoryController):
     def _prepare(self, observation):
         self._remember_public_compounds(observation)
         self._observation = observation
-        self._classification = observation.shared.classification
+        self._classification = replace(observation.shared.classification, ordered_cars=tuple(
+            car for car in observation.shared.classification.ordered_cars if not car.retired))
         self._order = tuple(car.car_id for car in self._classification.ordered_cars)
-        self._states = self._estimated_states(observation)
+        self._states = {car: state for car, state in self._estimated_states(observation).items()
+                        if car in self._order}
         self._elapsed = {car.car_id: car.cumulative_elapsed_time for car in self._classification.ordered_cars}
         self._pending = {self.car_id: observation.own.pending_traffic_forecast,
                          **{rival.car_id: rival.pending_traffic_forecast for rival in observation.competitors}}

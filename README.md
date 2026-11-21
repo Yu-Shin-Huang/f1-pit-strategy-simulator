@@ -4,6 +4,34 @@ Moving to a new machine or chat session? Read `CONTINUATION_HANDOFF.md` first;
 it records the current Git state, setup commands, completed phases, modeling
 decisions, and the exact next task.
 
+Optional race-constant physics uncertainty is configured through
+`FullRaceConfig.physics_uncertainty`. Run `python -B -m full_race.uncertainty_examples`
+in the research environment for seeded examples and exact replay. The environment
+samples degradation, replacement-tyre warm-up and pace factors; team decisions
+use nominal physics. The ranges are synthetic and disabled by default.
+
+Matched-seed controller comparisons are available through
+`python -B -m full_race.monte_carlo --seeds 1` (six eight-lap races) or
+`--seeds 10` (60 races). Equal nominal cars share pace, degradation, warm-up
+and tyre inventory; game-theory, fixed-plan and reactive controllers rotate
+through all starting positions. The Python `run_batch` API retains individual
+race evidence and errors in memory, verifies action replay, and reports basic
+successful-run summaries. Physics variation and equal retirement risk can be
+enabled through experiment configuration. These synthetic demonstrations do
+not establish statistical superiority or long-race runtime.
+
+Phase 6.6 full-distance evaluation is available with
+`python -B -m full_race.phase_six_evaluation`. It saves actual scenario coverage,
+seed-cluster statistics, invariant checks, compressed data-only race evidence,
+and full lap-by-lap reports under `reports/phase6_6`. The 61-lap evaluation uses
+the documented full-distance tyre/pit/fuel inputs with all pace modes and
+interactions enabled. To keep decisions practical it explicitly limits new
+Markov event forecasts to one lap before the exact deterministic continuation;
+actual events and physics run across the whole race. `markov_forecast_laps=None`
+retains unrestricted event forecasts. This approximation and scripted-forecast
+limitations are recorded in the reports. Run `python -B verify_phase_six_evidence.py`
+to reload, independently audit and replay saved races.
+
 This project is growing from a two-car pit-window game into a complete Formula
 1 race-strategy simulator. The final system will run a shared race environment
 for several competing teams. Each team controller will create a pre-race plan,

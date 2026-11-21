@@ -32,10 +32,10 @@ def game_team_config(laps=8, reaction_time=1.0):
     return config
 
 
-def run_game_teams(laps=8, reaction_time=1.0, config=None):
+def run_game_teams(laps=8, reaction_time=1.0, config=None, entries=None):
     config = config or game_team_config(laps, reaction_time)
     plans = {plan.starting_compound: plan for plan in recover_all_plans(FullRaceOptimizer(config)).plans}
-    entries = tuple(CarEntry(str(index), label, initial_time_offset=offset)
+    entries = entries or tuple(CarEntry(str(index), label, initial_time_offset=offset)
                     for index, label, offset in ((1, 'First Car', 0), (2, 'Second Car', .25), (3, 'Third Car', .4)))
     teams = tuple(GameTheoryTeamController(entry.car_id, config, plans[compound])
                   for entry, compound in zip(entries, (TireCompound.SOFT, TireCompound.MEDIUM, TireCompound.HARD)))

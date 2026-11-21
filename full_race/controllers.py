@@ -479,6 +479,8 @@ class MultiCarRaceRunner:
         # snapshot before any current-lap pit commitment is disclosed.
         pace_decisions: dict[str, PaceDecision] = {}
         for controller in self.controllers:
+            if controller.car_id not in self.environment.active_car_ids:
+                continue
             decision = controller.choose_pace(team_views[controller.car_id])
             if not isinstance(decision, PaceDecision):
                 raise ControllerDecisionError(
@@ -504,6 +506,8 @@ class MultiCarRaceRunner:
         committed: list[tuple[PublicCommittedPitDecision, float]] = []
         ordered = snapshot.shared.classification.ordered_cars
         for order, classified in enumerate(ordered, start=1):
+            if classified.retired:
+                continue
             car_id = classified.car_id
             controller = controllers_by_id[car_id]
             team_view = team_views[car_id]
@@ -631,8 +635,9 @@ class MultiCarRaceRunner:
 class FixedPlanController:
     """Return the exact Bellman action stored for each observed race lap."""
 
-    def __init__(self, plan: FullRacePlan) -> None:
+    def __init__(self, plan: FullRacePlan, strict_wear: bool = True) -> None:
         self.plan = plan
+        self.strict_wear = strict_wear
         self._planned_laps = {lap.lap: lap for lap in plan.laps}
         if len(self._planned_laps) != len(plan.laps):
             raise ValueError("fixed plan contains duplicate lap numbers")
@@ -663,7 +668,7 @@ class FixedPlanController:
                 f"lap {lap}: expected tire age {planned.tire_age_at_start}, "
                 f"observed {observation.physical_tire_age}"
             )
-        if observation.effective_wear_units != planned.effective_wear_units_at_start:
+        if self.strict_wear and observation.effective_wear_units != planned.effective_wear_units_at_start:
             raise PlanDeviationError(
                 f"lap {lap}: expected effective wear "
                 f"{planned.effective_wear_units_at_start}, observed "
@@ -679,7 +684,7 @@ class FixedPlanController:
 class FixedPlanRaceController:
     """Expose one recovered Bellman plan through the multi-car controller API."""
 
-    def __init__(self, car_id: str, plan: FullRacePlan) -> None:
+    def __init__(self, car_id: str, plan: FullRacePlan, strict_wear: bool = True) -> None:
         if not car_id.strip():
             raise ValueError("car_id must not be empty")
         expected_laps = tuple(range(1, len(plan.laps) + 1))
@@ -692,7 +697,7 @@ class FixedPlanRaceController:
             raise ValueError("fixed plan first lap does not use its starting set")
         self._car_id = car_id
         self.plan = plan
-        self._validator = FixedPlanController(plan)
+        self._validator = FixedPlanController(plan, strict_wear=strict_wear)
 
     @property
     def car_id(self) -> str:
@@ -899,6 +904,8 @@ class PlanAwareReactiveController:
         own_previous = previous.shared.classification.for_car(self.car_id)
         trailing_position = own_previous.position + 1
         for current_rival in observation.competitors:
+            if current_rival.retired:
+                continue
             if not current_rival.last_lap_was_pit:
                 continue
             try:
@@ -1766,6 +1773,8 @@ def format_controlled_race_result(result: ControlledRaceResult) -> str:
             if classified.position == 1
             else f"+{classified.gap_to_leader:.3f} s"
         )
+        if car_result.retired:
+            gap = f"DNF lap {car_result.retirement_lap}"
         lines.extend(
             (
                 f"P{classified.position} {classified.display_name} "

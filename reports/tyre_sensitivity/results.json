@@ -1,0 +1,1336 @@
+[
+  {
+    "case": "baseline",
+    "degradation_multiplier": 1.0,
+    "pace_spread_multiplier": 1.0,
+    "pit_loss": 22.0,
+    "options": [
+      {
+        "start": "Hard",
+        "time": 6556.8278985000015,
+        "deficit": 0.0,
+        "sequence": [
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          35
+        ],
+        "pace": {
+          "Conserve": 10,
+          "Normal": 27,
+          "Push": 24
+        }
+      },
+      {
+        "start": "Medium",
+        "time": 6557.4278985,
+        "deficit": 0.5999999999985448,
+        "sequence": [
+          "Medium",
+          "Hard"
+        ],
+        "pits": [
+          26
+        ],
+        "pace": {
+          "Conserve": 10,
+          "Normal": 27,
+          "Push": 24
+        }
+      },
+      {
+        "start": "Soft",
+        "time": 6564.011558499998,
+        "deficit": 7.183659999996053,
+        "sequence": [
+          "Soft",
+          "Hard"
+        ],
+        "pits": [
+          19
+        ],
+        "pace": {
+          "Conserve": 22,
+          "Normal": 21,
+          "Push": 18
+        }
+      }
+    ],
+    "tyre_pace": {
+      "Soft": {
+        "0": 0.0,
+        "10": 1.1,
+        "20": 2.8,
+        "30": 5.1,
+        "40": 8.0
+      },
+      "Medium": {
+        "0": 0.3,
+        "10": 0.8299999999999998,
+        "20": 1.52,
+        "30": 2.3699999999999997,
+        "40": 3.38
+      },
+      "Hard": {
+        "0": 0.6,
+        "10": 0.885,
+        "20": 1.24,
+        "30": 1.665,
+        "40": 2.16
+      }
+    }
+  },
+  {
+    "case": "degradation_0.6",
+    "degradation_multiplier": 0.6,
+    "pace_spread_multiplier": 1.0,
+    "pit_loss": 22.0,
+    "options": [
+      {
+        "start": "Hard",
+        "time": 6540.036233700001,
+        "deficit": 0.0,
+        "sequence": [
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          34
+        ],
+        "pace": {
+          "Normal": 20,
+          "Push": 41
+        }
+      },
+      {
+        "start": "Medium",
+        "time": 6540.636233700001,
+        "deficit": 0.6000000000003638,
+        "sequence": [
+          "Medium",
+          "Hard"
+        ],
+        "pits": [
+          27
+        ],
+        "pace": {
+          "Normal": 20,
+          "Push": 41
+        }
+      },
+      {
+        "start": "Soft",
+        "time": 6544.5310176,
+        "deficit": 4.494783899999675,
+        "sequence": [
+          "Soft",
+          "Hard"
+        ],
+        "pits": [
+          21
+        ],
+        "pace": {
+          "Conserve": 7,
+          "Normal": 23,
+          "Push": 31
+        }
+      }
+    ],
+    "tyre_pace": {
+      "Soft": {
+        "0": 0.0,
+        "10": 0.6599999999999999,
+        "20": 1.68,
+        "30": 3.0599999999999996,
+        "40": 4.8
+      },
+      "Medium": {
+        "0": 0.3,
+        "10": 0.618,
+        "20": 1.032,
+        "30": 1.542,
+        "40": 2.148
+      },
+      "Hard": {
+        "0": 0.6,
+        "10": 0.7709999999999999,
+        "20": 0.984,
+        "30": 1.2389999999999999,
+        "40": 1.536
+      }
+    }
+  },
+  {
+    "case": "degradation_0.8",
+    "degradation_multiplier": 0.8,
+    "pace_spread_multiplier": 1.0,
+    "pit_loss": 22.0,
+    "options": [
+      {
+        "start": "Hard",
+        "time": 6548.816813999999,
+        "deficit": 0.0,
+        "sequence": [
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          35
+        ],
+        "pace": {
+          "Normal": 29,
+          "Push": 30,
+          "Conserve": 2
+        }
+      },
+      {
+        "start": "Medium",
+        "time": 6549.416813999999,
+        "deficit": 0.6000000000003638,
+        "sequence": [
+          "Medium",
+          "Hard"
+        ],
+        "pits": [
+          26
+        ],
+        "pace": {
+          "Conserve": 2,
+          "Normal": 29,
+          "Push": 30
+        }
+      },
+      {
+        "start": "Soft",
+        "time": 6554.763802800001,
+        "deficit": 5.946988800002146,
+        "sequence": [
+          "Soft",
+          "Hard"
+        ],
+        "pits": [
+          20
+        ],
+        "pace": {
+          "Conserve": 12,
+          "Normal": 26,
+          "Push": 23
+        }
+      }
+    ],
+    "tyre_pace": {
+      "Soft": {
+        "0": 0.0,
+        "10": 0.88,
+        "20": 2.24,
+        "30": 4.08,
+        "40": 6.4
+      },
+      "Medium": {
+        "0": 0.3,
+        "10": 0.724,
+        "20": 1.276,
+        "30": 1.956,
+        "40": 2.764
+      },
+      "Hard": {
+        "0": 0.6,
+        "10": 0.8280000000000001,
+        "20": 1.112,
+        "30": 1.452,
+        "40": 1.8480000000000003
+      }
+    }
+  },
+  {
+    "case": "degradation_1.2",
+    "degradation_multiplier": 1.2,
+    "pace_spread_multiplier": 1.0,
+    "pit_loss": 22.0,
+    "options": [
+      {
+        "start": "Hard",
+        "time": 6564.1961852,
+        "deficit": 0.0,
+        "sequence": [
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          35
+        ],
+        "pace": {
+          "Conserve": 19,
+          "Normal": 21,
+          "Push": 21
+        }
+      },
+      {
+        "start": "Medium",
+        "time": 6564.7961852,
+        "deficit": 0.5999999999994543,
+        "sequence": [
+          "Medium",
+          "Hard"
+        ],
+        "pits": [
+          26
+        ],
+        "pace": {
+          "Conserve": 19,
+          "Normal": 21,
+          "Push": 21
+        }
+      },
+      {
+        "start": "Soft",
+        "time": 6572.215776599996,
+        "deficit": 8.019591399995988,
+        "sequence": [
+          "Soft",
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          14,
+          41
+        ],
+        "pace": {
+          "Conserve": 9,
+          "Normal": 26,
+          "Push": 26
+        }
+      }
+    ],
+    "tyre_pace": {
+      "Soft": {
+        "0": 0.0,
+        "10": 1.3199999999999998,
+        "20": 3.36,
+        "30": 6.119999999999999,
+        "40": 9.6
+      },
+      "Medium": {
+        "0": 0.3,
+        "10": 0.9359999999999999,
+        "20": 1.764,
+        "30": 2.784,
+        "40": 3.996
+      },
+      "Hard": {
+        "0": 0.6,
+        "10": 0.942,
+        "20": 1.3679999999999999,
+        "30": 1.8779999999999997,
+        "40": 2.472
+      }
+    }
+  },
+  {
+    "case": "degradation_1.5",
+    "degradation_multiplier": 1.5,
+    "pace_spread_multiplier": 1.0,
+    "pit_loss": 22.0,
+    "options": [
+      {
+        "start": "Hard",
+        "time": 6574.420580249999,
+        "deficit": 0.0,
+        "sequence": [
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          36
+        ],
+        "pace": {
+          "Conserve": 28,
+          "Normal": 17,
+          "Push": 16
+        }
+      },
+      {
+        "start": "Medium",
+        "time": 6575.0205802499995,
+        "deficit": 0.6000000000003638,
+        "sequence": [
+          "Medium",
+          "Hard"
+        ],
+        "pits": [
+          25
+        ],
+        "pace": {
+          "Conserve": 28,
+          "Normal": 17,
+          "Push": 16
+        }
+      },
+      {
+        "start": "Soft",
+        "time": 6581.185173249999,
+        "deficit": 6.764592999999877,
+        "sequence": [
+          "Soft",
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          13,
+          41
+        ],
+        "pace": {
+          "Conserve": 17,
+          "Normal": 22,
+          "Push": 22
+        }
+      }
+    ],
+    "tyre_pace": {
+      "Soft": {
+        "0": 0.0,
+        "10": 1.65,
+        "20": 4.2,
+        "30": 7.65,
+        "40": 12.0
+      },
+      "Medium": {
+        "0": 0.3,
+        "10": 1.095,
+        "20": 2.13,
+        "30": 3.4050000000000002,
+        "40": 4.92
+      },
+      "Hard": {
+        "0": 0.6,
+        "10": 1.0275,
+        "20": 1.56,
+        "30": 2.1975000000000002,
+        "40": 2.9400000000000004
+      }
+    }
+  },
+  {
+    "case": "degradation_2",
+    "degradation_multiplier": 2.0,
+    "pace_spread_multiplier": 1.0,
+    "pit_loss": 22.0,
+    "options": [
+      {
+        "start": "Hard",
+        "time": 6590.439304000001,
+        "deficit": 0.0,
+        "sequence": [
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          36
+        ],
+        "pace": {
+          "Conserve": 37,
+          "Normal": 11,
+          "Push": 13
+        }
+      },
+      {
+        "start": "Medium",
+        "time": 6591.039303999998,
+        "deficit": 0.5999999999967258,
+        "sequence": [
+          "Medium",
+          "Hard"
+        ],
+        "pits": [
+          25
+        ],
+        "pace": {
+          "Conserve": 37,
+          "Normal": 11,
+          "Push": 13
+        }
+      },
+      {
+        "start": "Soft",
+        "time": 6594.751856,
+        "deficit": 4.3125519999985045,
+        "sequence": [
+          "Soft",
+          "Medium",
+          "Hard"
+        ],
+        "pits": [
+          12,
+          32
+        ],
+        "pace": {
+          "Conserve": 29,
+          "Normal": 15,
+          "Push": 17
+        }
+      }
+    ],
+    "tyre_pace": {
+      "Soft": {
+        "0": 0.0,
+        "10": 2.2,
+        "20": 5.6,
+        "30": 10.2,
+        "40": 16.0
+      },
+      "Medium": {
+        "0": 0.3,
+        "10": 1.3599999999999999,
+        "20": 2.7399999999999998,
+        "30": 4.4399999999999995,
+        "40": 6.46
+      },
+      "Hard": {
+        "0": 0.6,
+        "10": 1.17,
+        "20": 1.88,
+        "30": 2.73,
+        "40": 3.72
+      }
+    }
+  },
+  {
+    "case": "pace_spread_0.5",
+    "degradation_multiplier": 1.0,
+    "pace_spread_multiplier": 0.5,
+    "pit_loss": 22.0,
+    "options": [
+      {
+        "start": "Hard",
+        "time": 6542.353330500001,
+        "deficit": 0.0,
+        "sequence": [
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          36
+        ],
+        "pace": {
+          "Conserve": 9,
+          "Normal": 28,
+          "Push": 24
+        }
+      },
+      {
+        "start": "Medium",
+        "time": 6542.953330499998,
+        "deficit": 0.5999999999967258,
+        "sequence": [
+          "Medium",
+          "Hard"
+        ],
+        "pits": [
+          25
+        ],
+        "pace": {
+          "Conserve": 9,
+          "Normal": 28,
+          "Push": 24
+        }
+      },
+      {
+        "start": "Soft",
+        "time": 6551.133938499999,
+        "deficit": 8.78060799999821,
+        "sequence": [
+          "Soft",
+          "Hard"
+        ],
+        "pits": [
+          17
+        ],
+        "pace": {
+          "Conserve": 23,
+          "Normal": 19,
+          "Push": 19
+        }
+      }
+    ],
+    "tyre_pace": {
+      "Soft": {
+        "0": 0.0,
+        "10": 1.1,
+        "20": 2.8,
+        "30": 5.1,
+        "40": 8.0
+      },
+      "Medium": {
+        "0": 0.15,
+        "10": 0.6799999999999999,
+        "20": 1.3699999999999999,
+        "30": 2.2199999999999998,
+        "40": 3.23
+      },
+      "Hard": {
+        "0": 0.3,
+        "10": 0.585,
+        "20": 0.94,
+        "30": 1.365,
+        "40": 1.86
+      }
+    }
+  },
+  {
+    "case": "pace_spread_1.5",
+    "degradation_multiplier": 1.0,
+    "pace_spread_multiplier": 1.5,
+    "pit_loss": 22.0,
+    "options": [
+      {
+        "start": "Hard",
+        "time": 6571.063148000003,
+        "deficit": 0.0,
+        "sequence": [
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          33
+        ],
+        "pace": {
+          "Normal": 26,
+          "Push": 25,
+          "Conserve": 10
+        }
+      },
+      {
+        "start": "Medium",
+        "time": 6571.663147999999,
+        "deficit": 0.5999999999958163,
+        "sequence": [
+          "Medium",
+          "Hard"
+        ],
+        "pits": [
+          28
+        ],
+        "pace": {
+          "Conserve": 10,
+          "Normal": 26,
+          "Push": 25
+        }
+      },
+      {
+        "start": "Soft",
+        "time": 6576.3563005,
+        "deficit": 5.293152499996722,
+        "sequence": [
+          "Soft",
+          "Hard"
+        ],
+        "pits": [
+          21
+        ],
+        "pace": {
+          "Conserve": 22,
+          "Normal": 21,
+          "Push": 18
+        }
+      }
+    ],
+    "tyre_pace": {
+      "Soft": {
+        "0": 0.0,
+        "10": 1.1,
+        "20": 2.8,
+        "30": 5.1,
+        "40": 8.0
+      },
+      "Medium": {
+        "0": 0.44999999999999996,
+        "10": 0.9799999999999999,
+        "20": 1.67,
+        "30": 2.5199999999999996,
+        "40": 3.5300000000000002
+      },
+      "Hard": {
+        "0": 0.8999999999999999,
+        "10": 1.1849999999999998,
+        "20": 1.54,
+        "30": 1.9649999999999999,
+        "40": 2.46
+      }
+    }
+  },
+  {
+    "case": "pace_spread_2",
+    "degradation_multiplier": 1.0,
+    "pace_spread_multiplier": 2.0,
+    "pit_loss": 22.0,
+    "options": [
+      {
+        "start": "Medium",
+        "time": 6583.033396000001,
+        "deficit": 0.0,
+        "sequence": [
+          "Medium",
+          "Soft"
+        ],
+        "pits": [
+          37
+        ],
+        "pace": {
+          "Conserve": 39,
+          "Normal": 10,
+          "Push": 12
+        }
+      },
+      {
+        "start": "Soft",
+        "time": 6583.633395999999,
+        "deficit": 0.5999999999985448,
+        "sequence": [
+          "Soft",
+          "Medium"
+        ],
+        "pits": [
+          24
+        ],
+        "pace": {
+          "Conserve": 39,
+          "Normal": 10,
+          "Push": 12
+        }
+      },
+      {
+        "start": "Hard",
+        "time": 6585.089204,
+        "deficit": 2.0558079999991605,
+        "sequence": [
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          32
+        ],
+        "pace": {
+          "Normal": 24,
+          "Push": 25,
+          "Conserve": 12
+        }
+      }
+    ],
+    "tyre_pace": {
+      "Soft": {
+        "0": 0.0,
+        "10": 1.1,
+        "20": 2.8,
+        "30": 5.1,
+        "40": 8.0
+      },
+      "Medium": {
+        "0": 0.6,
+        "10": 1.13,
+        "20": 1.8199999999999998,
+        "30": 2.67,
+        "40": 3.68
+      },
+      "Hard": {
+        "0": 1.2,
+        "10": 1.4849999999999999,
+        "20": 1.8399999999999999,
+        "30": 2.2649999999999997,
+        "40": 2.76
+      }
+    }
+  },
+  {
+    "case": "pace_spread_3",
+    "degradation_multiplier": 1.0,
+    "pace_spread_multiplier": 3.0,
+    "pit_loss": 22.0,
+    "options": [
+      {
+        "start": "Medium",
+        "time": 6593.906932,
+        "deficit": 0.0,
+        "sequence": [
+          "Medium",
+          "Soft"
+        ],
+        "pits": [
+          36
+        ],
+        "pace": {
+          "Conserve": 39,
+          "Normal": 10,
+          "Push": 12
+        }
+      },
+      {
+        "start": "Soft",
+        "time": 6594.506931999999,
+        "deficit": 0.5999999999994543,
+        "sequence": [
+          "Soft",
+          "Medium"
+        ],
+        "pits": [
+          25
+        ],
+        "pace": {
+          "Conserve": 39,
+          "Normal": 10,
+          "Push": 12
+        }
+      },
+      {
+        "start": "Hard",
+        "time": 6603.854592,
+        "deficit": 9.947659999999814,
+        "sequence": [
+          "Hard",
+          "Soft",
+          "Medium"
+        ],
+        "pits": [
+          17,
+          37
+        ],
+        "pace": {
+          "Push": 30,
+          "Conserve": 17,
+          "Normal": 14
+        }
+      }
+    ],
+    "tyre_pace": {
+      "Soft": {
+        "0": 0.0,
+        "10": 1.1,
+        "20": 2.8,
+        "30": 5.1,
+        "40": 8.0
+      },
+      "Medium": {
+        "0": 0.8999999999999999,
+        "10": 1.4299999999999997,
+        "20": 2.12,
+        "30": 2.9699999999999998,
+        "40": 3.98
+      },
+      "Hard": {
+        "0": 1.7999999999999998,
+        "10": 2.085,
+        "20": 2.44,
+        "30": 2.8649999999999998,
+        "40": 3.36
+      }
+    }
+  },
+  {
+    "case": "pit_loss_0.5",
+    "degradation_multiplier": 1.0,
+    "pace_spread_multiplier": 1.0,
+    "pit_loss": 11.0,
+    "options": [
+      {
+        "start": "Hard",
+        "time": 6542.565834,
+        "deficit": 0.0,
+        "sequence": [
+          "Hard",
+          "Medium",
+          "Soft"
+        ],
+        "pits": [
+          27,
+          47
+        ],
+        "pace": {
+          "Normal": 25,
+          "Push": 32,
+          "Conserve": 4
+        }
+      },
+      {
+        "start": "Medium",
+        "time": 6543.165834,
+        "deficit": 0.6000000000003638,
+        "sequence": [
+          "Medium",
+          "Hard",
+          "Soft"
+        ],
+        "pits": [
+          20,
+          47
+        ],
+        "pace": {
+          "Normal": 25,
+          "Push": 32,
+          "Conserve": 4
+        }
+      },
+      {
+        "start": "Soft",
+        "time": 6543.765834,
+        "deficit": 1.199999999999818,
+        "sequence": [
+          "Soft",
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          14,
+          41
+        ],
+        "pace": {
+          "Conserve": 4,
+          "Normal": 25,
+          "Push": 32
+        }
+      }
+    ],
+    "tyre_pace": {
+      "Soft": {
+        "0": 0.0,
+        "10": 1.1,
+        "20": 2.8,
+        "30": 5.1,
+        "40": 8.0
+      },
+      "Medium": {
+        "0": 0.3,
+        "10": 0.8299999999999998,
+        "20": 1.52,
+        "30": 2.3699999999999997,
+        "40": 3.38
+      },
+      "Hard": {
+        "0": 0.6,
+        "10": 0.885,
+        "20": 1.24,
+        "30": 1.665,
+        "40": 2.16
+      }
+    }
+  },
+  {
+    "case": "pit_loss_0.75",
+    "degradation_multiplier": 1.0,
+    "pace_spread_multiplier": 1.0,
+    "pit_loss": 16.5,
+    "options": [
+      {
+        "start": "Hard",
+        "time": 6551.3278985000015,
+        "deficit": 0.0,
+        "sequence": [
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          35
+        ],
+        "pace": {
+          "Conserve": 10,
+          "Normal": 27,
+          "Push": 24
+        }
+      },
+      {
+        "start": "Medium",
+        "time": 6551.9278985,
+        "deficit": 0.5999999999985448,
+        "sequence": [
+          "Medium",
+          "Hard"
+        ],
+        "pits": [
+          26
+        ],
+        "pace": {
+          "Conserve": 10,
+          "Normal": 27,
+          "Push": 24
+        }
+      },
+      {
+        "start": "Soft",
+        "time": 6554.765834,
+        "deficit": 3.437935499998275,
+        "sequence": [
+          "Soft",
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          14,
+          41
+        ],
+        "pace": {
+          "Conserve": 4,
+          "Normal": 25,
+          "Push": 32
+        }
+      }
+    ],
+    "tyre_pace": {
+      "Soft": {
+        "0": 0.0,
+        "10": 1.1,
+        "20": 2.8,
+        "30": 5.1,
+        "40": 8.0
+      },
+      "Medium": {
+        "0": 0.3,
+        "10": 0.8299999999999998,
+        "20": 1.52,
+        "30": 2.3699999999999997,
+        "40": 3.38
+      },
+      "Hard": {
+        "0": 0.6,
+        "10": 0.885,
+        "20": 1.24,
+        "30": 1.665,
+        "40": 2.16
+      }
+    }
+  },
+  {
+    "case": "pit_loss_1.25",
+    "degradation_multiplier": 1.0,
+    "pace_spread_multiplier": 1.0,
+    "pit_loss": 27.5,
+    "options": [
+      {
+        "start": "Hard",
+        "time": 6562.3278985000015,
+        "deficit": 0.0,
+        "sequence": [
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          35
+        ],
+        "pace": {
+          "Conserve": 10,
+          "Normal": 27,
+          "Push": 24
+        }
+      },
+      {
+        "start": "Medium",
+        "time": 6562.9278985,
+        "deficit": 0.5999999999985448,
+        "sequence": [
+          "Medium",
+          "Hard"
+        ],
+        "pits": [
+          26
+        ],
+        "pace": {
+          "Conserve": 10,
+          "Normal": 27,
+          "Push": 24
+        }
+      },
+      {
+        "start": "Soft",
+        "time": 6569.511558499998,
+        "deficit": 7.183659999996053,
+        "sequence": [
+          "Soft",
+          "Hard"
+        ],
+        "pits": [
+          19
+        ],
+        "pace": {
+          "Conserve": 22,
+          "Normal": 21,
+          "Push": 18
+        }
+      }
+    ],
+    "tyre_pace": {
+      "Soft": {
+        "0": 0.0,
+        "10": 1.1,
+        "20": 2.8,
+        "30": 5.1,
+        "40": 8.0
+      },
+      "Medium": {
+        "0": 0.3,
+        "10": 0.8299999999999998,
+        "20": 1.52,
+        "30": 2.3699999999999997,
+        "40": 3.38
+      },
+      "Hard": {
+        "0": 0.6,
+        "10": 0.885,
+        "20": 1.24,
+        "30": 1.665,
+        "40": 2.16
+      }
+    }
+  },
+  {
+    "case": "candidate",
+    "degradation_multiplier": 1.2,
+    "pace_spread_multiplier": 2.0,
+    "pit_loss": 22.0,
+    "options": [
+      {
+        "start": "Hard",
+        "time": 6592.239115800002,
+        "deficit": 0.0,
+        "sequence": [
+          "Hard",
+          "Medium",
+          "Soft"
+        ],
+        "pits": [
+          23,
+          45
+        ],
+        "pace": {
+          "Normal": 20,
+          "Push": 27,
+          "Conserve": 14
+        }
+      },
+      {
+        "start": "Medium",
+        "time": 6592.839115799996,
+        "deficit": 0.5999999999939973,
+        "sequence": [
+          "Medium",
+          "Hard",
+          "Soft"
+        ],
+        "pits": [
+          22,
+          45
+        ],
+        "pace": {
+          "Conserve": 14,
+          "Normal": 20,
+          "Push": 27
+        }
+      },
+      {
+        "start": "Soft",
+        "time": 6593.439115799998,
+        "deficit": 1.1999999999961801,
+        "sequence": [
+          "Soft",
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          16,
+          39
+        ],
+        "pace": {
+          "Conserve": 14,
+          "Normal": 20,
+          "Push": 27
+        }
+      }
+    ],
+    "tyre_pace": {
+      "Soft": {
+        "0": 0.0,
+        "10": 1.3199999999999998,
+        "20": 3.36,
+        "30": 6.119999999999999,
+        "40": 9.6
+      },
+      "Medium": {
+        "0": 0.6,
+        "10": 1.236,
+        "20": 2.064,
+        "30": 3.084,
+        "40": 4.296
+      },
+      "Hard": {
+        "0": 1.2,
+        "10": 1.5419999999999998,
+        "20": 1.968,
+        "30": 2.4779999999999998,
+        "40": 3.072
+      }
+    }
+  },
+  {
+    "case": "equal_warmup_diagnostic",
+    "degradation_multiplier": 1.0,
+    "pace_spread_multiplier": 1.0,
+    "pit_loss": 22.0,
+    "options": [
+      {
+        "start": "Hard",
+        "time": 6556.8278985000015,
+        "deficit": 0.0,
+        "sequence": [
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          35
+        ],
+        "pace": {
+          "Conserve": 10,
+          "Normal": 27,
+          "Push": 24
+        }
+      },
+      {
+        "start": "Medium",
+        "time": 6556.8278985000015,
+        "deficit": 0.0,
+        "sequence": [
+          "Medium",
+          "Hard"
+        ],
+        "pits": [
+          26
+        ],
+        "pace": {
+          "Conserve": 10,
+          "Normal": 27,
+          "Push": 24
+        }
+      },
+      {
+        "start": "Soft",
+        "time": 6563.411558499997,
+        "deficit": 6.583659999995689,
+        "sequence": [
+          "Soft",
+          "Hard"
+        ],
+        "pits": [
+          19
+        ],
+        "pace": {
+          "Conserve": 22,
+          "Normal": 21,
+          "Push": 18
+        }
+      }
+    ],
+    "tyre_pace": {
+      "Soft": {
+        "0": 0.0,
+        "10": 1.1,
+        "20": 2.8,
+        "30": 5.1,
+        "40": 8.0
+      },
+      "Medium": {
+        "0": 0.3,
+        "10": 0.8299999999999998,
+        "20": 1.52,
+        "30": 2.3699999999999997,
+        "40": 3.38
+      },
+      "Hard": {
+        "0": 0.6,
+        "10": 0.885,
+        "20": 1.24,
+        "30": 1.665,
+        "40": 2.16
+      }
+    }
+  },
+  {
+    "case": "candidate_equal_warmup_diagnostic",
+    "degradation_multiplier": 1.2,
+    "pace_spread_multiplier": 2.0,
+    "pit_loss": 22.0,
+    "options": [
+      {
+        "start": "Hard",
+        "time": 6592.695286800001,
+        "deficit": 0.0,
+        "sequence": [
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          33
+        ],
+        "pace": {
+          "Conserve": 18,
+          "Normal": 23,
+          "Push": 20
+        }
+      },
+      {
+        "start": "Medium",
+        "time": 6592.695286800001,
+        "deficit": 0.0,
+        "sequence": [
+          "Medium",
+          "Hard"
+        ],
+        "pits": [
+          28
+        ],
+        "pace": {
+          "Conserve": 18,
+          "Normal": 23,
+          "Push": 20
+        }
+      },
+      {
+        "start": "Soft",
+        "time": 6592.839115799999,
+        "deficit": 0.1438289999978224,
+        "sequence": [
+          "Soft",
+          "Hard",
+          "Medium"
+        ],
+        "pits": [
+          16,
+          39
+        ],
+        "pace": {
+          "Conserve": 14,
+          "Normal": 20,
+          "Push": 27
+        }
+      }
+    ],
+    "tyre_pace": {
+      "Soft": {
+        "0": 0.0,
+        "10": 1.3199999999999998,
+        "20": 3.36,
+        "30": 6.119999999999999,
+        "40": 9.6
+      },
+      "Medium": {
+        "0": 0.6,
+        "10": 1.236,
+        "20": 2.064,
+        "30": 3.084,
+        "40": 4.296
+      },
+      "Hard": {
+        "0": 1.2,
+        "10": 1.5419999999999998,
+        "20": 1.968,
+        "30": 2.4779999999999998,
+        "40": 3.072
+      }
+    }
+  }
+]
