@@ -1,0 +1,209 @@
+{
+  "coverage": {
+    "counts": {
+      "GREEN_laps": 4266,
+      "GREEN_only_races": 12,
+      "SAFETY_CAR_laps": 66,
+      "SAFETY_CAR_starts": 30,
+      "VSC_laps": 60,
+      "VSC_starts": 54,
+      "car_laps": 13176,
+      "clean_air_car_laps": 8223,
+      "completed_races": 72,
+      "dirty_air_car_laps": 4575,
+      "eligible_pass_attempts": 729,
+      "excluded_pairs": 8055,
+      "failed_passes": 606,
+      "pace_Conserve": 2392,
+      "pace_Normal": 5715,
+      "pace_Push": 5069,
+      "pit_stops": 222,
+      "races_with_SAFETY_CAR": 30,
+      "races_with_VSC": 42,
+      "retirements": 0,
+      "successful_passes": 123,
+      "traffic_encounters_resolved": 34,
+      "warmup_car_laps": 438
+    },
+    "distinct_seeds": 12,
+    "unique_observed_seed_timelines": 12,
+    "note": "Counts include assignment repetitions. Early all-DNF may truncate a seed timeline."
+  },
+  "controllers": {
+    "game": {
+      "starts": 0,
+      "position_counts": {},
+      "position": {
+        "n": 0,
+        "mean": null,
+        "variance": null,
+        "p05": null,
+        "median": null,
+        "p95": null
+      },
+      "finisher_time": {
+        "n": 0,
+        "mean": null,
+        "variance": null,
+        "p05": null,
+        "median": null,
+        "p95": null
+      },
+      "finisher_gap": {
+        "n": 0,
+        "mean": null,
+        "variance": null,
+        "p05": null,
+        "median": null,
+        "p95": null
+      },
+      "win_rate": null,
+      "dnf_rate": null,
+      "mean_position_95ci": null,
+      "win_rate_95ci": null
+    },
+    "fixed": {
+      "starts": 72,
+      "position_counts": {
+        "3": 29,
+        "2": 26,
+        "1": 17
+      },
+      "position": {
+        "n": 72,
+        "mean": 2.1666666666666665,
+        "variance": 0.6197183098591549,
+        "p05": 1.0,
+        "median": 2.0,
+        "p95": 3.0
+      },
+      "finisher_time": {
+        "n": 72,
+        "mean": 6620.882541995649,
+        "variance": 3554.1664346867615,
+        "p05": 6559.4078995059435,
+        "median": 6594.055904337257,
+        "p95": 6746.863416713317
+      },
+      "finisher_gap": {
+        "n": 72,
+        "mean": 3.115148774878258,
+        "variance": 9.776036304323162,
+        "p05": 0.0,
+        "median": 2.122078186665476,
+        "p95": 9.856238464567559
+      },
+      "win_rate": 0.2361111111111111,
+      "dnf_rate": 0.0,
+      "mean_position_95ci": [
+        1.9027777777777777,
+        2.4166666666666665
+      ],
+      "win_rate_95ci": [
+        0.09722222222222221,
+        0.40277777777777773
+      ]
+    },
+    "reactive": {
+      "starts": 72,
+      "position_counts": {
+        "2": 23,
+        "3": 28,
+        "1": 21
+      },
+      "position": {
+        "n": 72,
+        "mean": 2.0972222222222223,
+        "variance": 0.6805555555555556,
+        "p05": 1.0,
+        "median": 2.0,
+        "p95": 3.0
+      },
+      "finisher_time": {
+        "n": 72,
+        "mean": 6621.090167113497,
+        "variance": 3593.134626971016,
+        "p05": 6557.924720099999,
+        "median": 6596.240274498556,
+        "p95": 6746.320272499999
+      },
+      "finisher_gap": {
+        "n": 72,
+        "mean": 3.3227738927264454,
+        "variance": 9.237166352724023,
+        "p05": 0.0,
+        "median": 2.6867704558057994,
+        "p95": 8.137714636632246
+      },
+      "win_rate": 0.2916666666666667,
+      "dnf_rate": 0.0,
+      "mean_position_95ci": [
+        1.888888888888889,
+        2.305902777777776
+      ],
+      "win_rate_95ci": [
+        0.13888888888888887,
+        0.4444444444444444
+      ]
+    },
+    "baseline": {
+      "starts": 72,
+      "position_counts": {
+        "1": 34,
+        "2": 23,
+        "3": 15
+      },
+      "position": {
+        "n": 72,
+        "mean": 1.7361111111111112,
+        "variance": 0.6195226917057903,
+        "p05": 1.0,
+        "median": 2.0,
+        "p95": 3.0
+      },
+      "finisher_time": {
+        "n": 72,
+        "mean": 6619.403100432357,
+        "variance": 3689.8135263325184,
+        "p05": 6558.693535511451,
+        "median": 6593.746734126527,
+        "p95": 6748.895789529645
+      },
+      "finisher_gap": {
+        "n": 72,
+        "mean": 1.6357072115854407,
+        "variance": 3.4605318414440087,
+        "p05": 0.0,
+        "median": 1.1888975707383906,
+        "p95": 5.348440059307451
+      },
+      "win_rate": 0.4722222222222222,
+      "dnf_rate": 0.0,
+      "mean_position_95ci": [
+        1.4302083333333333,
+        2.0277777777777777
+      ],
+      "win_rate_95ci": [
+        0.2638888888888889,
+        0.6944444444444445
+      ]
+    }
+  },
+  "paired": {
+    "game_minus_fixed_mean_position": {
+      "seeds": 0,
+      "mean": null,
+      "ci95": null
+    },
+    "game_minus_reactive_mean_position": {
+      "seeds": 0,
+      "mean": null,
+      "ci95": null
+    }
+  },
+  "inference_seed_groups": 12,
+  "excluded_incomplete_seed_groups": 0,
+  "failures": 0,
+  "all_dnf_races": 0,
+  "inference_note": "Percentile seed-cluster bootstrap; small seed samples and degenerate intervals are not proof of equivalence."
+}

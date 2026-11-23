@@ -1,6 +1,74 @@
 # Next Steps: Expanding the F1 Strategy Simulator
 
+## Reaction threshold: 2 seconds (current default)
+
+Changed both the model and game-example defaults from 1 to 2 seconds. Gaps
+below 2 seconds hide prior pit commitments; gaps at/above 2 reveal them.
+Visibility remains pairwise and all pace decisions remain private. Explicit
+thresholds remain configurable through `--reaction-time`, including 1 and 3.
+400 tests pass, including exact 2/3-second boundary and default tests.
+
+Repeated both original-game/fixed/reactive and baseline-adaptive/fixed/reactive
+on seeds 0–11, stochastic-only, all six rotations: 144 new 61-lap races. Both
+saved batches passed audits, reload and action replay. Grid averages and
+overall means are unchanged from their 1-second counterparts: original game
+2.153 overall; baseline-adaptive 1.736 overall. These are separate matchups.
+Paired evidence audits confirm the threshold is the only configuration change,
+all starts and event timelines match, and no executed car-lap action changed
+in either experiment. More restrictive visibility did not change selected
+actions on these seeds; it is not evidence of general threshold insensitivity.
+See [paired threshold comparison](reports/reaction_comparison/summary.md),
+[baseline 2-second results](reports/baseline_adaptive_reaction_2s/summary.md),
+and [original-game 2-second results](reports/game_reaction_2s/summary.md).
+Prior sections and archived evidence describing a 1-second default are
+historical; their saved configuration values remain intact.
+
+## Baseline-adaptive experiment
+
+Implemented a separate fixed-plan improvement-gated strategy, preserving the
+existing game controller. It starts with fastest nominal plan, compares a
+retained scheduled continuation against game-evaluated alternatives, and
+requires >0.05 expected-position improvement or >0.5 seconds when position is
+tied. After a deviation it rebuilds a legal remaining reference from the next
+observed state. Existing private pace and pairwise pit visibility rules remain.
+
+Seeds 0–11, stochastic-only, six rotations: 72 full 61-lap races audited and
+replayed. Mean grid P1/P2/P3 positions: baseline-adaptive
+1.375/1.750/2.083 (overall 1.736); fixed 1.792/2.250/2.458 (2.167);
+reactive 1.667/2.042/2.583 (2.097). It follows the rolling reference on
+4,208/4,392 laps (95.8%), deviates on 184 (2.56/race; range 0–7), and
+differs from the original fixed schedule on 710 laps. These are distinct
+quantities because the reference is updated after deviations.
+See [results and per-race counts](reports/baseline_adaptive_seeds_0_11/summary.md).
+Each race also has a Markdown decision trace and raw PACE/PIT payoff/visibility
+logs. Both stages' costs are shown: PIT-stage costs condition on pace already
+committed, so equal PIT costs do not imply an earlier pace deviation lacked a
+predicted gain. This is exploratory evidence under the existing approximate
+payoff model, not a universal strategy guarantee. 398 tests passed.
+
 ## Starting-policy follow-up (2026-11-23)
+
+Latest matched rerun: seeds 0–11, stochastic Markov control only (no scripted
+SC/VSC), all six rotations, 72 × 61-lap races. Current starting policies,
+unchanged tyres, reactive threshold 2 s. Each strategy/grid cell has 24
+observations from 12 seed groups. Mean positions from P1/P2/P3: game
+2.208/2.000/2.250 (overall 2.153), fixed 1.625/2.000/2.167 (1.931),
+reactive 1.708/1.875/2.167 (1.917). Thus game still underperforms in the
+original seed sample despite doing well in the seeds 42/43 demonstrations.
+All 72 saved races passed reload/audit/action replay and matched race-control
+timeline checks. See [report](reports/starting_strategy_seeds_0_11/summary.md).
+Reproduce via `full_race.rotated_starting_examples --stochastic-only --seeds 12
+--output reports/starting_strategy_seeds_0_11` using research Python.
+
+The subsequent fair mixed-controller comparison runs all six assignments for
+each seed 42/43 under stochastic and multiple-event control: 24 races, 61 laps
+each, eight observations per strategy/grid cell. All saved races were reloaded,
+audited and replayed; event timelines match across rotations of each seed.
+See [rotated grid statistics](reports/rotated_starting_strategy/summary.md).
+Combined mean positions from starting P1/P2/P3: game 1.125/1.125/1.250;
+fixed 2.000/2.250/2.750; reactive 2.250/2.500/2.750. These exploratory
+two-seed results supersede the unrotated examples for mixed-strategy
+comparisons, not for broad statistical claims. The original tyre curves remain.
 
 Implemented independent starting policies: fixed uses fastest nominal plan;
 reactive samples uniformly within a configurable 2-second default race-time

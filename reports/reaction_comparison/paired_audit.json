@@ -1,0 +1,18 @@
+[
+  {
+    "matchup": "original-game",
+    "races": 72,
+    "only_config_change": "pit_reaction_time_seconds",
+    "starts_matched": true,
+    "event_timelines_matched": true,
+    "changed_car_lap_actions": 0
+  },
+  {
+    "matchup": "baseline-adaptive",
+    "races": 72,
+    "only_config_change": "pit_reaction_time_seconds",
+    "starts_matched": true,
+    "event_timelines_matched": true,
+    "changed_car_lap_actions": 0
+  }
+]

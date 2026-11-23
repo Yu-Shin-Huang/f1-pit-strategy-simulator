@@ -1,0 +1,218 @@
+[
+  {
+    "scenario": "combined",
+    "strategy": "baseline",
+    "grid": 1,
+    "count": 24,
+    "average_position": 1.375,
+    "position_counts": {
+      "1": 17,
+      "2": 5,
+      "3": 2
+    }
+  },
+  {
+    "scenario": "combined",
+    "strategy": "baseline",
+    "grid": 2,
+    "count": 24,
+    "average_position": 1.75,
+    "position_counts": {
+      "1": 10,
+      "2": 10,
+      "3": 4
+    }
+  },
+  {
+    "scenario": "combined",
+    "strategy": "baseline",
+    "grid": 3,
+    "count": 24,
+    "average_position": 2.0833333333333335,
+    "position_counts": {
+      "1": 7,
+      "2": 8,
+      "3": 9
+    }
+  },
+  {
+    "scenario": "combined",
+    "strategy": "fixed",
+    "grid": 1,
+    "count": 24,
+    "average_position": 1.7916666666666667,
+    "position_counts": {
+      "1": 11,
+      "2": 7,
+      "3": 6
+    }
+  },
+  {
+    "scenario": "combined",
+    "strategy": "fixed",
+    "grid": 2,
+    "count": 24,
+    "average_position": 2.25,
+    "position_counts": {
+      "1": 4,
+      "2": 10,
+      "3": 10
+    }
+  },
+  {
+    "scenario": "combined",
+    "strategy": "fixed",
+    "grid": 3,
+    "count": 24,
+    "average_position": 2.4583333333333335,
+    "position_counts": {
+      "1": 2,
+      "2": 9,
+      "3": 13
+    }
+  },
+  {
+    "scenario": "combined",
+    "strategy": "reactive",
+    "grid": 1,
+    "count": 24,
+    "average_position": 1.6666666666666667,
+    "position_counts": {
+      "1": 13,
+      "2": 6,
+      "3": 5
+    }
+  },
+  {
+    "scenario": "combined",
+    "strategy": "reactive",
+    "grid": 2,
+    "count": 24,
+    "average_position": 2.0416666666666665,
+    "position_counts": {
+      "1": 7,
+      "2": 9,
+      "3": 8
+    }
+  },
+  {
+    "scenario": "combined",
+    "strategy": "reactive",
+    "grid": 3,
+    "count": 24,
+    "average_position": 2.5833333333333335,
+    "position_counts": {
+      "1": 1,
+      "2": 8,
+      "3": 15
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "baseline",
+    "grid": 1,
+    "count": 24,
+    "average_position": 1.375,
+    "position_counts": {
+      "1": 17,
+      "2": 5,
+      "3": 2
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "baseline",
+    "grid": 2,
+    "count": 24,
+    "average_position": 1.75,
+    "position_counts": {
+      "1": 10,
+      "2": 10,
+      "3": 4
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "baseline",
+    "grid": 3,
+    "count": 24,
+    "average_position": 2.0833333333333335,
+    "position_counts": {
+      "1": 7,
+      "2": 8,
+      "3": 9
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "fixed",
+    "grid": 1,
+    "count": 24,
+    "average_position": 1.7916666666666667,
+    "position_counts": {
+      "1": 11,
+      "2": 7,
+      "3": 6
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "fixed",
+    "grid": 2,
+    "count": 24,
+    "average_position": 2.25,
+    "position_counts": {
+      "1": 4,
+      "2": 10,
+      "3": 10
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "fixed",
+    "grid": 3,
+    "count": 24,
+    "average_position": 2.4583333333333335,
+    "position_counts": {
+      "1": 2,
+      "2": 9,
+      "3": 13
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "reactive",
+    "grid": 1,
+    "count": 24,
+    "average_position": 1.6666666666666667,
+    "position_counts": {
+      "1": 13,
+      "2": 6,
+      "3": 5
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "reactive",
+    "grid": 2,
+    "count": 24,
+    "average_position": 2.0416666666666665,
+    "position_counts": {
+      "1": 7,
+      "2": 9,
+      "3": 8
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "reactive",
+    "grid": 3,
+    "count": 24,
+    "average_position": 2.5833333333333335,
+    "position_counts": {
+      "1": 1,
+      "2": 8,
+      "3": 15
+    }
+  }
+]

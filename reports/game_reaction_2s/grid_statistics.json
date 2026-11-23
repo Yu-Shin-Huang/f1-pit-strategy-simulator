@@ -1,0 +1,218 @@
+[
+  {
+    "scenario": "combined",
+    "strategy": "game",
+    "grid": 1,
+    "count": 24,
+    "average_position": 2.2083333333333335,
+    "position_counts": {
+      "1": 7,
+      "2": 5,
+      "3": 12
+    }
+  },
+  {
+    "scenario": "combined",
+    "strategy": "game",
+    "grid": 2,
+    "count": 24,
+    "average_position": 2.0,
+    "position_counts": {
+      "1": 10,
+      "2": 4,
+      "3": 10
+    }
+  },
+  {
+    "scenario": "combined",
+    "strategy": "game",
+    "grid": 3,
+    "count": 24,
+    "average_position": 2.25,
+    "position_counts": {
+      "1": 7,
+      "2": 4,
+      "3": 13
+    }
+  },
+  {
+    "scenario": "combined",
+    "strategy": "fixed",
+    "grid": 1,
+    "count": 24,
+    "average_position": 1.625,
+    "position_counts": {
+      "1": 13,
+      "2": 7,
+      "3": 4
+    }
+  },
+  {
+    "scenario": "combined",
+    "strategy": "fixed",
+    "grid": 2,
+    "count": 24,
+    "average_position": 2.0,
+    "position_counts": {
+      "1": 6,
+      "2": 12,
+      "3": 6
+    }
+  },
+  {
+    "scenario": "combined",
+    "strategy": "fixed",
+    "grid": 3,
+    "count": 24,
+    "average_position": 2.1666666666666665,
+    "position_counts": {
+      "1": 4,
+      "2": 12,
+      "3": 8
+    }
+  },
+  {
+    "scenario": "combined",
+    "strategy": "reactive",
+    "grid": 1,
+    "count": 24,
+    "average_position": 1.7083333333333333,
+    "position_counts": {
+      "1": 13,
+      "2": 5,
+      "3": 6
+    }
+  },
+  {
+    "scenario": "combined",
+    "strategy": "reactive",
+    "grid": 2,
+    "count": 24,
+    "average_position": 1.875,
+    "position_counts": {
+      "1": 9,
+      "2": 9,
+      "3": 6
+    }
+  },
+  {
+    "scenario": "combined",
+    "strategy": "reactive",
+    "grid": 3,
+    "count": 24,
+    "average_position": 2.1666666666666665,
+    "position_counts": {
+      "1": 3,
+      "2": 14,
+      "3": 7
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "game",
+    "grid": 1,
+    "count": 24,
+    "average_position": 2.2083333333333335,
+    "position_counts": {
+      "1": 7,
+      "2": 5,
+      "3": 12
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "game",
+    "grid": 2,
+    "count": 24,
+    "average_position": 2.0,
+    "position_counts": {
+      "1": 10,
+      "2": 4,
+      "3": 10
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "game",
+    "grid": 3,
+    "count": 24,
+    "average_position": 2.25,
+    "position_counts": {
+      "1": 7,
+      "2": 4,
+      "3": 13
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "fixed",
+    "grid": 1,
+    "count": 24,
+    "average_position": 1.625,
+    "position_counts": {
+      "1": 13,
+      "2": 7,
+      "3": 4
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "fixed",
+    "grid": 2,
+    "count": 24,
+    "average_position": 2.0,
+    "position_counts": {
+      "1": 6,
+      "2": 12,
+      "3": 6
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "fixed",
+    "grid": 3,
+    "count": 24,
+    "average_position": 2.1666666666666665,
+    "position_counts": {
+      "1": 4,
+      "2": 12,
+      "3": 8
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "reactive",
+    "grid": 1,
+    "count": 24,
+    "average_position": 1.7083333333333333,
+    "position_counts": {
+      "1": 13,
+      "2": 5,
+      "3": 6
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "reactive",
+    "grid": 2,
+    "count": 24,
+    "average_position": 1.875,
+    "position_counts": {
+      "1": 9,
+      "2": 9,
+      "3": 6
+    }
+  },
+  {
+    "scenario": "stochastic",
+    "strategy": "reactive",
+    "grid": 3,
+    "count": 24,
+    "average_position": 2.1666666666666665,
+    "position_counts": {
+      "1": 3,
+      "2": 14,
+      "3": 7
+    }
+  }
+]

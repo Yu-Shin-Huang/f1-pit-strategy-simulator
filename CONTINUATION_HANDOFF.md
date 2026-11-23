@@ -1,6 +1,93 @@
 # F1 Pit Strategy Simulator — Continuation Handoff
 
+## Latest change: 2-second pit visibility default
+
+Completed both 72-race reruns (144 new races). Their average-position tables
+are identical to the corresponding 1-second runs. Paired audit confirms only
+the threshold differs in configuration; all starting choices and control
+timelines match, and zero executed car-lap actions changed in either matchup.
+The threshold changes the information rule, but did not change actual choices
+for these sampled seeds. Both new batches passed reload/audit/action replay.
+
+The default reaction threshold is now 2 seconds in `FullRaceConfig` and the
+game-team example helpers. Pairwise visibility remains hidden below threshold
+and visible at/above it; simultaneous private pace is unchanged. Prior sections
+describing the 1-second rule and archived race evidence refer to the old
+configuration. The rotation CLI supports `--reaction-time` overrides (including
+1 and 3 seconds). 400 regression tests pass, including exact 2/3-second
+boundary tests and hidden-information tests.
+
+Matched 2-second reruns use seeds 0–11, six rotations, stochastic-only control,
+61 laps, in `reports/baseline_adaptive_reaction_2s` and
+`reports/game_reaction_2s`. Old 1-second evidence is retained separately.
+`full_race/reaction_comparison.py` audits configuration differences, starting
+choices and control timelines against the archived 1-second runs, and writes
+`reports/reaction_comparison/summary.md` and `paired_audit.json`.
+
+## Baseline-adaptive controller follow-up
+
+Completed fair 72-race seed 0–11 stochastic-only six-rotation run. Results at
+`reports/baseline_adaptive_seeds_0_11/summary.md`: baseline-adaptive overall mean
+position 1.736 versus fixed 2.167 and reactive 2.097. Its grid P1/P2/P3 means
+are 1.375/1.750/2.083. Follow-reference 4208/4392 laps (95.8%), deviations
+184 (2.56/race, range 0–7); differs from original fixed on 710 laps. All saved
+races passed reload/audit/action replay and matched race-control timelines;
+final strict adaptation log/gate audits also passed. Readable per-lap traces
+show PACE costs separately from PIT costs conditional on committed pace.
+`adaptation_totals.json` saves counts; `adaptation_decisions.json` saves full
+stage evidence. A six-rotation seed-0 pilot is saved separately too.
+
+`full_race/baseline_adaptive.py` adds a separate `baseline` strategy; the existing
+`game` strategy is preserved. Starts on fastest nominal fixed plan. Its fallback
+uses that plan's actual remaining actions from current own state, under the
+same public race-control beliefs and joint current physics used by deviations.
+Reference continuations use a constrained `RaceControlContinuationSolver`
+subclass (new overridable `candidate_actions` hook), plus scheduled GREEN tail.
+Deviation candidates use existing game responses and optimized continuations.
+Gate requires >0.05 expected-position gain, or >0.5 seconds when positions tie.
+After an executed pace/pit deviation the next observed actual state is used to
+rebuild a legal deterministic remaining reference schedule. It does not blindly
+execute the original pit stop again. Normal opponent-pace belief and limited
+future interaction forecasts remain.
+
+Batch evidence now includes `adaptation_histories`; audits check the gate,
+two stage records per active lap, and executed PIT-stage action agreement.
+Logs distinguish following the rolling reference from matching the original
+fixed schedule. Reproduce the full fair test with research Python:
+`-B -m full_race.rotated_starting_examples --baseline --stochastic-only --seeds
+12 --output reports/baseline_adaptive_seeds_0_11`. It saves per-race Markdown
+decision tables, all stage payoffs/visibility assumptions in
+`adaptation_decisions.json`, and aggregate follow/deviation counts.
+
+Reaction rule verified unchanged: gap <1 second hides a prior current-lap pit
+commitment; >=1 second reveals it (configurable threshold, timing tolerance).
+Visibility is pairwise, not transitive grouping. All pace choices are private
+and simultaneous. Hidden pit commitments use beliefs, not private actual
+choices; this is not a simultaneous Nash solver for close-car subgames.
+398 regression tests plus 10 final focused tests passed.
+
 ## Latest follow-up: starting strategies (2026-11-23)
+
+Latest result supersedes the small-demo ranking: stochastic-only seeds 0–11,
+all six rotations, current starting policies, unchanged tyre parameters,
+72 full 61-lap races. Game mean position 2.153, fixed 1.931, reactive 1.917.
+Grid P1/P2/P3 means are game 2.208/2.000/2.250; fixed 1.625/2.000/2.167;
+reactive 1.708/1.875/2.167. Each cell has 24 observations from 12 seed groups.
+All saved evidence passed reload/audit/action replay and matched event timeline
+checks. Output: `reports/starting_strategy_seeds_0_11/summary.md`. Run with
+`full_race.rotated_starting_examples --stochastic-only --seeds 12 --output
+reports/starting_strategy_seeds_0_11` using research Python. Random SC/VSC
+remain enabled, with no scripted schedules. The CLI now supports output and
+seed-count options in addition to the original seeds 42/43 two-scenario run.
+
+After the initial unrotated demonstrations, ran 24 full-distance mixed races
+with all six strategy/grid permutations, seeds 42/43, stochastic and scripted
+multiple-event scenarios. Reproduce with `full_race/rotated_starting_examples.py`.
+Results: `reports/rotated_starting_strategy/summary.md`; eight observations per
+strategy/grid cell. Combined mean P1/P2/P3 results: game 1.125/1.125/1.250,
+fixed 2.000/2.250/2.750, reactive 2.250/2.500/2.750. All 24 saved races
+passed reload/audit/action replay, with matching race-control timelines per
+seed across rotations. Only two seed groups per scenario: exploratory results.
 
 Game teams now solve a simultaneous 27-profile starting-tyre game from public
 grid data provided in pre-race observations. Fixed batch teams retain fastest

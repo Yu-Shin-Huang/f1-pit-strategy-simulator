@@ -528,7 +528,7 @@ class FullRaceConfig:
     pace_mode_models: tuple[PaceModeModel, ...] = field(
         default_factory=normal_pace_mode_models
     )
-    pit_reaction_time_seconds: float = 1.0
+    pit_reaction_time_seconds: float = 2.0
     race_control_events: tuple[RaceControlEvent, ...] = ()
     vsc_parameters: VSCParameters = field(default_factory=VSCParameters)
     safety_car_parameters: SafetyCarParameters = field(

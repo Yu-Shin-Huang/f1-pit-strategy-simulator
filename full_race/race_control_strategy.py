@@ -73,6 +73,9 @@ class RaceControlContinuationSolver:
         self._chance_cache.clear()
         self.green_solver.clear_cache()
 
+    def candidate_actions(self, state):
+        return legal_race_actions(self.config, state)
+
     @staticmethod
     def _probability_for_age(values: tuple[float, ...], laps_elapsed: int) -> float:
         return values[min(laps_elapsed, len(values) - 1)]
@@ -215,7 +218,7 @@ class RaceControlContinuationSolver:
             return result
 
         evaluations = []
-        for action in legal_race_actions(self.config, state):
+        for action in self.candidate_actions(state):
             outcome = transition(
                 self.config,
                 state,

@@ -17,7 +17,7 @@ from full_race.passing_report import verify_passing_replay
 from full_race.seeding import derive_seed
 
 CONTROLLERS = ('game', 'fixed', 'reactive')
-MIXED_ASSIGNMENTS = tuple(permutations(CONTROLLERS))
+MIXED_ASSIGNMENTS = tuple(permutations(('game', 'fixed', 'reactive')))
 
 
 @dataclass(frozen=True)
@@ -43,7 +43,7 @@ class BatchExperiment:
             derive_seed(seed, 'validation')
         if not self.assignments or len(set(self.assignments)) != len(self.assignments):
             raise ValueError('assignments must be nonempty and unique')
-        if any(len(item) != 3 or any(kind not in CONTROLLERS for kind in item) for item in self.assignments):
+        if any(len(item) != 3 or any(kind not in CONTROLLERS + ('baseline',) for kind in item) for item in self.assignments):
             raise ValueError('assignments need three supported controller kinds')
         if any(entry.performance != self.entries[0].performance or
                entry.retirement_risk != self.entries[0].retirement_risk for entry in self.entries):
@@ -65,6 +65,7 @@ class BatchRace:
     error: str | None
     elapsed_seconds: float = field(compare=False)
     starting_analyses: tuple = ()
+    adaptation_histories: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -95,7 +96,8 @@ class BatchResult:
 
     def summarize(self):
         summaries = []
-        for kind in CONTROLLERS:
+        kinds = CONTROLLERS + (('baseline',) if any('baseline' in race.assignment for race in self.races) else ())
+        for kind in kinds:
             positions, times = [], []
             wins = dnfs = legal = illegal = 0
             for race in self.races:
@@ -155,6 +157,9 @@ def run_batch(experiment, progress=None, lap_progress=None):
             for entry, kind in zip(experiment.entries, assignment):
                 if kind == 'game':
                     team = GameTheoryTeamController(entry.car_id, config, plan)
+                elif kind == 'baseline':
+                    from full_race.baseline_adaptive import BaselineAdaptiveController
+                    team = BaselineAdaptiveController(entry.car_id, config, plan)
                 elif kind == 'fixed':
                     team = FixedPlanRaceController(entry.car_id, plan, strict_wear=False)
                 else:
@@ -190,7 +195,8 @@ def run_batch(experiment, progress=None, lap_progress=None):
                                tuple((team.car_id, getattr(team, 'payoff_history', ())) for team in teams),
                                verified, error, perf_counter() - start,
                                tuple((team.car_id, getattr(team, 'starting_analysis', None),
-                                      getattr(team, 'starting_choice_metadata', None)) for team in teams))
+                                      getattr(team, 'starting_choice_metadata', None)) for team in teams),
+                               tuple((team.car_id, tuple(getattr(team, 'adaptation_history', ()))) for team in teams))
             records.append(record)
             if progress:
                 progress(record)

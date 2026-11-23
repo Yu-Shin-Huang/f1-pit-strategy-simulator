@@ -163,7 +163,8 @@ def audit_race(race):
     for car_id, analyses in race.payoff_histories:
         for analysis in analyses:
             cost = lambda item: (round(item.outcome.position_for(car_id),12), round(item.outcome.time_for(car_id),9))
-            if min(analysis.evaluations, key=cost).action != analysis.selected_action:
+            baseline_car = dict(zip((entry.car_id for entry in race.entries), race.assignment))[car_id] == 'baseline'
+            if not baseline_car and min(analysis.evaluations, key=cost).action != analysis.selected_action:
                 raise ValueError('payoff choice is not a minimum')
             actual = race.lap_history[analysis.lap-1].for_car(car_id).record
             if dict(analysis.state_estimates)[car_id].effective_wear_units!=actual.effective_wear_units_at_start:
@@ -175,6 +176,22 @@ def audit_race(race):
                 predicted=math.fsum(branch.probability*dict(branch.projected_times)[car_id] for branch in branches)
                 if not math.isclose(predicted,item.outcome.time_for(car_id),abs_tol=1e-8):
                     raise ValueError('weighted payoff mismatch')
+    for car_id, history in race.adaptation_histories:
+        if history:
+            expected_laps = len(race.result.environment_result.for_car(car_id).lap_history)
+            if len(history) != 2*expected_laps or [row['stage'] for row in history] != ['PACE','PIT']*expected_laps:
+                raise ValueError('missing or unordered baseline adaptation decisions')
+        for item in history:
+            if not item['follows_baseline']:
+                dp = item['baseline_cost'][0]-item['selected_cost'][0]
+                dt = item['baseline_cost'][1]-item['selected_cost'][1]
+                if not (dp > item['position_threshold']+1e-12 or
+                        abs(dp) <= 1e-12 and dt > item['time_threshold']+1e-9):
+                    raise ValueError('baseline improvement gate violated')
+            if item['stage'] == 'PIT':
+                actual = race.lap_history[item['lap']-1].for_car(car_id).record.action
+                if item['selected_action'] != repr(actual):
+                    raise ValueError('adaptation log differs from executed action')
     return True
 
 
@@ -188,8 +205,9 @@ def batch_statistics(batch, repetitions=2000):
     complete = {seed: races for seed, races in groups.items()
                 if len(races)==len(batch.experiment.assignments) and all(not race.error for race in races)}
     output = {}
-    seed_positions = {kind: {} for kind in CONTROLLERS}
-    for kind in CONTROLLERS:
+    kinds = CONTROLLERS + (('baseline',) if any('baseline' in race.assignment for race in batch.races) else ())
+    seed_positions = {kind: {} for kind in kinds}
+    for kind in kinds:
         positions, times, gaps, wins, dnfs = [], [], [], [], []
         for race in batch.races:
             if race.error:

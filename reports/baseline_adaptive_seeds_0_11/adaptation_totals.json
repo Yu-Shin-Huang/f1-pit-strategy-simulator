@@ -1,0 +1,12 @@
+{
+  "races": 72,
+  "laps": 4392,
+  "follows_reference": 4208,
+  "deviates_reference": 184,
+  "follow_fraction": 0.9581056466302368,
+  "deviations_per_race": 2.5555555555555554,
+  "min_deviations": 0,
+  "max_deviations": 7,
+  "different_from_original_fixed": 710,
+  "final_audit_passed": true
+}

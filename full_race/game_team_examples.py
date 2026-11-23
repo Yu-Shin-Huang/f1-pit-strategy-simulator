@@ -12,7 +12,7 @@ from full_race.plan import recover_all_plans
 from models import TireCompound
 
 
-def game_team_config(laps=8, reaction_time=1.0):
+def game_team_config(laps=8, reaction_time=2.0):
     config = FullRaceConfig(
         race_name='Synthetic independent game-theory teams', race_laps=laps,
         track_base_time=100, pit_loss=2.0, lap_1_fuel_time_loss=2,
@@ -32,7 +32,7 @@ def game_team_config(laps=8, reaction_time=1.0):
     return config
 
 
-def run_game_teams(laps=8, reaction_time=1.0, config=None, entries=None):
+def run_game_teams(laps=8, reaction_time=2.0, config=None, entries=None):
     config = config or game_team_config(laps, reaction_time)
     plans = {plan.starting_compound: plan for plan in recover_all_plans(FullRaceOptimizer(config)).plans}
     entries = entries or tuple(CarEntry(str(index), label, initial_time_offset=offset)

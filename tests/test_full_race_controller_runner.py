@@ -323,6 +323,23 @@ class ControllerRunnerExecutionTests(unittest.TestCase):
 
 
 class SequentialPitDecisionTests(unittest.TestCase):
+    def test_two_and_three_second_boundaries_are_pairwise(self):
+        for threshold in (2.0, 3.0):
+            with self.subTest(threshold=threshold):
+                actions = tuple((StayOut(),) for _ in range(3))
+                runner, controllers = self._runner((0., threshold-.1, threshold), actions,
+                                                    reaction_time=threshold)
+                runner.start()
+                runner.step()
+                visible = tuple(tuple(item.car_id for item in controller.pit_observations[0].earlier_decisions)
+                                for controller in controllers)
+                self.assertEqual(visible, ((), (), ('car_1',)))
+
+    def test_default_reaction_time_is_two_seconds(self):
+        from full_race.game_team_examples import game_team_config
+        self.assertEqual(tied_three_lap_config().pit_reaction_time_seconds, 2.)
+        self.assertEqual(game_team_config().pit_reaction_time_seconds, 2.)
+
     def _runner(self, offsets, actions, reaction_time=1.0, controllers=None):
         config = replace(
             tied_three_lap_config(),
