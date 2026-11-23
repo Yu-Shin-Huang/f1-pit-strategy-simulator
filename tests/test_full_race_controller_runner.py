@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from dataclasses import replace
 
 from full_race.controllers import (
@@ -545,6 +546,14 @@ class FixedPlanRaceControllerTests(unittest.TestCase):
 
 
 class PlanAwareReactiveControllerTests(unittest.TestCase):
+    def setUp(self):
+        # These tests isolate undercut responses on a prescribed Soft opening;
+        # starting-policy randomness is tested separately.
+        selector = patch('full_race.starting_game.reactive_start',
+                         return_value=(self.soft_plan, (self.soft_plan,), 0))
+        selector.start()
+        self.addCleanup(selector.stop)
+
     @classmethod
     def setUpClass(cls):
         cls.config = SINGAPORE_2019_FULL_RACE.config

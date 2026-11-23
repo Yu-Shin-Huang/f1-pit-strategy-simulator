@@ -90,6 +90,7 @@ class PreRaceTeamObservation:
     track_interactions: TrackInteractionParameters
     configured_grid_position: int
     initial_time_offset: float
+    public_grid: tuple[tuple[str, float], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -399,6 +400,7 @@ class MultiCarRaceRunner:
                 track_interactions=self.environment.config.track_interactions,
                 configured_grid_position=grid_positions[entry.car_id],
                 initial_time_offset=entry.initial_time_offset,
+                public_grid=tuple((item.car_id, item.initial_time_offset) for _, item in grid_order),
             )
             for entry in self.environment.entries
         )
@@ -822,6 +824,7 @@ class PlanAwareReactiveController:
         car_id: str,
         config: FullRaceConfig,
         pit_windows: StrategyPitWindows,
+        starting_time_tolerance: float = 2.0,
     ) -> None:
         if not car_id.strip():
             raise ValueError("car_id must not be empty")
@@ -836,6 +839,7 @@ class PlanAwareReactiveController:
         self.config = config
         self.plan = pit_windows.reference_plan
         self.pit_windows = pit_windows
+        self.starting_time_tolerance = starting_time_tolerance
         self._planned_laps = {lap.lap: lap for lap in self.plan.laps}
         self._previous_observation: CarTeamRaceObservation | None = None
         self._covered_stop_numbers: set[int] = set()
@@ -860,6 +864,18 @@ class PlanAwareReactiveController:
             raise PlanDeviationError(
                 "reactive plan car performance differs from assigned entrant"
             )
+        from full_race.starting_game import starting_plans, reactive_start
+        from full_race.pit_windows import calculate_plan_pit_windows
+        chosen, eligible, stream = reactive_start(
+            starting_plans(self.config, observation.car_performance),
+            self.config.race_seed if self.config.race_seed is not None else 0,
+            self.car_id, self.starting_time_tolerance)
+        self.starting_choice_metadata = dict(tolerance=self.starting_time_tolerance,
+            eligible=tuple(p.starting_tire_set_id for p in eligible), derived_seed=stream,
+            derivation_version='sha256-v1', selected=chosen.starting_tire_set_id)
+        self.plan = chosen
+        self.pit_windows = calculate_plan_pit_windows(self.config, chosen)
+        self._planned_laps = {lap.lap: lap for lap in chosen.laps}
         available = {tire.set_id for tire in observation.available_tire_sets}
         if self.plan.starting_tire_set_id not in available:
             raise PlanDeviationError("reactive plan starting tire is unavailable")
@@ -869,7 +885,8 @@ class PlanAwareReactiveController:
         return StartingTireDecision(
             self.car_id,
             SelectStartingTire(self.plan.starting_tire_set_id),
-            f"Start the DP base plan on {self.plan.starting_tire_set_id}",
+            f"Random start within {self.starting_time_tolerance}s of fastest: "
+            f"{self.plan.starting_tire_set_id}; derived seed {stream}",
         )
 
     def _estimated_lap_time(

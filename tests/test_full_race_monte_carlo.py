@@ -26,7 +26,8 @@ class MonteCarloTests(unittest.TestCase):
         for race in self.batch.races:
             self.assertTrue(race.replay_verified)
             self.assertEqual(len(race.lap_history), 3)
-            self.assertEqual(len({start.set_id for _, start in race.starting_tires}), 1)
+            self.assertEqual(len(race.starting_tires), 3)
+            self.assertTrue(race.starting_analyses)
             self.assertEqual(race.result.environment_result.seeds.race_seed, race.seed)
 
     def test_metrics_match_records(self):

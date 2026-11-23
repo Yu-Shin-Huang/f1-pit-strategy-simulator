@@ -301,7 +301,7 @@ def load_batch_evidence(path):
     """Reconstruct only a fixed registry of project dataclasses/enums; no pickle."""
     import importlib
     modules=('models','physics','interactions','background_traffic','passing','seeding','retirement',
-             'uncertainty','environment','multi_car_environment','controllers','game_team','game_evaluation','monte_carlo')
+             'uncertainty','environment','multi_car_environment','controllers','game_team','game_evaluation','monte_carlo','starting_game')
     registry={}
     enums={}
     for name in modules:

@@ -27,8 +27,11 @@ class BatchExperiment:
     seeds: tuple[int, ...]
     assignments: tuple[tuple[str, ...], ...] = MIXED_ASSIGNMENTS
     verify_replay: bool = True
+    reactive_start_tolerance: float = 2.0
 
     def __post_init__(self):
+        if not math.isfinite(self.reactive_start_tolerance) or self.reactive_start_tolerance < 0:
+            raise ValueError('reactive start tolerance must be finite and nonnegative')
         object.__setattr__(self, 'entries', tuple(self.entries))
         object.__setattr__(self, 'seeds', tuple(self.seeds))
         object.__setattr__(self, 'assignments', tuple(tuple(item) for item in self.assignments))
@@ -61,6 +64,7 @@ class BatchRace:
     replay_verified: bool
     error: str | None
     elapsed_seconds: float = field(compare=False)
+    starting_analyses: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -134,7 +138,8 @@ def default_experiment(seeds=tuple(range(10)), laps=8):
 def run_batch(experiment, progress=None, lap_progress=None):
     records = []
     # Immutable nominal plans/windows may be reused; mutable controllers and
-    # environments are always fresh. All controllers get the same best start.
+    # environments are always fresh. Fixed uses the fastest nominal start;
+    # game/reactive select their starts privately before runner reset.
     plans = recover_all_plans(FullRaceOptimizer(experiment.config, experiment.entries[0].performance)).plans
     plan = min(plans, key=lambda candidate: candidate.predicted_total_time)
     windows = (calculate_plan_pit_windows(experiment.config, plan)
@@ -153,7 +158,8 @@ def run_batch(experiment, progress=None, lap_progress=None):
                 elif kind == 'fixed':
                     team = FixedPlanRaceController(entry.car_id, plan, strict_wear=False)
                 else:
-                    team = PlanAwareReactiveController(entry.car_id, config, windows)
+                    team = PlanAwareReactiveController(entry.car_id, config, windows,
+                                                       experiment.reactive_start_tolerance)
                 teams.append(team)
             runner = MultiCarRaceRunner(environment, tuple(teams))
             result, error, verified = None, None, False
@@ -182,7 +188,9 @@ def run_batch(experiment, progress=None, lap_progress=None):
             record = BatchRace(seed, assignment, config, experiment.entries, starts, result,
                                environment.history, runner.decision_log,
                                tuple((team.car_id, getattr(team, 'payoff_history', ())) for team in teams),
-                               verified, error, perf_counter() - start)
+                               verified, error, perf_counter() - start,
+                               tuple((team.car_id, getattr(team, 'starting_analysis', None),
+                                      getattr(team, 'starting_choice_metadata', None)) for team in teams))
             records.append(record)
             if progress:
                 progress(record)

@@ -54,11 +54,18 @@ class GameTheoryTeamController(SequentialGameTheoryController):
         return tuple(self._payoff_history)
 
     def choose_starting_tire(self, observation):
+        from full_race.starting_game import solve_starting_game, starting_plans
+        if observation.public_grid:
+            self.starting_analysis = solve_starting_game(self.config, observation.public_grid)
+            selected = self.starting_analysis.selected[self.starting_analysis.order.index(self.car_id)]
+            self.plan = next(plan for plan in starting_plans(self.config, observation.car_performance)
+                             if plan.starting_tire_set_id == selected)
         decision = super().choose_starting_tire(observation)
         self._payoff_history.clear()
         self._pace_lap = None
         self._own_mode = self.opponent_pace_belief
-        return decision
+        return replace(decision, reason=(f'Simultaneous starting game: {self.starting_analysis.method}; '
+                                        f'select {self.plan.starting_tire_set_id}')) if observation.public_grid else decision
 
     def _prepare(self, observation):
         self._remember_public_compounds(observation)

@@ -1,5 +1,32 @@
 # F1 Pit Strategy Simulator — Continuation Handoff
 
+## Latest follow-up: starting strategies (2026-11-23)
+
+Game teams now solve a simultaneous 27-profile starting-tyre game from public
+grid data provided in pre-race observations. Fixed batch teams retain fastest
+nominal starts. Reactive teams uniformly sample nominal starts within 2 seconds
+of fastest (configurable), then rebuild pit windows for that plan. Their random
+stream is derived by identity under `controller/reactive_start/{car_id}` and
+stored with eligibility/threshold/seed metadata in batch evidence. Starting
+decisions are still collected atomically without revealing other selections.
+
+Implementation: `full_race/starting_game.py`; examples:
+`full_race/starting_strategy_examples.py`; output:
+`reports/starting_strategy/summary.md`. Starting-game rows and pure equilibrium
+checks are saved per game car. No pure equilibrium uses an explicitly labeled
+minimum-maximum-regret fallback, not a mixed-equilibrium solver. Public
+lexicographic tie selection among pure equilibria is a modeling convention.
+Payoffs use nominal strategic rivals, Normal opening pace, one joint opening
+lap plus existing continuation, without knowing opponent controller types.
+Original tyre parameters are unchanged: current full-distance examples still
+select Hard for all game teams. Eight 61-lap mixed/all-game runs (seeds 42/43,
+stochastic/multiple scripted events) passed audits and action replay. Earlier
+Phase 6.6 evidence intentionally remains unchanged.
+
+The opt-in `full_race/joint_payoff_report.py` added previously exposes all joint
+pit/tyre rows, public-belief response nodes, visible commitments and selected
+paths. Its reports predate the new starting policy unless regenerated.
+
 Use this file when continuing the project in a new Codex/chat session. Start
 the new session from the repository root and ask it to read this file,
 `README.md`, and the relevant section of `NEXT_STEPS.md` before editing.

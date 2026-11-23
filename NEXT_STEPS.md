@@ -1,5 +1,31 @@
 # Next Steps: Expanding the F1 Strategy Simulator
 
+## Starting-policy follow-up (2026-11-23)
+
+Implemented independent starting policies: fixed uses fastest nominal plan;
+reactive samples uniformly within a configurable 2-second default race-time
+window; game evaluates the 27 simultaneous starting profiles and checks pure
+Nash equilibria. Actual starts remain private until all teams commit. The
+starting-game payoff uses public grid, nominal cars, Normal opening pace, one
+joint opening lap and existing continuation. It does not roll out all future
+multi-car battles. If no pure equilibrium exists, the reported minimum-regret
+fallback is explicitly not an equilibrium. A public tie convention selects
+among multiple equilibria. Opponent controller types are not revealed.
+
+Eight audited/replayed 61-lap examples compare game/fixed/reactive against
+game/game/game, seeds 42/43, stochastic and scripted multiple-event races.
+See [results](reports/starting_strategy/summary.md). With unchanged tyre curves,
+Hard/Hard/Hard is still the game equilibrium; reactive chooses Hard at seed 42
+and Medium at seed 43. All-game winner margins are about 1.9–2.5 seconds in
+these examples, versus 3.7–21.7 seconds for mixed-controller races. This small
+illustrative sample is not evidence of universal superiority or more overtakes.
+The earlier Phase 6.6 shared-start reports are historical evidence of the
+previous policy, not results of this new starting rule.
+
+Next useful investigation: test the candidate tyre profile separately and
+assess a longer opening interaction horizon before claiming strategic starting
+diversity or realistic starting-compound calibration.
+
 ## Current model
 
 The current simulator studies one final pit window between two cars. The first
