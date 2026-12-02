@@ -1,0 +1,26 @@
+{
+  "status": "STOPPED_PROVIDER_ERROR_INCOMPLETE",
+  "completed_laps": 14,
+  "planned_laps": 61,
+  "confirmed_api_responses": 31,
+  "transport_attempts": 32,
+  "confirmed_token_charge_usd": 0.017325200000000002,
+  "unresolved_maximum_reservation_usd": 0.008576,
+  "maximum_accounted_amount_usd": 0.025901200000000003,
+  "cap_usd": 0.15,
+  "provider_error": "RuntimeError: Provider did not complete; cost uncertain",
+  "failed_decision": {
+    "stage": "PIT",
+    "lap": 14
+  },
+  "corrections": 3,
+  "successful_corrections": 3,
+  "local_repairs": 6,
+  "transport_failure_fallbacks": 1,
+  "partial_action_replay_verified_laps": 14,
+  "full_race_result_available": false,
+  "paid_retry_attempted": false,
+  "additional_paid_calls_after_error": 0,
+  "diagnostic_logging_improved_after_stop": true,
+  "limitation": "Provider error detail/usage was not preserved by the old generic error message. Exact failed-call charge is unknown; do not release its reservation or claim a race result."
+}

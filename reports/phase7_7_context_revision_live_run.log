@@ -1,0 +1,189 @@
+START unassisted/rotation_1 ('pi_fake', 'game', 'fixed')
+PROGRESS unassisted/rotation_1 lap 5/61 cost=$0.003129
+PROGRESS unassisted/rotation_1 lap 10/61 cost=$0.005957
+PROGRESS unassisted/rotation_1 lap 15/61 cost=$0.008794
+PROGRESS unassisted/rotation_1 lap 20/61 cost=$0.011654
+PROGRESS unassisted/rotation_1 lap 25/61 cost=$0.014512
+PROGRESS unassisted/rotation_1 lap 30/61 cost=$0.017400
+PROGRESS unassisted/rotation_1 lap 35/61 cost=$0.020256
+PROGRESS unassisted/rotation_1 lap 40/61 cost=$0.023071
+PROGRESS unassisted/rotation_1 lap 45/61 cost=$0.025875
+PROGRESS unassisted/rotation_1 lap 50/61 cost=$0.028668
+PROGRESS unassisted/rotation_1 lap 55/61 cost=$0.031451
+PROGRESS unassisted/rotation_1 lap 60/61 cost=$0.034230
+COMPLETE unassisted/rotation_1: [('pi', 3), ('game', 1), ('fixed', 2)] cost=$0.034786
+START unassisted/rotation_2 ('pi_fake', 'fixed', 'game')
+PROGRESS unassisted/rotation_2 lap 5/61 cost=$0.037906
+PROGRESS unassisted/rotation_2 lap 10/61 cost=$0.040720
+PROGRESS unassisted/rotation_2 lap 15/61 cost=$0.043560
+PROGRESS unassisted/rotation_2 lap 20/61 cost=$0.046433
+PROGRESS unassisted/rotation_2 lap 25/61 cost=$0.049326
+PROGRESS unassisted/rotation_2 lap 30/61 cost=$0.052183
+PROGRESS unassisted/rotation_2 lap 35/61 cost=$0.055040
+PROGRESS unassisted/rotation_2 lap 40/61 cost=$0.057819
+PROGRESS unassisted/rotation_2 lap 45/61 cost=$0.060594
+PROGRESS unassisted/rotation_2 lap 50/61 cost=$0.063391
+PROGRESS unassisted/rotation_2 lap 55/61 cost=$0.066165
+PROGRESS unassisted/rotation_2 lap 60/61 cost=$0.068927
+COMPLETE unassisted/rotation_2: [('pi', 3), ('fixed', 2), ('game', 1)] cost=$0.069479
+START unassisted/rotation_3 ('game', 'pi_fake', 'fixed')
+PROGRESS unassisted/rotation_3 lap 5/61 cost=$0.072591
+PROGRESS unassisted/rotation_3 lap 10/61 cost=$0.075404
+PROGRESS unassisted/rotation_3 lap 15/61 cost=$0.078232
+PROGRESS unassisted/rotation_3 lap 20/61 cost=$0.081054
+PROGRESS unassisted/rotation_3 lap 25/61 cost=$0.083935
+PROGRESS unassisted/rotation_3 lap 30/61 cost=$0.086767
+PROGRESS unassisted/rotation_3 lap 35/61 cost=$0.089609
+PROGRESS unassisted/rotation_3 lap 40/61 cost=$0.092404
+PROGRESS unassisted/rotation_3 lap 45/61 cost=$0.095192
+PROGRESS unassisted/rotation_3 lap 50/61 cost=$0.097990
+PROGRESS unassisted/rotation_3 lap 55/61 cost=$0.100784
+PROGRESS unassisted/rotation_3 lap 60/61 cost=$0.103570
+COMPLETE unassisted/rotation_3: [('game', 1), ('pi', 3), ('fixed', 2)] cost=$0.104123
+START unassisted/rotation_4 ('game', 'fixed', 'pi_fake')
+PROGRESS unassisted/rotation_4 lap 5/61 cost=$0.107223
+PROGRESS unassisted/rotation_4 lap 10/61 cost=$0.110022
+PROGRESS unassisted/rotation_4 lap 15/61 cost=$0.112823
+PROGRESS unassisted/rotation_4 lap 20/61 cost=$0.115634
+PROGRESS unassisted/rotation_4 lap 25/61 cost=$0.118515
+PROGRESS unassisted/rotation_4 lap 30/61 cost=$0.121367
+PROGRESS unassisted/rotation_4 lap 35/61 cost=$0.124220
+PROGRESS unassisted/rotation_4 lap 40/61 cost=$0.127034
+PROGRESS unassisted/rotation_4 lap 45/61 cost=$0.129838
+PROGRESS unassisted/rotation_4 lap 50/61 cost=$0.132654
+PROGRESS unassisted/rotation_4 lap 55/61 cost=$0.135478
+PROGRESS unassisted/rotation_4 lap 60/61 cost=$0.138302
+COMPLETE unassisted/rotation_4: [('game', 1), ('fixed', 2), ('pi', 3)] cost=$0.138858
+START unassisted/rotation_5 ('fixed', 'pi_fake', 'game')
+PROGRESS unassisted/rotation_5 lap 5/61 cost=$0.142008
+PROGRESS unassisted/rotation_5 lap 10/61 cost=$0.144853
+PROGRESS unassisted/rotation_5 lap 15/61 cost=$0.147735
+PROGRESS unassisted/rotation_5 lap 20/61 cost=$0.150651
+PROGRESS unassisted/rotation_5 lap 25/61 cost=$0.153511
+PROGRESS unassisted/rotation_5 lap 30/61 cost=$0.156402
+PROGRESS unassisted/rotation_5 lap 35/61 cost=$0.159216
+PROGRESS unassisted/rotation_5 lap 40/61 cost=$0.162037
+PROGRESS unassisted/rotation_5 lap 45/61 cost=$0.164858
+PROGRESS unassisted/rotation_5 lap 50/61 cost=$0.167682
+PROGRESS unassisted/rotation_5 lap 55/61 cost=$0.170480
+PROGRESS unassisted/rotation_5 lap 60/61 cost=$0.173278
+COMPLETE unassisted/rotation_5: [('fixed', 2), ('pi', 3), ('game', 1)] cost=$0.173829
+START unassisted/rotation_6 ('fixed', 'game', 'pi_fake')
+PROGRESS unassisted/rotation_6 lap 5/61 cost=$0.176978
+PROGRESS unassisted/rotation_6 lap 10/61 cost=$0.179802
+PROGRESS unassisted/rotation_6 lap 15/61 cost=$0.182644
+PROGRESS unassisted/rotation_6 lap 20/61 cost=$0.185497
+PROGRESS unassisted/rotation_6 lap 25/61 cost=$0.188397
+PROGRESS unassisted/rotation_6 lap 30/61 cost=$0.191285
+PROGRESS unassisted/rotation_6 lap 35/61 cost=$0.194079
+PROGRESS unassisted/rotation_6 lap 40/61 cost=$0.196911
+PROGRESS unassisted/rotation_6 lap 45/61 cost=$0.199727
+PROGRESS unassisted/rotation_6 lap 50/61 cost=$0.202542
+PROGRESS unassisted/rotation_6 lap 55/61 cost=$0.205345
+PROGRESS unassisted/rotation_6 lap 60/61 cost=$0.208140
+COMPLETE unassisted/rotation_6: [('fixed', 2), ('game', 1), ('pi', 3)] cost=$0.208693
+START assisted/rotation_1 ('pi_fake', 'game', 'fixed')
+PROGRESS assisted/rotation_1 lap 5/61 cost=$0.214449
+PROGRESS assisted/rotation_1 lap 10/61 cost=$0.219741
+PROGRESS assisted/rotation_1 lap 15/61 cost=$0.225076
+PROGRESS assisted/rotation_1 lap 20/61 cost=$0.230395
+PROGRESS assisted/rotation_1 lap 25/61 cost=$0.235730
+PROGRESS assisted/rotation_1 lap 30/61 cost=$0.241062
+PROGRESS assisted/rotation_1 lap 35/61 cost=$0.245264
+PROGRESS assisted/rotation_1 lap 40/61 cost=$0.248962
+PROGRESS assisted/rotation_1 lap 45/61 cost=$0.252671
+PROGRESS assisted/rotation_1 lap 50/61 cost=$0.256372
+PROGRESS assisted/rotation_1 lap 55/61 cost=$0.260074
+PROGRESS assisted/rotation_1 lap 60/61 cost=$0.263771
+COMPLETE assisted/rotation_1: [('pi', 1), ('game', 2), ('fixed', 3)] cost=$0.264376
+START assisted/rotation_2 ('pi_fake', 'fixed', 'game')
+PROGRESS assisted/rotation_2 lap 5/61 cost=$0.270169
+PROGRESS assisted/rotation_2 lap 10/61 cost=$0.275479
+PROGRESS assisted/rotation_2 lap 15/61 cost=$0.280764
+PROGRESS assisted/rotation_2 lap 20/61 cost=$0.286044
+PROGRESS assisted/rotation_2 lap 25/61 cost=$0.291364
+PROGRESS assisted/rotation_2 lap 30/61 cost=$0.296749
+PROGRESS assisted/rotation_2 lap 35/61 cost=$0.300668
+PROGRESS assisted/rotation_2 lap 40/61 cost=$0.304183
+PROGRESS assisted/rotation_2 lap 45/61 cost=$0.307459
+PROGRESS assisted/rotation_2 lap 50/61 cost=$0.310735
+PROGRESS assisted/rotation_2 lap 55/61 cost=$0.313998
+PROGRESS assisted/rotation_2 lap 60/61 cost=$0.317265
+COMPLETE assisted/rotation_2: [('pi', 3), ('fixed', 2), ('game', 1)] cost=$0.317879
+START assisted/rotation_3 ('game', 'pi_fake', 'fixed')
+PROGRESS assisted/rotation_3 lap 5/61 cost=$0.323508
+PROGRESS assisted/rotation_3 lap 10/61 cost=$0.328834
+PROGRESS assisted/rotation_3 lap 15/61 cost=$0.334168
+PROGRESS assisted/rotation_3 lap 20/61 cost=$0.339491
+PROGRESS assisted/rotation_3 lap 25/61 cost=$0.344901
+PROGRESS assisted/rotation_3 lap 30/61 cost=$0.349152
+PROGRESS assisted/rotation_3 lap 35/61 cost=$0.352789
+PROGRESS assisted/rotation_3 lap 40/61 cost=$0.356096
+PROGRESS assisted/rotation_3 lap 45/61 cost=$0.359397
+PROGRESS assisted/rotation_3 lap 50/61 cost=$0.362675
+PROGRESS assisted/rotation_3 lap 55/61 cost=$0.365964
+PROGRESS assisted/rotation_3 lap 60/61 cost=$0.369250
+COMPLETE assisted/rotation_3: [('game', 1), ('pi', 3), ('fixed', 2)] cost=$0.369869
+START assisted/rotation_4 ('game', 'fixed', 'pi_fake')
+PROGRESS assisted/rotation_4 lap 5/61 cost=$0.375510
+PROGRESS assisted/rotation_4 lap 10/61 cost=$0.380809
+PROGRESS assisted/rotation_4 lap 15/61 cost=$0.386147
+PROGRESS assisted/rotation_4 lap 20/61 cost=$0.391303
+PROGRESS assisted/rotation_4 lap 25/61 cost=$0.396186
+PROGRESS assisted/rotation_4 lap 30/61 cost=$0.400430
+PROGRESS assisted/rotation_4 lap 35/61 cost=$0.404504
+PROGRESS assisted/rotation_4 lap 40/61 cost=$0.407797
+PROGRESS assisted/rotation_4 lap 45/61 cost=$0.411080
+PROGRESS assisted/rotation_4 lap 50/61 cost=$0.414372
+PROGRESS assisted/rotation_4 lap 55/61 cost=$0.417684
+PROGRESS assisted/rotation_4 lap 60/61 cost=$0.420950
+COMPLETE assisted/rotation_4: [('game', 1), ('fixed', 2), ('pi', 3)] cost=$0.421560
+START assisted/rotation_5 ('fixed', 'pi_fake', 'game')
+PROGRESS assisted/rotation_5 lap 5/61 cost=$0.427340
+PROGRESS assisted/rotation_5 lap 10/61 cost=$0.432753
+PROGRESS assisted/rotation_5 lap 15/61 cost=$0.438050
+PROGRESS assisted/rotation_5 lap 20/61 cost=$0.443353
+PROGRESS assisted/rotation_5 lap 25/61 cost=$0.448688
+PROGRESS assisted/rotation_5 lap 30/61 cost=$0.453847
+PROGRESS assisted/rotation_5 lap 35/61 cost=$0.457777
+PROGRESS assisted/rotation_5 lap 40/61 cost=$0.461394
+PROGRESS assisted/rotation_5 lap 45/61 cost=$0.465002
+PROGRESS assisted/rotation_5 lap 50/61 cost=$0.468617
+PROGRESS assisted/rotation_5 lap 55/61 cost=$0.472217
+PROGRESS assisted/rotation_5 lap 60/61 cost=$0.475817
+COMPLETE assisted/rotation_5: [('fixed', 2), ('pi', 3), ('game', 1)] cost=$0.476426
+START assisted/rotation_6 ('fixed', 'game', 'pi_fake')
+PROGRESS assisted/rotation_6 lap 5/61 cost=$0.482164
+PROGRESS assisted/rotation_6 lap 10/61 cost=$0.487463
+PROGRESS assisted/rotation_6 lap 15/61 cost=$0.492769
+PROGRESS assisted/rotation_6 lap 20/61 cost=$0.497779
+PROGRESS assisted/rotation_6 lap 25/61 cost=$0.502018
+PROGRESS assisted/rotation_6 lap 30/61 cost=$0.506281
+PROGRESS assisted/rotation_6 lap 35/61 cost=$0.510233
+PROGRESS assisted/rotation_6 lap 40/61 cost=$0.513866
+PROGRESS assisted/rotation_6 lap 45/61 cost=$0.517493
+PROGRESS assisted/rotation_6 lap 50/61 cost=$0.521128
+PROGRESS assisted/rotation_6 lap 55/61 cost=$0.524728
+PROGRESS assisted/rotation_6 lap 60/61 cost=$0.528318
+COMPLETE assisted/rotation_6: [('fixed', 2), ('game', 1), ('pi', 3)] cost=$0.528924
+{
+  "status": "COMPLETE",
+  "api_model": "gpt-6-luna",
+  "planned_races": 12,
+  "laps_per_race": 61,
+  "maximum_calls": 1476,
+  "notify_usd": 0.8,
+  "stop_usd": 1.0,
+  "seed": 0,
+  "completed_races": 12,
+  "request_version": "pi-agent-v5",
+  "note": "pi_fake is the legacy controller kind; every Pi transport in this run is the LIVE SDK.",
+  "completed_laps": 732,
+  "elapsed_seconds": 1609.2872847089893,
+  "charged_usd": 0.5289240000000001,
+  "reserved_usd": 0.0,
+  "api_calls": 1476,
+  "action_replay": true,
+  "response_replay": true,
+  "matched_event_timelines": true
+}

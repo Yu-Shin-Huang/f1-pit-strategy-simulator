@@ -1,0 +1,24 @@
+{
+  "status": "PASS_OFFLINE_CLASSIFICATION",
+  "sources": [
+    {
+      "source": "reports/phase7_6_live",
+      "responses": 1476,
+      "original_fallbacks": 1,
+      "accepted_locally": 1476,
+      "previous_fallback_now_locally_valid": 1,
+      "format_warnings": 1,
+      "needs_correction_or_fallback": 0
+    },
+    {
+      "source": "reports/phase7_7_context_revision_live",
+      "responses": 1476,
+      "original_fallbacks": 52,
+      "accepted_locally": 1474,
+      "previous_fallback_now_locally_valid": 50,
+      "format_warnings": 50,
+      "needs_correction_or_fallback": 2
+    }
+  ],
+  "api_cost_usd": 0
+}

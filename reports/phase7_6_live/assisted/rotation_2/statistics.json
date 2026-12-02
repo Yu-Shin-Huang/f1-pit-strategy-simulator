@@ -1,0 +1,183 @@
+{
+  "coverage": {
+    "counts": {
+      "GREEN_laps": 60,
+      "GREEN_only_races": 0,
+      "VSC_laps": 1,
+      "VSC_starts": 1,
+      "car_laps": 183,
+      "clean_air_car_laps": 147,
+      "completed_races": 1,
+      "dirty_air_car_laps": 33,
+      "eligible_pass_attempts": 3,
+      "excluded_pairs": 119,
+      "failed_passes": 2,
+      "pace_Conserve": 42,
+      "pace_Normal": 79,
+      "pace_Push": 62,
+      "pit_stops": 4,
+      "races_with_SAFETY_CAR": 0,
+      "races_with_VSC": 1,
+      "retirements": 0,
+      "successful_passes": 1,
+      "traffic_encounters_resolved": 1,
+      "warmup_car_laps": 7
+    },
+    "distinct_seeds": 1,
+    "unique_observed_seed_timelines": 1,
+    "note": "Counts include assignment repetitions. Early all-DNF may truncate a seed timeline."
+  },
+  "controllers": {
+    "game": {
+      "starts": 1,
+      "position_counts": {
+        "1": 1
+      },
+      "position": {
+        "n": 1,
+        "mean": 1.0,
+        "variance": null,
+        "p05": 1.0,
+        "median": 1.0,
+        "p95": 1.0
+      },
+      "finisher_time": {
+        "n": 1,
+        "mean": 6578.70154169479,
+        "variance": null,
+        "p05": 6578.70154169479,
+        "median": 6578.70154169479,
+        "p95": 6578.70154169479
+      },
+      "finisher_gap": {
+        "n": 1,
+        "mean": 0.0,
+        "variance": null,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0
+      },
+      "win_rate": 1.0,
+      "dnf_rate": 0.0,
+      "mean_position_95ci": null,
+      "win_rate_95ci": null
+    },
+    "fixed": {
+      "starts": 1,
+      "position_counts": {
+        "2": 1
+      },
+      "position": {
+        "n": 1,
+        "mean": 2.0,
+        "variance": null,
+        "p05": 2.0,
+        "median": 2.0,
+        "p95": 2.0
+      },
+      "finisher_time": {
+        "n": 1,
+        "mean": 6589.242305809389,
+        "variance": null,
+        "p05": 6589.242305809389,
+        "median": 6589.242305809389,
+        "p95": 6589.242305809389
+      },
+      "finisher_gap": {
+        "n": 1,
+        "mean": 10.54076411459937,
+        "variance": null,
+        "p05": 10.54076411459937,
+        "median": 10.54076411459937,
+        "p95": 10.54076411459937
+      },
+      "win_rate": 0.0,
+      "dnf_rate": 0.0,
+      "mean_position_95ci": null,
+      "win_rate_95ci": null
+    },
+    "reactive": {
+      "starts": 0,
+      "position_counts": {},
+      "position": {
+        "n": 0,
+        "mean": null,
+        "variance": null,
+        "p05": null,
+        "median": null,
+        "p95": null
+      },
+      "finisher_time": {
+        "n": 0,
+        "mean": null,
+        "variance": null,
+        "p05": null,
+        "median": null,
+        "p95": null
+      },
+      "finisher_gap": {
+        "n": 0,
+        "mean": null,
+        "variance": null,
+        "p05": null,
+        "median": null,
+        "p95": null
+      },
+      "win_rate": null,
+      "dnf_rate": null,
+      "mean_position_95ci": null,
+      "win_rate_95ci": null
+    },
+    "pi_fake": {
+      "starts": 1,
+      "position_counts": {
+        "3": 1
+      },
+      "position": {
+        "n": 1,
+        "mean": 3.0,
+        "variance": null,
+        "p05": 3.0,
+        "median": 3.0,
+        "p95": 3.0
+      },
+      "finisher_time": {
+        "n": 1,
+        "mean": 6672.970241499999,
+        "variance": null,
+        "p05": 6672.970241499999,
+        "median": 6672.970241499999,
+        "p95": 6672.970241499999
+      },
+      "finisher_gap": {
+        "n": 1,
+        "mean": 94.26869980520951,
+        "variance": null,
+        "p05": 94.26869980520951,
+        "median": 94.26869980520951,
+        "p95": 94.26869980520951
+      },
+      "win_rate": 0.0,
+      "dnf_rate": 0.0,
+      "mean_position_95ci": null,
+      "win_rate_95ci": null
+    }
+  },
+  "paired": {
+    "game_minus_fixed_mean_position": {
+      "seeds": 1,
+      "mean": -1.0,
+      "ci95": null
+    },
+    "game_minus_reactive_mean_position": {
+      "seeds": 0,
+      "mean": null,
+      "ci95": null
+    }
+  },
+  "inference_seed_groups": 1,
+  "excluded_incomplete_seed_groups": 0,
+  "failures": 0,
+  "all_dnf_races": 0,
+  "inference_note": "Percentile seed-cluster bootstrap; small seed samples and degenerate intervals are not proof of equivalence."
+}

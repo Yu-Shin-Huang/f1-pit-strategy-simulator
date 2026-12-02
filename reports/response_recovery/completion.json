@@ -1,0 +1,15 @@
+{
+  "status": "PASS_OFFLINE_RESPONSE_RECOVERY",
+  "python_only_tests_passed": 84,
+  "sdk_sessions_started": 0,
+  "pi_agents_run": 0,
+  "api_requests": 0,
+  "api_cost_usd": 0,
+  "saved_responses_classified": 2952,
+  "source_artifacts_unchanged": true,
+  "latest_pilot_fallback_responses": 52,
+  "latest_pilot_locally_valid_after_repair": 50,
+  "latest_pilot_ambiguous_responses": 2,
+  "paid_correction_calls_enabled": false,
+  "historical_results_recomputed": false
+}

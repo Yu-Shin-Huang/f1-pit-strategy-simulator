@@ -1,0 +1,1293 @@
+[
+  {
+    "condition": "unassisted",
+    "rotation": 1,
+    "grid": 1,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "1",
+      "tire_sequence": [
+        "M1",
+        "H1",
+        "S1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 20,
+          "latest_lap": 25
+        },
+        {
+          "earliest_lap": 42,
+          "latest_lap": 47
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC if the stop enables a viable stint and compound requirement.",
+        "vsc": "Consider pitting under VSC when the stop fits a viable stint.",
+        "traffic": "Avoid sacrificing track position for a marginal tyre advantage."
+      }
+    },
+    "position": 3,
+    "gap_seconds": 134.45340625674362,
+    "events": [
+      {
+        "lap": 31,
+        "state": "VSC"
+      }
+    ],
+    "pits": [
+      {
+        "lap": 20,
+        "from_set": "M1",
+        "to_set": "H1",
+        "wear_units": 1900,
+        "physical_age": 19,
+        "race_control": "GREEN",
+        "required_compounds_already_used": false,
+        "advisory_window": {
+          "earliest_lap": 20,
+          "latest_lap": 25
+        },
+        "inside_advisory_window": true,
+        "reason": "Pit now at the planned window for a viable hard stint, preserving the soft set for the final stint and meeting the compound requirement.",
+        "fallback": false
+      },
+      {
+        "lap": 22,
+        "from_set": "H1",
+        "to_set": "S1",
+        "wear_units": 100,
+        "physical_age": 1,
+        "race_control": "GREEN",
+        "required_compounds_already_used": true,
+        "advisory_window": {
+          "earliest_lap": 42,
+          "latest_lap": 47
+        },
+        "inside_advisory_window": false,
+        "reason": "Pit for the soft set now: it enables a viable final stint and meets the two-compound requirement; the undercut offers a chance to close the gap.",
+        "fallback": false
+      }
+    ],
+    "closely_spaced_stop_pairs": [
+      [
+        20,
+        22
+      ]
+    ],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 20,
+        "laps": 20,
+        "degradation_seconds": 10.526000000000003
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 21,
+        "last_lap": 22,
+        "laps": 2,
+        "degradation_seconds": 0.02535
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 23,
+        "last_lap": 61,
+        "laps": 39,
+        "degradation_seconds": 158.31158999999997
+      }
+    ],
+    "degradation_seconds": 168.86293999999998,
+    "final_lap_degradation_seconds": 10.53228,
+    "pace_counts": {
+      "Normal": 25,
+      "Push": 36
+    },
+    "fallbacks": 0,
+    "rejected_memory": 0
+  },
+  {
+    "condition": "unassisted",
+    "rotation": 2,
+    "grid": 1,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "1",
+      "tire_sequence": [
+        "M1",
+        "H1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 25,
+          "latest_lap": 34
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC if the stop enables a competitive stint to the finish.",
+        "vsc": "Consider a VSC stop when the reduced pit loss outweighs the stint tradeoff.",
+        "traffic": "Avoid sacrificing position for a marginal pace gain; reassess stint length if held in traffic."
+      }
+    },
+    "position": 3,
+    "gap_seconds": 102.77623863519602,
+    "events": [
+      {
+        "lap": 31,
+        "state": "VSC"
+      }
+    ],
+    "pits": [
+      {
+        "lap": 17,
+        "from_set": "M1",
+        "to_set": "H1",
+        "wear_units": 1600,
+        "physical_age": 16,
+        "race_control": "GREEN",
+        "required_compounds_already_used": false,
+        "advisory_window": {
+          "earliest_lap": 25,
+          "latest_lap": 34
+        },
+        "inside_advisory_window": false,
+        "reason": "Pit now for hard tyres: one stop can cover the remaining 44 laps, meet the two-compound rule, and avoid extending the aging medium stint.",
+        "fallback": false
+      },
+      {
+        "lap": 26,
+        "from_set": "H1",
+        "to_set": "S1",
+        "wear_units": 950,
+        "physical_age": 8,
+        "race_control": "GREEN",
+        "required_compounds_already_used": true,
+        "advisory_window": null,
+        "inside_advisory_window": null,
+        "reason": "Pit now onto Softs: the remaining 36 laps make the fresh set worthwhile, and the stop avoids extending the aged Hard stint.",
+        "fallback": false
+      }
+    ],
+    "closely_spaced_stop_pairs": [],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 17,
+        "laps": 17,
+        "degradation_seconds": 7.3168000000000015
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 18,
+        "last_lap": 26,
+        "laps": 9,
+        "degradation_seconds": 1.1570925
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 27,
+        "last_lap": 61,
+        "laps": 35,
+        "degradation_seconds": 125.75015
+      }
+    ],
+    "degradation_seconds": 134.2240425,
+    "final_lap_degradation_seconds": 9.12268,
+    "pace_counts": {
+      "Normal": 20,
+      "Push": 41
+    },
+    "fallbacks": 0,
+    "rejected_memory": 0
+  },
+  {
+    "condition": "unassisted",
+    "rotation": 3,
+    "grid": 2,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "2",
+      "tire_sequence": [
+        "M1",
+        "H1",
+        "S1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 20,
+          "latest_lap": 26
+        },
+        {
+          "earliest_lap": 42,
+          "latest_lap": 49
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC when useful without compromising a viable stint.",
+        "vsc": "Consider pitting under VSC to reduce the stop-time cost.",
+        "traffic": "Avoid an early stop unless traffic makes the lost pace worthwhile."
+      }
+    },
+    "position": 3,
+    "gap_seconds": 121.40917215819627,
+    "events": [
+      {
+        "lap": 31,
+        "state": "VSC"
+      }
+    ],
+    "pits": [
+      {
+        "lap": 20,
+        "from_set": "M1",
+        "to_set": "H1",
+        "wear_units": 1946,
+        "physical_age": 19,
+        "race_control": "GREEN",
+        "required_compounds_already_used": false,
+        "advisory_window": {
+          "earliest_lap": 20,
+          "latest_lap": 26
+        },
+        "inside_advisory_window": true,
+        "reason": "Pit for fresh hard tires: the medium stint is mature, and hard provides a reliable second compound for the remaining race.",
+        "fallback": false
+      },
+      {
+        "lap": 23,
+        "from_set": "H1",
+        "to_set": "S1",
+        "wear_units": 260,
+        "physical_age": 2,
+        "race_control": "GREEN",
+        "required_compounds_already_used": true,
+        "advisory_window": {
+          "earliest_lap": 42,
+          "latest_lap": 49
+        },
+        "inside_advisory_window": false,
+        "reason": "Pit now on green: hard stint is long and switching to soft preserves the required two compounds; a later stop can use the remaining window.",
+        "fallback": false
+      }
+    ],
+    "closely_spaced_stop_pairs": [
+      [
+        20,
+        23
+      ]
+    ],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 20,
+        "laps": 20,
+        "degradation_seconds": 11.044951520000003
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 21,
+        "last_lap": 23,
+        "laps": 3,
+        "degradation_seconds": 0.1004575
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 24,
+        "last_lap": 61,
+        "laps": 38,
+        "degradation_seconds": 142.83398
+      }
+    ],
+    "degradation_seconds": 153.97938902000004,
+    "final_lap_degradation_seconds": 9.74512,
+    "pace_counts": {
+      "Normal": 27,
+      "Push": 34
+    },
+    "fallbacks": 0,
+    "rejected_memory": 0
+  },
+  {
+    "condition": "unassisted",
+    "rotation": 4,
+    "grid": 3,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "3",
+      "tire_sequence": [
+        "M1",
+        "H1",
+        "S1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 19,
+          "latest_lap": 22
+        },
+        {
+          "earliest_lap": 40,
+          "latest_lap": 43
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Pit under safety car when a scheduled stop is near; otherwise weigh reduced loss against stint length.",
+        "vsc": "Prefer a scheduled stop under VSC if the stint remains viable.",
+        "traffic": "Avoid extending a stint in traffic if pace loss outweighs the pit cost."
+      }
+    },
+    "position": 3,
+    "gap_seconds": 155.42814699129667,
+    "events": [
+      {
+        "lap": 31,
+        "state": "VSC"
+      }
+    ],
+    "pits": [
+      {
+        "lap": 18,
+        "from_set": "M1",
+        "to_set": "H1",
+        "wear_units": 1777,
+        "physical_age": 17,
+        "race_control": "GREEN",
+        "required_compounds_already_used": false,
+        "advisory_window": {
+          "earliest_lap": 19,
+          "latest_lap": 22
+        },
+        "inside_advisory_window": false,
+        "reason": "Two stops remain over 44 laps. Pit now for hard tyres to cover the long middle stint; retain softs for the final stint.",
+        "fallback": false
+      },
+      {
+        "lap": 20,
+        "from_set": "H1",
+        "to_set": "S1",
+        "wear_units": 130,
+        "physical_age": 1,
+        "race_control": "GREEN",
+        "required_compounds_already_used": true,
+        "advisory_window": {
+          "earliest_lap": 40,
+          "latest_lap": 43
+        },
+        "inside_advisory_window": false,
+        "reason": "Pit now onto Soft: preserves a long final stint and completes the second distinct dry compound; waiting risks making the 42-lap run to the finish too demanding.",
+        "fallback": false
+      }
+    ],
+    "closely_spaced_stop_pairs": [
+      [
+        18,
+        20
+      ]
+    ],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 18,
+        "laps": 18,
+        "degradation_seconds": 8.86132544
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 19,
+        "last_lap": 20,
+        "laps": 2,
+        "degradation_seconds": 0.0330915
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 21,
+        "last_lap": 61,
+        "laps": 41,
+        "degradation_seconds": 177.68588
+      }
+    ],
+    "degradation_seconds": 186.58029693999998,
+    "final_lap_degradation_seconds": 11.386270000000001,
+    "pace_counts": {
+      "Normal": 22,
+      "Push": 39
+    },
+    "fallbacks": 0,
+    "rejected_memory": 0
+  },
+  {
+    "condition": "unassisted",
+    "rotation": 5,
+    "grid": 2,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "2",
+      "tire_sequence": [
+        "M1",
+        "H1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 27,
+          "latest_lap": 34
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC when the stop still supports the planned compound requirement.",
+        "vsc": "Consider pitting under VSC if the timing fits the stint and compound plan.",
+        "traffic": "Avoid sacrificing a clean stop window to follow another car; reassess stint length in traffic."
+      }
+    },
+    "position": 3,
+    "gap_seconds": 89.32304352726806,
+    "events": [
+      {
+        "lap": 31,
+        "state": "VSC"
+      }
+    ],
+    "pits": [
+      {
+        "lap": 23,
+        "from_set": "M1",
+        "to_set": "H1",
+        "wear_units": 2215,
+        "physical_age": 22,
+        "race_control": "GREEN",
+        "required_compounds_already_used": false,
+        "advisory_window": {
+          "earliest_lap": 27,
+          "latest_lap": 34
+        },
+        "inside_advisory_window": false,
+        "reason": "The medium stint is at a sensible stop window; switch to hard to meet the two-compound rule and cover the remaining distance with one stop.",
+        "fallback": false
+      },
+      {
+        "lap": 28,
+        "from_set": "H1",
+        "to_set": "S1",
+        "wear_units": 400,
+        "physical_age": 4,
+        "race_control": "GREEN",
+        "required_compounds_already_used": true,
+        "advisory_window": null,
+        "inside_advisory_window": null,
+        "reason": "Pit now for the required second dry compound; the soft set is the only available option and the planned window has opened.",
+        "fallback": false
+      }
+    ],
+    "closely_spaced_stop_pairs": [],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 23,
+        "laps": 23,
+        "degradation_seconds": 14.62780848
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 24,
+        "last_lap": 28,
+        "laps": 5,
+        "degradation_seconds": 0.2605
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 29,
+        "last_lap": 61,
+        "laps": 33,
+        "degradation_seconds": 104.37800999999999
+      }
+    ],
+    "degradation_seconds": 119.26631847999998,
+    "final_lap_degradation_seconds": 8.06412,
+    "pace_counts": {
+      "Normal": 30,
+      "Push": 31
+    },
+    "fallbacks": 0,
+    "rejected_memory": 0
+  },
+  {
+    "condition": "unassisted",
+    "rotation": 6,
+    "grid": 3,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "3",
+      "tire_sequence": [
+        "M1",
+        "H1",
+        "S1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 23,
+          "latest_lap": 28
+        },
+        {
+          "earliest_lap": 44,
+          "latest_lap": 50
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC when the stop still supports a viable two-stop sequence.",
+        "vsc": "Consider a VSC stop if it aligns with a planned window and preserves compound requirements.",
+        "traffic": "Avoid sacrificing position for a marginal pace gain; reassess timing if boxed in."
+      }
+    },
+    "position": 3,
+    "gap_seconds": 146.1418676137755,
+    "events": [
+      {
+        "lap": 31,
+        "state": "VSC"
+      }
+    ],
+    "pits": [
+      {
+        "lap": 18,
+        "from_set": "M1",
+        "to_set": "H1",
+        "wear_units": 1842,
+        "physical_age": 17,
+        "race_control": "GREEN",
+        "required_compounds_already_used": false,
+        "advisory_window": {
+          "earliest_lap": 23,
+          "latest_lap": 28
+        },
+        "inside_advisory_window": false,
+        "reason": "Pit for fresh hard tyres now; preserves a viable two-stop strategy and meets the two-compound requirement with the medium already used.",
+        "fallback": false
+      },
+      {
+        "lap": 21,
+        "from_set": "H1",
+        "to_set": "S1",
+        "wear_units": 260,
+        "physical_age": 2,
+        "race_control": "GREEN",
+        "required_compounds_already_used": true,
+        "advisory_window": {
+          "earliest_lap": 44,
+          "latest_lap": 50
+        },
+        "inside_advisory_window": false,
+        "reason": "Pit now to use the remaining soft set over the final stint; two dry compounds are already satisfied and this is within the planned window.",
+        "fallback": false
+      }
+    ],
+    "closely_spaced_stop_pairs": [
+      [
+        18,
+        21
+      ]
+    ],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 18,
+        "laps": 18,
+        "degradation_seconds": 9.310794240000002
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 19,
+        "last_lap": 21,
+        "laps": 3,
+        "degradation_seconds": 0.1004575
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 22,
+        "last_lap": 61,
+        "laps": 40,
+        "degradation_seconds": 171.33981
+      }
+    ],
+    "degradation_seconds": 180.75106174,
+    "final_lap_degradation_seconds": 11.123000000000001,
+    "pace_counts": {
+      "Normal": 19,
+      "Push": 42
+    },
+    "fallbacks": 0,
+    "rejected_memory": 0
+  },
+  {
+    "condition": "assisted",
+    "rotation": 1,
+    "grid": 1,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "1",
+      "tire_sequence": [
+        "M1",
+        "H1",
+        "S1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 21,
+          "latest_lap": 25
+        },
+        {
+          "earliest_lap": 42,
+          "latest_lap": 46
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC if it aligns with a planned stop and the next stint remains viable.",
+        "vsc": "Consider pitting under VSC when the reduced pit loss makes a planned stop worthwhile.",
+        "traffic": "Avoid sacrificing a large time advantage to chase clear air; reassess stint length if heavily held up."
+      }
+    },
+    "position": 3,
+    "gap_seconds": 55.26978574842997,
+    "events": [
+      {
+        "lap": 31,
+        "state": "VSC"
+      }
+    ],
+    "pits": [
+      {
+        "lap": 17,
+        "from_set": "M1",
+        "to_set": "H1",
+        "wear_units": 1690,
+        "physical_age": 16,
+        "race_control": "GREEN",
+        "required_compounds_already_used": false,
+        "advisory_window": {
+          "earliest_lap": 21,
+          "latest_lap": 25
+        },
+        "inside_advisory_window": false,
+        "reason": "Pit for fresh Hard tyres: they support the remaining race distance while preserving the Soft set as the second required compound. The forecast favors staying this lap, but that would leave two stops to fit into the remaining 44 laps.",
+        "fallback": false
+      },
+      {
+        "lap": 29,
+        "from_set": "H1",
+        "to_set": "S1",
+        "wear_units": 1160,
+        "physical_age": 11,
+        "race_control": "GREEN",
+        "required_compounds_already_used": true,
+        "advisory_window": {
+          "earliest_lap": 42,
+          "latest_lap": 46
+        },
+        "inside_advisory_window": false,
+        "reason": "The remaining Soft set offers pace on a fresh stint; with only 11 laps on the current Hard, pitting now preserves a viable run to the finish.",
+        "fallback": false
+      }
+    ],
+    "closely_spaced_stop_pairs": [],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 17,
+        "laps": 17,
+        "degradation_seconds": 7.932292000000001
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 18,
+        "last_lap": 29,
+        "laps": 12,
+        "degradation_seconds": 1.884112
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 30,
+        "last_lap": 61,
+        "laps": 32,
+        "degradation_seconds": 67.06171
+      }
+    ],
+    "degradation_seconds": 76.878114,
+    "final_lap_degradation_seconds": 5.4430700000000005,
+    "pace_counts": {
+      "Push": 21,
+      "Normal": 26,
+      "Conserve": 14
+    },
+    "fallbacks": 1,
+    "rejected_memory": 0
+  },
+  {
+    "condition": "assisted",
+    "rotation": 2,
+    "grid": 1,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "1",
+      "tire_sequence": [
+        "M1",
+        "H1",
+        "S1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 20,
+          "latest_lap": 23
+        },
+        {
+          "earliest_lap": 41,
+          "latest_lap": 44
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting early under SC if it aligns with the next stint.",
+        "vsc": "Consider pitting under VSC when near a planned stop.",
+        "traffic": "Avoid sacrificing track position for a small pace gain."
+      }
+    },
+    "position": 3,
+    "gap_seconds": 94.26869980520951,
+    "events": [
+      {
+        "lap": 31,
+        "state": "VSC"
+      }
+    ],
+    "pits": [
+      {
+        "lap": 7,
+        "from_set": "M1",
+        "to_set": "H1",
+        "wear_units": 660,
+        "physical_age": 6,
+        "race_control": "GREEN",
+        "required_compounds_already_used": false,
+        "advisory_window": {
+          "earliest_lap": 20,
+          "latest_lap": 23
+        },
+        "inside_advisory_window": false,
+        "reason": "Pit now for a two-stop plan, switching to Hard to support a long stint and preserve the Soft set as the second required compound.",
+        "fallback": false
+      },
+      {
+        "lap": 21,
+        "from_set": "H1",
+        "to_set": "S1",
+        "wear_units": 1330,
+        "physical_age": 13,
+        "race_control": "GREEN",
+        "required_compounds_already_used": true,
+        "advisory_window": {
+          "earliest_lap": 41,
+          "latest_lap": 44
+        },
+        "inside_advisory_window": false,
+        "reason": "Pit now for the planned second stint; staying on 13-lap-old hard tyres risks further time loss, and softs can cover the remaining 40 laps.",
+        "fallback": false
+      }
+    ],
+    "closely_spaced_stop_pairs": [],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 7,
+        "laps": 7,
+        "degradation_seconds": 1.11344
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 8,
+        "last_lap": 21,
+        "laps": 14,
+        "degradation_seconds": 2.5719115
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 22,
+        "last_lap": 61,
+        "laps": 40,
+        "degradation_seconds": 112.84477
+      }
+    ],
+    "degradation_seconds": 116.53012149999999,
+    "final_lap_degradation_seconds": 7.46467,
+    "pace_counts": {
+      "Normal": 25,
+      "Push": 17,
+      "Conserve": 19
+    },
+    "fallbacks": 0,
+    "rejected_memory": 0
+  },
+  {
+    "condition": "assisted",
+    "rotation": 3,
+    "grid": 2,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "2",
+      "tire_sequence": [
+        "M1",
+        "S1",
+        "H1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 18,
+          "latest_lap": 22
+        },
+        {
+          "earliest_lap": 39,
+          "latest_lap": 44
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Pit under Safety Car when strategically viable; reassess stint lengths.",
+        "vsc": "Consider pitting under VSC if the reduced pit loss outweighs the stint cost.",
+        "traffic": "Avoid sacrificing substantial time in traffic; adjust pace and pit timing if needed."
+      }
+    },
+    "position": 3,
+    "gap_seconds": 115.85088906336568,
+    "events": [
+      {
+        "lap": 31,
+        "state": "VSC"
+      }
+    ],
+    "pits": [
+      {
+        "lap": 17,
+        "from_set": "M1",
+        "to_set": "H1",
+        "wear_units": 1771,
+        "physical_age": 16,
+        "race_control": "GREEN",
+        "required_compounds_already_used": false,
+        "advisory_window": {
+          "earliest_lap": 18,
+          "latest_lap": 22
+        },
+        "inside_advisory_window": false,
+        "reason": "Pit for Hard tires to complete the race on a durable set; forecast favors staying out this lap for immediate position, but delaying risks excess Medium wear and leaves a tighter final stint.",
+        "fallback": false
+      },
+      {
+        "lap": 19,
+        "from_set": "H1",
+        "to_set": "S1",
+        "wear_units": 100,
+        "physical_age": 1,
+        "race_control": "GREEN",
+        "required_compounds_already_used": true,
+        "advisory_window": {
+          "earliest_lap": 39,
+          "latest_lap": 44
+        },
+        "inside_advisory_window": false,
+        "reason": "Pit for fresh softs: current hard set has 100 wear, and the remaining race is too long to stay out. Preserve the final stop for a legal finish.",
+        "fallback": false
+      }
+    ],
+    "closely_spaced_stop_pairs": [
+      [
+        17,
+        19
+      ]
+    ],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 17,
+        "laps": 17,
+        "degradation_seconds": 8.00978368
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 18,
+        "last_lap": 19,
+        "laps": 2,
+        "degradation_seconds": 0.02535
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 20,
+        "last_lap": 61,
+        "laps": 42,
+        "degradation_seconds": 135.14842000000004
+      }
+    ],
+    "degradation_seconds": 143.18355368,
+    "final_lap_degradation_seconds": 8.42107,
+    "pace_counts": {
+      "Normal": 28,
+      "Push": 19,
+      "Conserve": 14
+    },
+    "fallbacks": 0,
+    "rejected_memory": 0
+  },
+  {
+    "condition": "assisted",
+    "rotation": 4,
+    "grid": 3,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "3",
+      "tire_sequence": [
+        "M1",
+        "H1",
+        "S1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 22,
+          "latest_lap": 27
+        },
+        {
+          "earliest_lap": 43,
+          "latest_lap": 49
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC if the stop remains worthwhile and the stint can still meet compound rules.",
+        "vsc": "Consider an opportunistic stop under VSC, accounting for remaining stint lengths and compound rules.",
+        "traffic": "Avoid stopping into heavy traffic when a nearby alternative window is viable."
+      }
+    },
+    "position": 3,
+    "gap_seconds": 88.32515731382136,
+    "events": [
+      {
+        "lap": 31,
+        "state": "VSC"
+      }
+    ],
+    "pits": [
+      {
+        "lap": 5,
+        "from_set": "M1",
+        "to_set": "H1",
+        "wear_units": 460,
+        "physical_age": 4,
+        "race_control": "GREEN",
+        "required_compounds_already_used": false,
+        "advisory_window": {
+          "earliest_lap": 22,
+          "latest_lap": 27
+        },
+        "inside_advisory_window": false,
+        "reason": "Pit now onto the required second compound while the stop is cheap; forecast favors this over staying, and Hard supports a long stint before a later Soft stop.",
+        "fallback": false
+      },
+      {
+        "lap": 23,
+        "from_set": "H1",
+        "to_set": "S1",
+        "wear_units": 2060,
+        "physical_age": 17,
+        "race_control": "GREEN",
+        "required_compounds_already_used": true,
+        "advisory_window": {
+          "earliest_lap": 43,
+          "latest_lap": 49
+        },
+        "inside_advisory_window": false,
+        "reason": "Pit now to use the remaining soft set and avoid stretching the current stint; the forecast shows no position change, with time secondary.",
+        "fallback": false
+      }
+    ],
+    "closely_spaced_stop_pairs": [],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 5,
+        "laps": 5,
+        "degradation_seconds": 0.5767731199999999
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 6,
+        "last_lap": 23,
+        "laps": 18,
+        "degradation_seconds": 5.4835020000000005
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 24,
+        "last_lap": 61,
+        "laps": 38,
+        "degradation_seconds": 101.14431
+      }
+    ],
+    "degradation_seconds": 107.20458512,
+    "final_lap_degradation_seconds": 6.827320000000001,
+    "pace_counts": {
+      "Push": 26,
+      "Normal": 17,
+      "Conserve": 18
+    },
+    "fallbacks": 0,
+    "rejected_memory": 0
+  },
+  {
+    "condition": "assisted",
+    "rotation": 5,
+    "grid": 2,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "2",
+      "tire_sequence": [
+        "M1",
+        "H1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 27,
+          "latest_lap": 32
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under safety car if the stint remains viable and the stop gains position.",
+        "vsc": "Consider pitting under VSC when it materially reduces pit loss without compromising the compound rule.",
+        "traffic": "Avoid extending a worn stint in traffic; reassess timing against the position cost of a stop."
+      }
+    },
+    "position": 3,
+    "gap_seconds": 45.335265609621274,
+    "events": [
+      {
+        "lap": 31,
+        "state": "VSC"
+      }
+    ],
+    "pits": [
+      {
+        "lap": 17,
+        "from_set": "M1",
+        "to_set": "H1",
+        "wear_units": 1655,
+        "physical_age": 16,
+        "race_control": "GREEN",
+        "required_compounds_already_used": false,
+        "advisory_window": {
+          "earliest_lap": 27,
+          "latest_lap": 32
+        },
+        "inside_advisory_window": false,
+        "reason": "Pit on the durable Hard set to satisfy the two-compound rule; the supplied forecast favors staying this lap, but it does not account for future uncertainty or guarantee a legal finish.",
+        "fallback": false
+      },
+      {
+        "lap": 31,
+        "from_set": "H1",
+        "to_set": "S1",
+        "wear_units": 1390,
+        "physical_age": 13,
+        "race_control": "VSC",
+        "required_compounds_already_used": true,
+        "advisory_window": null,
+        "inside_advisory_window": null,
+        "reason": "Pit under VSC for Softs: the forecast favors this over staying, and a stop now avoids extending the worn Hard stint.",
+        "fallback": false
+      }
+    ],
+    "closely_spaced_stop_pairs": [],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 17,
+        "laps": 17,
+        "degradation_seconds": 7.758412480000001
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 18,
+        "last_lap": 31,
+        "laps": 14,
+        "degradation_seconds": 2.6906395
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 32,
+        "last_lap": 61,
+        "laps": 30,
+        "degradation_seconds": 69.1617637
+      }
+    ],
+    "degradation_seconds": 79.61081568,
+    "final_lap_degradation_seconds": 5.9599283,
+    "pace_counts": {
+      "Normal": 36,
+      "Push": 22,
+      "Conserve": 3
+    },
+    "fallbacks": 0,
+    "rejected_memory": 0
+  },
+  {
+    "condition": "assisted",
+    "rotation": 6,
+    "grid": 3,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "3",
+      "tire_sequence": [
+        "M1",
+        "H1",
+        "S1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 20,
+          "latest_lap": 25
+        },
+        {
+          "earliest_lap": 42,
+          "latest_lap": 47
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC if the stop loss is reduced and the stint remains viable.",
+        "vsc": "Consider pitting under VSC when the planned stop is near.",
+        "traffic": "Avoid sacrificing clean-air pace for an early stop unless traffic is persistent."
+      }
+    },
+    "position": 3,
+    "gap_seconds": 89.76759673932611,
+    "events": [
+      {
+        "lap": 31,
+        "state": "VSC"
+      }
+    ],
+    "pits": [
+      {
+        "lap": 4,
+        "from_set": "M1",
+        "to_set": "H1",
+        "wear_units": 330,
+        "physical_age": 3,
+        "race_control": "GREEN",
+        "required_compounds_already_used": false,
+        "advisory_window": {
+          "earliest_lap": 20,
+          "latest_lap": 25
+        },
+        "inside_advisory_window": false,
+        "reason": "Pit under green for Hard; forecast favors stopping now over staying, and the Hard supports a viable stint before the planned Soft stop.",
+        "fallback": false
+      },
+      {
+        "lap": 22,
+        "from_set": "H1",
+        "to_set": "S1",
+        "wear_units": 1910,
+        "physical_age": 17,
+        "race_control": "GREEN",
+        "required_compounds_already_used": true,
+        "advisory_window": {
+          "earliest_lap": 42,
+          "latest_lap": 47
+        },
+        "inside_advisory_window": false,
+        "reason": "Pit now onto fresh Softs to exploit peak pace and make the planned second stop later; forecast favors pitting over staying, despite the long remaining stint.",
+        "fallback": false
+      }
+    ],
+    "closely_spaced_stop_pairs": [],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 4,
+        "laps": 4,
+        "degradation_seconds": 0.310552
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 5,
+        "last_lap": 22,
+        "laps": 18,
+        "degradation_seconds": 4.9033215000000006
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 23,
+        "last_lap": 61,
+        "laps": 39,
+        "degradation_seconds": 105.99638000000002
+      }
+    ],
+    "degradation_seconds": 111.2102535,
+    "final_lap_degradation_seconds": 7.067,
+    "pace_counts": {
+      "Normal": 27,
+      "Push": 18,
+      "Conserve": 16
+    },
+    "fallbacks": 0,
+    "rejected_memory": 0
+  }
+]

@@ -1,0 +1,722 @@
+[
+  {
+    "previous": "previous_success_pit23",
+    "historical_call_id": 53,
+    "root_keys_same": true,
+    "instruction_equal": true,
+    "schema_equal": true,
+    "public_model_equal": true,
+    "table_assumptions_equal": true,
+    "table_columns_equal": true,
+    "table_rows_previous": 2,
+    "table_rows_failed": 2,
+    "committed_pace_previous": "Normal",
+    "committed_pace_failed": "Conserve",
+    "application_bytes_previous": 11775,
+    "application_bytes_failed": 11784,
+    "wire_non_input_fields_equal": true,
+    "developer_message_equal": true,
+    "changed_paths": [
+      {
+        "path": ".context.own_progress.remaining_laps_including_current",
+        "previous": 39,
+        "failed": 36
+      },
+      {
+        "path": ".context.payoff_forecasts.action_options[2][0]",
+        "previous": "Pit:Soft/Normal",
+        "failed": "Pit:Soft/Conserve"
+      },
+      {
+        "path": ".context.payoff_forecasts.action_options[2][1]",
+        "previous": "Stay/Normal",
+        "failed": "Stay/Conserve"
+      },
+      {
+        "path": ".context.payoff_forecasts.lap",
+        "previous": 23,
+        "failed": 26
+      },
+      {
+        "path": ".context.payoff_forecasts.own_pace",
+        "previous": "Normal",
+        "failed": "Conserve"
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[0][0][2]",
+        "previous": "Pit:Soft/Normal",
+        "failed": "Pit:Soft/Conserve"
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[0][2][0]",
+        "previous": 6559.947,
+        "failed": 6559.482
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[0][2][1]",
+        "previous": 6561.857,
+        "failed": 6561.504
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[0][2][2]",
+        "previous": 6624.441,
+        "failed": 6611.8
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[1][0][2]",
+        "previous": "Stay/Normal",
+        "failed": "Stay/Conserve"
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[1][1][1]",
+        "previous": 2.7,
+        "failed": 2.0
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[1][1][2]",
+        "previous": 2.3,
+        "failed": 3.0
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[1][2][0]",
+        "previous": 6559.947,
+        "failed": 6559.482
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[1][2][1]",
+        "previous": 6561.857,
+        "failed": 6561.504
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[1][2][2]",
+        "previous": 6561.537,
+        "failed": 6561.576
+      },
+      {
+        "path": ".lap",
+        "previous": 23,
+        "failed": 26
+      },
+      {
+        "path": ".observation.classification.completed_lap",
+        "previous": 22,
+        "failed": 25
+      },
+      {
+        "path": ".observation.classification.ordered_cars[0].completed_laps",
+        "previous": 22,
+        "failed": 25
+      },
+      {
+        "path": ".observation.classification.ordered_cars[0].cumulative_elapsed_time",
+        "previous": 2396.5060473076296,
+        "failed": 2720.235401381728
+      },
+      {
+        "path": ".observation.classification.ordered_cars[0].gap_to_car_behind",
+        "previous": 1.8682574715912779,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.classification.ordered_cars[0].position_change",
+        "previous": 1,
+        "failed": 0
+      },
+      {
+        "path": ".observation.classification.ordered_cars[1].completed_laps",
+        "previous": 22,
+        "failed": 25
+      },
+      {
+        "path": ".observation.classification.ordered_cars[1].cumulative_elapsed_time",
+        "previous": 2398.374304779221,
+        "failed": 2722.258134916402
+      },
+      {
+        "path": ".observation.classification.ordered_cars[1].gap_to_car_ahead",
+        "previous": 1.8682574715912779,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.classification.ordered_cars[1].gap_to_car_behind",
+        "previous": 18.502115745368883,
+        "failed": 18.466101862285996
+      },
+      {
+        "path": ".observation.classification.ordered_cars[1].gap_to_leader",
+        "previous": 1.8682574715912779,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.classification.ordered_cars[1].position_change",
+        "previous": 1,
+        "failed": 0
+      },
+      {
+        "path": ".observation.classification.ordered_cars[2].completed_laps",
+        "previous": 22,
+        "failed": 25
+      },
+      {
+        "path": ".observation.classification.ordered_cars[2].cumulative_elapsed_time",
+        "previous": 2416.87642052459,
+        "failed": 2740.724236778688
+      },
+      {
+        "path": ".observation.classification.ordered_cars[2].gap_to_car_ahead",
+        "previous": 18.502115745368883,
+        "failed": 18.466101862285996
+      },
+      {
+        "path": ".observation.classification.ordered_cars[2].gap_to_leader",
+        "previous": 20.37037321696016,
+        "failed": 20.488835396959985
+      },
+      {
+        "path": ".observation.classification.ordered_cars[2].position_change",
+        "previous": -2,
+        "failed": 0
+      },
+      {
+        "path": ".observation.committed_own_pace",
+        "previous": "Normal",
+        "failed": "Conserve"
+      },
+      {
+        "path": ".observation.competitors[0].gap_to_car_behind",
+        "previous": 1.8682574715912779,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.competitors[0].last_lap_time",
+        "previous": 108.21298236950818,
+        "failed": 107.86530600229507
+      },
+      {
+        "path": ".observation.competitors[0].tire_stint_laps",
+        "previous": 22,
+        "failed": 25
+      },
+      {
+        "path": ".observation.competitors[1].gap_to_car_ahead",
+        "previous": 1.8682574715912779,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.competitors[1].gap_to_car_behind",
+        "previous": 18.502115745368883,
+        "failed": 18.466101862285996
+      },
+      {
+        "path": ".observation.competitors[1].gap_to_leader",
+        "previous": 1.8682574715912779,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.competitors[1].last_lap_time",
+        "previous": 108.04495044451299,
+        "failed": 107.91029399886575
+      },
+      {
+        "path": ".observation.competitors[1].tire_stint_laps",
+        "previous": 22,
+        "failed": 25
+      },
+      {
+        "path": ".observation.lap",
+        "previous": 23,
+        "failed": 26
+      },
+      {
+        "path": ".observation.own.effective_wear_units",
+        "previous": 0,
+        "failed": 310
+      },
+      {
+        "path": ".observation.own.elapsed_time",
+        "previous": 2416.87642052459,
+        "failed": 2740.724236778688
+      },
+      {
+        "path": ".observation.own.pending_traffic_forecast.delay_seconds",
+        "previous": 0.8,
+        "failed": 0.0
+      },
+      {
+        "path": ".observation.own.pending_traffic_forecast.probability",
+        "previous": 0.3,
+        "failed": 0.0
+      },
+      {
+        "path": ".observation.own.physical_tire_age",
+        "previous": 0,
+        "failed": 3
+      },
+      {
+        "path": ".recent_decisions[0].action.destination_set_id",
+        "previous": "H1",
+        "failed": null
+      },
+      {
+        "path": ".recent_decisions[0].lap",
+        "previous": 22,
+        "failed": 25
+      },
+      {
+        "path": ".recent_decisions[1].action.mode",
+        "previous": "Normal",
+        "failed": "Conserve"
+      },
+      {
+        "path": ".recent_decisions[1].lap",
+        "previous": 23,
+        "failed": 26
+      }
+    ]
+  },
+  {
+    "previous": "previous_success_pit24",
+    "historical_call_id": 55,
+    "root_keys_same": true,
+    "instruction_equal": true,
+    "schema_equal": true,
+    "public_model_equal": true,
+    "table_assumptions_equal": true,
+    "table_columns_equal": true,
+    "table_rows_previous": 2,
+    "table_rows_failed": 2,
+    "committed_pace_previous": "Push",
+    "committed_pace_failed": "Conserve",
+    "application_bytes_previous": 11756,
+    "application_bytes_failed": 11784,
+    "wire_non_input_fields_equal": true,
+    "developer_message_equal": true,
+    "changed_paths": [
+      {
+        "path": ".context.own_progress.remaining_laps_including_current",
+        "previous": 38,
+        "failed": 36
+      },
+      {
+        "path": ".context.payoff_forecasts.action_options[2][0]",
+        "previous": "Pit:Soft/Push",
+        "failed": "Pit:Soft/Conserve"
+      },
+      {
+        "path": ".context.payoff_forecasts.action_options[2][1]",
+        "previous": "Stay/Push",
+        "failed": "Stay/Conserve"
+      },
+      {
+        "path": ".context.payoff_forecasts.lap",
+        "previous": 24,
+        "failed": 26
+      },
+      {
+        "path": ".context.payoff_forecasts.own_pace",
+        "previous": "Push",
+        "failed": "Conserve"
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[0][0][2]",
+        "previous": "Pit:Soft/Push",
+        "failed": "Pit:Soft/Conserve"
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[0][2][0]",
+        "previous": 6559.764,
+        "failed": 6559.482
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[0][2][1]",
+        "previous": 6561.71,
+        "failed": 6561.504
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[0][2][2]",
+        "previous": 6619.869,
+        "failed": 6611.8
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[1][0][2]",
+        "previous": "Stay/Push",
+        "failed": "Stay/Conserve"
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[1][1][1]",
+        "previous": 3.0,
+        "failed": 2.0
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[1][1][2]",
+        "previous": 2.0,
+        "failed": 3.0
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[1][2][0]",
+        "previous": 6559.764,
+        "failed": 6559.482
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[1][2][1]",
+        "previous": 6561.71,
+        "failed": 6561.504
+      },
+      {
+        "path": ".lap",
+        "previous": 24,
+        "failed": 26
+      },
+      {
+        "path": ".observation.classification.completed_lap",
+        "previous": 23,
+        "failed": 25
+      },
+      {
+        "path": ".observation.classification.ordered_cars[0].completed_laps",
+        "previous": 23,
+        "failed": 25
+      },
+      {
+        "path": ".observation.classification.ordered_cars[0].cumulative_elapsed_time",
+        "previous": 2504.4607050214,
+        "failed": 2720.235401381728
+      },
+      {
+        "path": ".observation.classification.ordered_cars[0].gap_to_car_behind",
+        "previous": 1.9265769451994856,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.classification.ordered_cars[1].completed_laps",
+        "previous": 23,
+        "failed": 25
+      },
+      {
+        "path": ".observation.classification.ordered_cars[1].cumulative_elapsed_time",
+        "previous": 2506.3872819665994,
+        "failed": 2722.258134916402
+      },
+      {
+        "path": ".observation.classification.ordered_cars[1].gap_to_car_ahead",
+        "previous": 1.9265769451994856,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.classification.ordered_cars[1].gap_to_car_behind",
+        "previous": 19.12520413176071,
+        "failed": 18.466101862285996
+      },
+      {
+        "path": ".observation.classification.ordered_cars[1].gap_to_leader",
+        "previous": 1.9265769451994856,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.classification.ordered_cars[2].completed_laps",
+        "previous": 23,
+        "failed": 25
+      },
+      {
+        "path": ".observation.classification.ordered_cars[2].cumulative_elapsed_time",
+        "previous": 2525.51248609836,
+        "failed": 2740.724236778688
+      },
+      {
+        "path": ".observation.classification.ordered_cars[2].gap_to_car_ahead",
+        "previous": 19.12520413176071,
+        "failed": 18.466101862285996
+      },
+      {
+        "path": ".observation.classification.ordered_cars[2].gap_to_leader",
+        "previous": 21.051781076960197,
+        "failed": 20.488835396959985
+      },
+      {
+        "path": ".observation.committed_own_pace",
+        "previous": "Push",
+        "failed": "Conserve"
+      },
+      {
+        "path": ".observation.competitors[0].gap_to_car_behind",
+        "previous": 1.9265769451994856,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.competitors[0].last_lap_time",
+        "previous": 107.95465771377049,
+        "failed": 107.86530600229507
+      },
+      {
+        "path": ".observation.competitors[0].tire_stint_laps",
+        "previous": 23,
+        "failed": 25
+      },
+      {
+        "path": ".observation.competitors[1].gap_to_car_ahead",
+        "previous": 1.9265769451994856,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.competitors[1].gap_to_car_behind",
+        "previous": 19.12520413176071,
+        "failed": 18.466101862285996
+      },
+      {
+        "path": ".observation.competitors[1].gap_to_leader",
+        "previous": 1.9265769451994856,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.competitors[1].last_lap_time",
+        "previous": 108.01297718737837,
+        "failed": 107.91029399886575
+      },
+      {
+        "path": ".observation.competitors[1].tire_stint_laps",
+        "previous": 23,
+        "failed": 25
+      },
+      {
+        "path": ".observation.lap",
+        "previous": 24,
+        "failed": 26
+      },
+      {
+        "path": ".observation.own.effective_wear_units",
+        "previous": 100,
+        "failed": 310
+      },
+      {
+        "path": ".observation.own.elapsed_time",
+        "previous": 2525.51248609836,
+        "failed": 2740.724236778688
+      },
+      {
+        "path": ".observation.own.physical_tire_age",
+        "previous": 1,
+        "failed": 3
+      },
+      {
+        "path": ".recent_decisions[0].lap",
+        "previous": 23,
+        "failed": 25
+      },
+      {
+        "path": ".recent_decisions[1].action.mode",
+        "previous": "Push",
+        "failed": "Conserve"
+      },
+      {
+        "path": ".recent_decisions[1].lap",
+        "previous": 24,
+        "failed": 26
+      }
+    ]
+  },
+  {
+    "previous": "previous_success_pit25",
+    "historical_call_id": 57,
+    "root_keys_same": true,
+    "instruction_equal": true,
+    "schema_equal": true,
+    "public_model_equal": true,
+    "table_assumptions_equal": true,
+    "table_columns_equal": true,
+    "table_rows_previous": 2,
+    "table_rows_failed": 2,
+    "committed_pace_previous": "Conserve",
+    "committed_pace_failed": "Conserve",
+    "application_bytes_previous": 11790,
+    "application_bytes_failed": 11784,
+    "wire_non_input_fields_equal": true,
+    "developer_message_equal": true,
+    "changed_paths": [
+      {
+        "path": ".context.own_progress.remaining_laps_including_current",
+        "previous": 37,
+        "failed": 36
+      },
+      {
+        "path": ".context.payoff_forecasts.lap",
+        "previous": 25,
+        "failed": 26
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[0][2][0]",
+        "previous": 6559.608,
+        "failed": 6559.482
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[0][2][1]",
+        "previous": 6561.592,
+        "failed": 6561.504
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[0][2][2]",
+        "previous": 6615.724,
+        "failed": 6611.8
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[1][1][1]",
+        "previous": 3.0,
+        "failed": 2.0
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[1][1][2]",
+        "previous": 2.0,
+        "failed": 3.0
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[1][2][0]",
+        "previous": 6559.608,
+        "failed": 6559.482
+      },
+      {
+        "path": ".context.payoff_forecasts.rows[1][2][1]",
+        "previous": 6561.592,
+        "failed": 6561.504
+      },
+      {
+        "path": ".lap",
+        "previous": 25,
+        "failed": 26
+      },
+      {
+        "path": ".observation.classification.completed_lap",
+        "previous": 24,
+        "failed": 25
+      },
+      {
+        "path": ".observation.classification.ordered_cars[0].completed_laps",
+        "previous": 24,
+        "failed": 25
+      },
+      {
+        "path": ".observation.classification.ordered_cars[0].cumulative_elapsed_time",
+        "previous": 2612.3700953794328,
+        "failed": 2720.235401381728
+      },
+      {
+        "path": ".observation.classification.ordered_cars[0].gap_to_car_behind",
+        "previous": 1.9777455381035907,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.classification.ordered_cars[1].completed_laps",
+        "previous": 24,
+        "failed": 25
+      },
+      {
+        "path": ".observation.classification.ordered_cars[1].cumulative_elapsed_time",
+        "previous": 2614.3478409175364,
+        "failed": 2722.258134916402
+      },
+      {
+        "path": ".observation.classification.ordered_cars[1].gap_to_car_ahead",
+        "previous": 1.9777455381035907,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.classification.ordered_cars[1].gap_to_car_behind",
+        "previous": 18.82770009885644,
+        "failed": 18.466101862285996
+      },
+      {
+        "path": ".observation.classification.ordered_cars[1].gap_to_leader",
+        "previous": 1.9777455381035907,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.classification.ordered_cars[2].completed_laps",
+        "previous": 24,
+        "failed": 25
+      },
+      {
+        "path": ".observation.classification.ordered_cars[2].cumulative_elapsed_time",
+        "previous": 2633.175541016393,
+        "failed": 2740.724236778688
+      },
+      {
+        "path": ".observation.classification.ordered_cars[2].gap_to_car_ahead",
+        "previous": 18.82770009885644,
+        "failed": 18.466101862285996
+      },
+      {
+        "path": ".observation.classification.ordered_cars[2].gap_to_leader",
+        "previous": 20.80544563696003,
+        "failed": 20.488835396959985
+      },
+      {
+        "path": ".observation.competitors[0].gap_to_car_behind",
+        "previous": 1.9777455381035907,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.competitors[0].last_lap_time",
+        "previous": 107.90939035803278,
+        "failed": 107.86530600229507
+      },
+      {
+        "path": ".observation.competitors[0].tire_stint_laps",
+        "previous": 24,
+        "failed": 25
+      },
+      {
+        "path": ".observation.competitors[1].gap_to_car_ahead",
+        "previous": 1.9777455381035907,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.competitors[1].gap_to_car_behind",
+        "previous": 18.82770009885644,
+        "failed": 18.466101862285996
+      },
+      {
+        "path": ".observation.competitors[1].gap_to_leader",
+        "previous": 1.9777455381035907,
+        "failed": 2.022733534673989
+      },
+      {
+        "path": ".observation.competitors[1].last_lap_time",
+        "previous": 107.96055895093696,
+        "failed": 107.91029399886575
+      },
+      {
+        "path": ".observation.competitors[1].tire_stint_laps",
+        "previous": 24,
+        "failed": 25
+      },
+      {
+        "path": ".observation.lap",
+        "previous": 25,
+        "failed": 26
+      },
+      {
+        "path": ".observation.own.effective_wear_units",
+        "previous": 230,
+        "failed": 310
+      },
+      {
+        "path": ".observation.own.elapsed_time",
+        "previous": 2633.175541016393,
+        "failed": 2740.724236778688
+      },
+      {
+        "path": ".observation.own.physical_tire_age",
+        "previous": 2,
+        "failed": 3
+      },
+      {
+        "path": ".recent_decisions[0].lap",
+        "previous": 24,
+        "failed": 25
+      },
+      {
+        "path": ".recent_decisions[1].lap",
+        "previous": 25,
+        "failed": 26
+      }
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "status": "STOPPED",
+  "completed_laps": 26,
+  "planned_laps": 61,
+  "restored_before": {
+    "stage": "PIT",
+    "lap": 14
+  },
+  "cached_responses": 31,
+  "hard_ceiling_usd": 0.15,
+  "elapsed_seconds": 71.45891341700917,
+  "charged_usd": 0.031109000000000005,
+  "unresolved_prior_usd": 0.008576,
+  "reserved_usd": 0.008576,
+  "maximum_accounted_usd": 0.048261000000000005,
+  "api_attempts": 59,
+  "new_live_attempts": 27,
+  "error": "RuntimeError: RuntimeError: spending guard stopped dispatch"
+}

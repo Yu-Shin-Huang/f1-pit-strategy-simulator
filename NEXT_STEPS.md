@@ -1,5 +1,17 @@
 # Next Steps: Expanding the F1 Strategy Simulator
 
+## Provider recovery safeguards (implemented offline, December 2, 2026)
+
+Future live runners now checkpoint every agent request/response/validated action
+and memory, plus environment/RNG state at decision and lap boundaries. Resume
+uses verified local response replay, preserving the existing cumulative budget.
+Structured HTTP/stream diagnostics and bounded selective retry support are in
+place; paid retries default to zero and need explicit authorization. Policy,
+authentication, invalid and unknown errors stop. Offline recovery tests pass.
+See `reports/provider_recovery/summary.md` for usage and limitations. The stopped
+PIT26 race has not resumed; the next live step requires a separate estimate and
+approval for a small diagnostic. No paid calls were made for this implementation.
+
 ## Reaction threshold: 2 seconds (current default)
 
 Changed both the model and game-example defaults from 1 to 2 seconds. Gaps
@@ -2553,7 +2565,7 @@ and baseline evaluation were complete until this gate is satisfied.
 
 ### Phase 7: Independent AI agents
 
-#### 7.1 Confirm the course agent requirement — Complete
+#### 7.1 Pi integration foundation and offline smoke tests — Complete
 
 - The assignment requires at least two separately instantiated Pi-controlled
   agents, with each agent restricted to its permitted information.
@@ -2565,50 +2577,559 @@ and baseline evaluation were complete until this gate is satisfied.
 - The October 27 proposal requires no prototype or model calls; Pi integration
   remains a final-project implementation phase.
 
-#### 7.2 Define the agent contract
+Practical foundation implemented in `full_race/agent_contract.py`,
+`full_race/agent_controller.py` and `full_race/agent_smoke.py`:
+
+- Explicit project provider/model `openai/gpt-6-luna`; global Pi settings remain
+  unchanged. Phase 7.1 has no live transport implementation. Paid/unknown
+  transports are blocked before dispatch; API cost for these tests is $0.
+- Three neutral mock-controller instances have separate private histories and
+  transports. Requests contain only scoped own/public observations and at most
+  two recent own actions. No credential, environment seed, opponent private
+  wear/plan or filesystem/tool interface is provided.
+- Strict starting-tire, pace and pit JSON responses; duplicate/extra fields,
+  malformed responses, illegal actions and excessive output are rejected.
+- Private simultaneous pace and the existing pairwise 2-second pit visibility
+  rule use the normal environment runner. Pit output cannot change committed pace.
+- Bounded requests, responses and call count; deadline handling; no retries.
+  Deterministic fallback uses the existing race-control-aware planner from actual
+  own state, with legal-finish filtering. It does not invoke a model or recommend
+  actions in the agent's prompt.
+- Two six-lap smoke cases (valid/fault-injected) each complete 39 decisions
+  across three teams, finish legally, replay exactly, and reproduce with fresh
+  controllers. Fault case records three fallbacks. Socket connections are
+  forbidden during smoke; attempts and API requests are zero.
+- Installed Pi SDK separately creates three tool-free, extension-free in-memory
+  sessions without project discovery or network requests. The simulator smoke
+  uses mock transport, not live Pi-generated racing decisions.
+
+Run in the existing `pi_agent` environment, without installation:
+
+```bash
+/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_smoke
+/Users/emilysmart/miniforge3/envs/pi_agent/bin/node scripts/pi_preflight.mjs
+```
+
+Evidence: [smoke report](reports/phase7_1/smoke_report.json),
+[normal decisions](reports/phase7_1/valid_decisions.json),
+[fault decisions](reports/phase7_1/faults_decisions.json).
+All 409 regression tests pass in `pi_agent`; see the
+[completion record](reports/phase7_1/completion.json) and
+[test log](reports/phase7_1_regression_tests.log).
+The earlier authorized live connectivity test is historical evidence only.
+Before **every new paid task**, present its planned calls, estimated cost and
+spending limits, and wait for explicit user permission. Do not infer permission
+from approval of local implementation or a previous paid test.
+
+#### 7.2 Agent contract and offline Pi SDK bridge — Complete (offline)
+
+Implemented the versioned `pi-agent-v1` contract and checked-in
+[schemas](schemas/pi_agent_v1.json). START includes own inventory, public grid,
+race rules, nominal physics and public control beliefs, never event schedules
+or execution seeds. PACE contains scoped own/public observations without current
+pit commitments. PIT includes committed own pace and only permitted earlier
+commitments. Context reserves explicit identity/personality/plan/memory/payoff
+fields; the latter four remain null until their later implementation phases.
+The host rejects extra response fields, pace changes at PIT, private rival fields,
+identity mismatches and commitments hidden by the actual pairwise gap threshold.
+
+`full_race/pi_transport.py` sends bounded JSONL to
+`scripts/pi_agent_bridge.mjs`, using the installed SDK in `pi_agent` with a
+fake provider, no user credentials, tools, extensions or discovered project
+context. There is one isolated worker per team and a fresh in-memory Pi
+conversation per call. Process deadlines kill stalled workers; subsequent calls
+can restart safely. Responses are checked for request/team identity and size.
+The fake SDK provider validates one user request per session and the output cap;
+network connections are blocked on both Python and Node sides.
+
+`full_race/agent_budget.py` generates run-specific hashed spending manifests:
+model, stage call count, expected/max tokens, expected/max token cost, timeout
+and retry/compaction settings. The example is explicitly NOT APPROVED and
+does not dispatch anything. No live backend is enabled, and a manifest, flag,
+environment variable or model response cannot grant user permission. Before
+future paid work, show the exact manifest/estimate, obtain fresh explicit user
+approval, recheck pricing, and implement/enable the bounded live path separately.
+
+Offline gate evidence: [SDK bridge smoke report](reports/phase7_2/smoke_report.json),
+[valid decisions](reports/phase7_2/valid_decisions.json),
+[fault decisions](reports/phase7_2/faults_decisions.json),
+[example unapproved manifest](reports/phase7_2/spending_manifest_example.json).
+Both six-lap, three-team cases (39 decisions each) finish legally, replay exact
+actions, and reproduce with fresh controllers. Normal case has no fallbacks;
+malformed/illegal/timeout case has three. Additional tests cover provider errors,
+identity spoofing, budget constraints, stage privacy and worker recovery.
+All of this work uses zero API requests and costs $0 in API usage.
+All 417 regression tests pass in `pi_agent`; see the
+[completion record](reports/phase7_2/completion.json) and
+[test log](reports/phase7_2_regression_tests.log).
+
+```bash
+/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.pi_bridge_smoke
+```
+
+Preflight verified on 2026-11-25 in the existing `pi_agent` environment:
+400 simulator tests pass; installed Pi 1.6.0 SDK creates three separate
+in-memory sessions with tools, extensions and project-context discovery disabled.
+One explicitly authorized `gpt-6-luna` API request succeeded and returned valid
+JSON (71 input + 17 output tokens; estimated $0.0000156 at current list rates).
+Other session histories remained empty. No packages or environment settings
+were changed; the global Pi default is still gpt-6.2-sol, with Luna explicitly
+selected for the test. See [checklist](reports/pi_preflight/checklist.json) and
+[live evidence](reports/pi_preflight/live_smoke_test.json).
+That preflight established readiness only; the offline contract/SDK bridge gate
+above is subsequent implementation evidence, not a live-model race result.
+
+The proposal's earlier 189-calls/race estimate assumes one combined per-lap
+decision. Preserving the current private-pace then visible-pit protocol requires
+369 calls per three-agent 61-lap race (3 pre-race + 3×61×2 stages), before any
+retries. Example at 1,000 input/150 output tokens per call: about $0.0646/race
+at $0.10/$0.50 per million tokens, without cache discounts, additional reasoning
+or tools. Future host-side budgets must be explicit; no paid race is authorized
+by the preflight check alone.
 
 - Provide the same observations used by non-LLM controllers.
 - Require a strict structured action schema.
 - Allow a short decision explanation without letting it control physics.
 - Define timeout, invalid-output, and fallback behavior.
+- Keep the implemented Pi transport contract versioned. Keep all
+  authoritative facts separate from agent-generated explanations/memory.
+- Specify and measure actual serialized prompt size, especially with payoff
+  tables. Enforce live time, output-token, call and race-budget limits in the
+  future approved host; default to offline, with no paid retries/compaction.
+- Structured validation, own/public filtering and selected adversarial boundary
+  cases now have offline SDK tests. Live provider integration and broader model
+  behavior evaluation remain future work; mock success is not a live-model result.
 
-#### 7.3 Add pre-race agent planning
+#### 7.3 Private pre-race plans and fictional team profiles — Complete (offline)
+
+Implemented in `full_race/agent_planning.py`, with optional planning enabled by
+`AgentConfig(pre_race_planning=True, profile=...)`. Supported profiles are
+`redbull`, `mercedes`, `ferrari` and `neutral`. They share the same competent
+objective/rules and differ only in soft tactical preferences. No profile forces
+Push, a bad call or different actions. The current SDK fake provider tests the
+interface, not real personality-dependent model behavior.
+
+Version `pi-agent-v2` extends START with a private advisory plan: owner ID,
+physical tyre-set sequence, ordered pit windows, overall pace approach and
+bounded SC/VSC/traffic contingencies. Start and plan are accepted atomically.
+Shape, ownership, available inventory, no reuse, compound rules, stop limits,
+window ordering/bounds and existence of a legal full-race execution are checked.
+Malformed or illegal plans use a deterministic nominal planner's legal start
+and plan together. No Nash equilibrium or recommended plan is supplied in the
+starting request. Valid plans need not be nominally optimal.
+
+Profiles appear in every own-team context. The validated plan is stored privately
+and supplied as a bounded defensive copy on later calls; it never commands
+physics or forces later pace/pit actions. Model output cannot modify profile,
+owner or authoritative environment facts. The v2 interface keeps memory updates
+disabled; Phase 7.4 adds optional v3 memory, with payoff assistance still in 7.5. The v1 neutral interface is
+preserved for existing tests/examples.
+
+START has a separate 1,024-token conservative output allowance (lap decisions
+remain 256 by default), so future paid-run manifests must account for the larger
+pre-race responses. No paid backend is enabled. No installation or environment
+changes, real credentials or paid calls are required for these checks.
+
+```bash
+/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_planning_smoke
+```
+
+Evidence: [v2 schema](schemas/pi_agent_v2.json),
+[smoke report](reports/phase7_3/smoke_report.json),
+[validated plans](reports/phase7_3/valid_plans.json),
+[invalid-plan fallback](reports/phase7_3/invalid_plan_plans.json).
+Two six-lap, three-team Pi SDK fake-provider cases each execute 39 decisions,
+finish legally, action-replay exactly and reproduce with fresh controllers.
+Normal case has zero fallbacks; invalid-plan case has one atomic fallback.
+Network attempts and API requests/cost are zero. The host/logs retain private
+plans for research; rivals' model requests do not receive them.
+All 424 tests pass in `pi_agent`; see the
+[completion record](reports/phase7_3/completion.json) and
+[regression log](reports/phase7_3_regression_tests.log).
 
 - Ask each agent for starting tire, main plan, pit windows, and contingencies.
 - Validate the plan against inventory and rules.
 - Store it in that team's private memory.
+- Add fictional, competent team profiles: Red Bull assertive/opportunity-seeking;
+  Mercedes measured/robust/tyre-conscious; Ferrari flexible/tactically creative.
+  These are experimental personalities, not historical claims. All pursue the
+  same objective with equal rules and information. Never force poor decisions
+  or make aggressive teams always choose Push. Include a neutral profile.
 
-#### 7.4 Isolate team agents
+#### 7.4 Compact private strategy memory and isolation — Complete (offline)
+
+Implemented `full_race/agent_memory.py` and `agent_memory_smoke.py` with optional
+`AgentConfig(pre_race_planning=True, memory_enabled=True)`. Version
+`pi-agent-v3` preserves v1/v2 compatibility and adds an optional `memory_update`
+to each existing decision response. No extra summarization/model call is needed.
+Updates replace, rather than append to, the previous notes.
+
+Memory contains owner ID, intention (160 characters), up to three uncertainties,
+three lessons and three reconsideration conditions (100 characters/item), capped
+at 1,536 serialized bytes. It cannot update personality, plan, race facts,
+inventory, identity or other teams. Notes are explicitly non-authoritative:
+current observations and legal actions take precedence over any stale text.
+Each request sends one defensive copy plus at most two recent own actions;
+the full private history remains local. A 100-decision regression checks that
+history growth does not grow the serialized request after the bounded window fills.
+
+Parseable invalid memory inside the response budget rejects only that update,
+retaining the legal action and last valid memory. Invalid actions, malformed or
+oversized responses and timeouts use legal action fallback and retain memory.
+Omitted/null updates keep memory unchanged. Accepted PACE memory is available to
+the same team's PIT request; hidden opponent commitments stay hidden under the
+2-second rule. Race start clears memory/revisions; late timed-out responses
+cannot commit updates. The private pre-race plan remains separate/advisory.
+
+Memory before/proposal/after, revision and rejection reasons are logged with
+every action. Accepted/rejected transitions can be re-audited from saved JSON.
+Output caps are 1,024 for START and 768 for memory-enabled lap calls; future
+paid estimates must include these caps and updated context, then obtain fresh
+explicit user permission. The paid backend remains disabled.
+
+```bash
+/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_memory_smoke
+```
+
+Evidence: [v3 schema](schemas/pi_agent_v3.json),
+[SDK smoke report](reports/phase7_4/smoke_report.json),
+[valid transitions](reports/phase7_4/valid_decisions.json),
+[fault transitions](reports/phase7_4/faults_decisions.json).
+All 433 regression tests pass in `pi_agent`. Both six-lap, three-team SDK
+fake-provider cases complete 39 decisions, finish legally and reproduce actions
+and memory with fresh controllers. Normal: 39 accepted updates, no fallbacks.
+Fault case: 34 accepted, two memory rejections and three action fallbacks.
+Largest observed memory is 205 bytes. Zero network attempts/API requests and
+$0 API usage; this does not evaluate live-model memory quality. Next is 7.5.
 
 - Give each team separate context and race history.
 - Prevent access to other teams' private plans and estimates.
 - Permit only public observations and environment-provided information.
+- Keep three persistent logical team identities and host-managed private plans,
+  compact memory summaries and full local logs. Use fresh bounded model context
+  per call rather than repeatedly sending an ever-growing transcript. Context
+  contains personality, current observation, validated plan/memory and a small
+  recent-action window. Validate proposed memory updates; they cannot overwrite
+  environment facts. No shared conversation or opponent private memory.
+- Disable filesystem, shell, browsing, extensions, automatic project discovery
+  and other tools unless a narrowly scoped tool is explicitly designed later.
+- Test private-state canaries, cross-team contamination and hostile responses;
+  Phase 7.1 scoped-view tests and independent mock histories are the starting point.
 
-#### 7.5 Add per-lap agent decisions
+#### 7.5 Optional unsolved payoff-table assistance — Complete (offline)
+
+Implemented `full_race/agent_payoffs.py` and `agent_payoff_smoke.py`.
+Enable with `AgentConfig(pre_race_planning=True, memory_enabled=True,
+payoff_assistance=True)`. Version `pi-agent-v4` adds optional numerical forecasts
+to the existing fresh-context SDK bridge, preserving v1/v2/v3 and assistance-off
+controls. START remains unassisted; no starting equilibrium is calculated.
+
+Each team gets its exact own state and public-only rival estimates. The builder
+uses only the existing public state-estimation helpers and joint physics/value
+evaluator, never a game response tree or equilibrium solver. Rivals' current
+pace is Normal; future continuation is approximate individual optimization,
+not full future battles. Actual private rival wear, pace, plans, sampled physics
+and future event schedules/draws are not read. Public compound history estimates
+remaining rival inventory under the one-set-per-compound model.
+
+PACE enumerates all current legal joint pit/tyre choices across own enabled pace
+modes. PIT fixes own committed pace and filters only on actually visible earlier
+commitments, preserving all hidden alternatives under the 2-second rule. Stable
+action-based order is independent of numerical costs. Each row has action labels,
+expected positions, total race seconds and a legal-finish feasibility flag.
+Terminal-infeasible combinations remain explicitly present with null forecasts;
+they are not silently pruned. Action menus plus Cartesian coverage validation
+detect missing rows. Values use 6 position decimals and 3 second decimals.
+No recommendation, highlighted winner, Nash result, best-response choice or
+selected response path is included. Agents retain action selection.
+
+Table bytes and entire request bytes are measured and logged. Defaults are
+12,000 table bytes and the existing 16,000 request bytes. If either limit is
+exceeded, the entire table is omitted with an explicit reason and the model
+still chooses from legal actions; only base-request/response failures invoke
+deterministic action fallback. No partial row trimming. Host logs preserve the
+computed table separately from what the requesting agent actually received.
+The SDK bridge has a bounded 65,536-byte protocol envelope ceiling; the smoke
+uses explicit 24,000 table/32,000 request limits and records actual smaller sizes.
+Any future paid-run estimate must include these larger inputs and requires new
+explicit user permission. The paid backend remains disabled.
+
+```bash
+/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_payoff_smoke
+```
+
+Evidence: [v4 schema](schemas/pi_agent_v4.json),
+[smoke report](reports/phase7_5/smoke_report.json),
+[example pace table](reports/phase7_5/example_pace_table.json),
+[example pit table](reports/phase7_5/example_pit_table.json).
+Real Pi SDK/fake-provider cases cover assisted, unassisted and tiny-table-budget
+races, legal finish, exact/fresh-controller replay, saved coverage and memory
+audits. Each case has 39 decisions over six laps and three teams. Assisted sends
+all 36 lap tables; disabled sends none; tiny budget explicitly omits all 36,
+without forcing action fallbacks. Numerical consistency, hidden-information
+canaries, future-seed independence, committed pace, complete combinations,
+request-budget fallback and terminal-infeasible rows have targeted tests.
+Zero network/API requests and $0 usage; identical fake actions do not establish
+any benefit from numerical assistance. Next is 7.6, with offline design before
+any separately approved paid model comparison.
+All 441 tests pass in `pi_agent`; see the
+[completion record](reports/phase7_5/completion.json) and
+[regression log](reports/phase7_5_regression_tests.log). Largest assisted smoke
+request is 14,246 bytes, including a 9,465-byte table, versus 4,974 maximum bytes
+without assistance. Measure actual tokens before proposing paid execution.
 
 - Send the current observation and relevant memory.
 - Parse and validate the returned action.
 - Apply a deterministic fallback for invalid or late responses.
 - Log the observation, response, explanation, and final action.
+- Add optional payoff-table assistance: compute all legal joint pit/tyre
+  combinations from the requesting team's exact own state and public rival
+  estimates. Include each car's forecast position/time and declared assumptions
+  (including Normal rival pace), not private actual opponent states or actions.
+- PACE table: separate own Conserve/Normal/Push possibilities with hypothetical
+  joint pit combinations and no current hidden commitments. PIT table: own pace
+  is committed; condition only on actual earlier commitments visible under the
+  2-second rule. Preserve all legal uncertainty-relevant combinations.
+- Supply forecasts only: no recommended action, highlighted winner, Nash
+  equilibrium, best-response selection or solved response path. Agent decides
+  whether to use the forecasts; predictions are approximate, not guaranteed.
+- Budget table serialization before authorizing live calls. Do not silently
+  expose extra private state or remove important action rows to fit context.
 
-#### 7.6 Compare with baselines
+#### 7.6 Compare with baselines — Offline matrix and live pilot complete
 
-- Race agents against fixed-plan controllers.
-- Race agents against rule-based controllers.
-- Race agents against game-theory controllers.
-- Use the completed 5.11 game-theory pit-and-pace controller as the strategic
-  baseline, with the same observations, legal actions, environment settings,
-  and matched race seeds available to AI teams.
-- Compare pit timing, compound choices, pace selections, and responses to
-  traffic and race control alongside race results, using logged payoff
-  alternatives and AI decision explanations.
-- Rotate starting positions and car characteristics.
+The free matrix completed 114 races / 1,069 shared laps: 107 six-lap integration,
+profile and fault checks, plus seven 61-lap feasibility races. It uses the
+installed Pi SDK with a fake provider, no network and $0 API charges. Short
+runs use seeds 0/1; full feasibility runs use seed 0. Mixed short lineups rotate
+all six assignments; named profiles and payoff assistance have separate controls.
+Seven lineups cover Pi/fixed/reactive, Pi/game/baseline-adaptive, Pi/game/fixed,
+all-Pi, all-baseline-adaptive, all-game and all-fixed. See the
+[offline report](reports/phase7_6/summary.md). These are pipeline checks, not AI performance evidence.
 
-#### 7.7 Evaluate reasoning and behavior
+The explicitly authorized live GPT-6-luna pilot completed 12 races × 61 laps
+(732 shared laps), seed 0, Pi/game/fixed with six grid rotations and assistance
+off/on. There were 1,476 live calls, taking 26.4 minutes. Recorded token charges
+were **$0.3193875**, reconciled against provider-reported usage with no unresolved
+reservations. Neither the user's $2 notification nor $4 stop limit was reached.
+There were 2,915,235 input and 55,728 output tokens, no cache or reasoning tokens,
+and no automatic retries. Pi received 732 unsolved payoff tables.
 
-- Measure legality, adaptation, consistency, and performance.
-- Check whether explanations match actions.
-- Identify overreaction, excessive stopping, and failure to cover rivals.
+All races passed action replay, recorded-response replay and matched-control
+checks. One malformed JSON response used a legal fallback; all other decisions
+were accepted. The full regression suite passes **455 tests**. Evidence:
+[live summary](reports/phase7_6_live/summary.md),
+[completion and reconciliation](reports/phase7_6_live/completion.json),
+[budget ledger](reports/phase7_6_live/budget.json),
+[regression log](reports/phase7_6_live_regression_tests.log).
+
+Game theory won all 12 races, fixed finished second, and Pi third. Pi's mean gap
+to the winner was 124.922 s unassisted and 81.470 s assisted. This is a one-seed
+pilot, not a general superiority claim. No profile rotation, all-Pi or other
+live lineup was included in this paid pilot; those broader live comparisons
+remain pending and require fresh permission and cost estimates.
+
+`full_race/pi_live.py` implements durable conservative cost reservations and
+usage reconciliation; uncertain costs halt further calls. Only the run-specific
+live adapter is allowed through the controller. No tools, compaction, paid
+retries, environment modifications or package installations were used. Future
+paid tasks require new explicit permission. The saved `pi_fake` controller kind
+is legacy; these live records have `metadata.backend = live`.
+
+Review early repeated stops, long Soft stints, unused optional memory and JSON
+compliance in 7.7. Fresh lap requests do not repeat the static compound models
+and race parameters supplied at START; the pilot therefore evaluates the
+current prompt/memory/controller pipeline. Audit whether those public constants
+should accompany every fresh context before stronger model comparisons.
+
+#### 7.7 Seed-0 performance and behavior analysis — Complete (free audit)
+
+Run `python -B -m full_race.agent_behavior_analysis` in the existing `pi_agent`
+environment. It reads the 12 saved live races and writes `reports/phase7_7/`.
+It blocks network connections and subprocess dispatch, makes no agent calls,
+installs nothing, and leaves the source evidence unchanged. API cost: **$0**.
+
+- **Performance:** separate Pi/game/fixed tables for assistance off/on, with
+  P1/P2/P3 and equal-grid overall averages, wins, DNF counts, gaps and elapsed
+  times. Each strategy has two starts per grid slot per condition. Do not pool
+  conditions or interpret different opponents as a common-opponent benchmark.
+- **Time accounting:** reconcile all signed lap components and initial offsets
+  to elapsed time for all 36 car starts. Report actual degradation, pit loss,
+  pace adjustment, traffic, warm-up and interaction contributions.
+- **Behavior:** record all 732 Pi lap timelines, original pit/pace explanations,
+  pit schedules, advisory plan deviations, actual tyre stints and VSC responses.
+  Each race also has a readable lap-by-lap report.
+- **Payoff review:** validate all 732 supplied tables. Compare actions only with
+  rival choices held fixed (and own possible pit choice held fixed for PACE).
+  Null/infeasible/incomplete contexts cannot establish dominance. No probabilities
+  over rival actions or Nash solutions are imposed. There are 122 accepted
+  decisions with a conditional forecast dominator and four explicit
+  forecast-favors-stopping claims contradicted by those displayed forecasts.
+- **Information and reliability:** verify all 732 pairwise PIT visibility sets
+  against the 2-second threshold, strict observation schemas, unused optional
+  memory (zero accepted updates), one malformed JSON fallback, original token
+  charges and call latency. Public static model constants are sent at START but
+  absent from fresh lap contexts; no prompt/controller fixes were made here.
+
+Main observations: game finishes first, fixed second, Pi third from every grid
+slot, in both conditions. Pi mean finishing gap is 124.922 s unassisted and
+81.470 s assisted. This does not isolate general controller strength. Pi uses
+Soft for 30–42 final-stint laps; unassisted rotation 1 switches Hard→Soft after
+only two Hard laps and finishes with 10.53228 s of final-lap degradation. Game
+pits at the lap-31 VSC for 13.2 s pit loss; fixed pits on lap 35 for 22 s.
+
+Seed 0 contains one VSC lap per race, no SC, and disabled DNF risk. Neither SC
+nor DNF adaptation can be evaluated from these races. Rotations share one
+independent environment seed; no between-seed confidence interval is reported.
+Model-response randomness and differing plans also limit causal attribution.
+
+Evidence: [summary](reports/phase7_7/summary.md),
+[machine-readable analysis](reports/phase7_7/analysis.json),
+[performance CSV](reports/phase7_7/performance.csv),
+[time decomposition](reports/phase7_7/time_components.csv),
+[lap timelines](reports/phase7_7/pi_lap_timeline.csv),
+[forecast audit](reports/phase7_7/payoff_audit.json),
+[completion](reports/phase7_7/completion.json).
+
+**Next decision remains pending:** agree on any public-model/context retention,
+plan-progress/memory and JSON-format fixes; test them offline and freeze the
+controller. Then select common-opponent comparisons, final seed count, budget
+and stop rules. This audit selects no new seed count and authorizes no paid
+validation or experiments. More seeds alone would not correct information or
+explanation problems. Keep this pilot as development evidence if the controller
+is revised. Full final-project performance conclusions remain pending new data.
+
+##### Post-audit revision — Implemented and tested offline
+
+The user authorized the context/justification changes and a rerun estimate,
+not paid execution. New `AgentConfig(informed_context=True)` uses v5 requests:
+
+- Repeat public nominal tyre equations, `wear_units/100`, degradation curves,
+  mode time/wear adjustments, fuel, warm-up, pit loss and VSC/SC overrides at
+  START/PACE/PIT. Include numerical examples derived from the engine.
+- Clarify one-stop legality and maximum-stops versus minimum-compounds. Add
+  factual own executed stop history, remaining stop budget, current nominal
+  pit loss, compound-rule status and next advisory plan window.
+- Require a four-field checkable pit justification only when pitting, capped
+  at140 characters per field and targeting100–150 combined tokens. No extra
+  API call; no forced numerical saving. Existing output limits remain in force.
+- Preserve old v1–v4 schemas/replay; do not disclose rival private state, future
+  draws, a solved fixed plan or a Nash selection.
+
+473 regression tests pass. All1,476 historical payloads upgrade within budgets;
+all732 supplied tables are retained. Two6lap SDK fake-provider smoke races and
+saved action/response replays pass with zero fallback. This proves interface
+behavior, not improved live racing performance. No installs/env writes or paid calls.
+
+[Revision report](reports/phase7_7_context_revision/summary.md),
+[completion](reports/phase7_7_context_revision/completion.json),
+[cost estimate](reports/phase7_7_context_revision/rerun_estimate.json),
+[v5 schema](schemas/pi_agent_v5.json).
+
+Same seed0 pilot rerun estimate:12 races ×61laps, max1,476calls, six
+Pi/game/fixed rotations, payoffoff/on: **$0.49–$0.71**; suggested budget$1.
+Approximate measured-usage-plus-payload-delta estimate at checked Luna rates,
+not exact tokenization. Changed decisions or memory use can change cost.
+**No paid rerun is authorized or started.** Configure a fresh run-specific
+approval/manifest/budget before live validation. Do not reuse the old closed
+pilot's dated authorization as a new spending permit. Decide final seeds later.
+
+##### Revised seed-0 live validation — Complete
+
+After explicit user approval, the v5 rerun completed12×61lap races using seed0,
+all six Pi/game/fixed grid assignments, assistanceoff/on.1,476settled calls,
+26.8minutes, **$0.528924** recorded API charges, below the approved$1hard cap.
+No unresolved reservation or paid work remains. All replay checks pass;474tests
+pass. The original pilot artifacts were preserved, and bridge code was unchanged
+during the run. No paid retries, package installs or shared-env writes.
+
+| Pi condition | Mean finish | Wins | Original mean gap | Revised mean gap |
+|---|---:|---:|---:|---:|
+| No payoff tables |3.000|0/6|124.922s|58.075s|
+| With payoff tables |2.667|1/6|81.470s|27.599s|
+
+Revised assisted Pi grid means are P1=2.000,P2=3.000,P3=3.000; unassisted means
+are3.000from every slot. Each cell contains two starts. Game/fixed statistics
+remain separate for each condition in the report, not pooled across opponents.
+
+Reliability remains important:52fallbacks (45reason-length,2pit-justification
+length and5JSON-format failures),19changing a parsable model proposal. One START
+failure selected the existing baseline fallback plan. Outcomes therefore belong
+to the Pi-plus-fallback controller. Review format handling before claiming pure
+model performance. Seed0 has no SC and DNF is disabled; no broad scenario or
+between-seed conclusion follows. No final experimental seed count is selected.
+
+[Revised live results](reports/phase7_7_context_revision_live/summary.md),
+[completion/cost audit](reports/phase7_7_context_revision_live/completion.json),
+[grid performance](reports/phase7_7_context_revision_live/performance_by_grid.csv),
+[original comparisons](reports/phase7_7_context_revision_live/original_vs_revised.csv).
+Future paid work requires a new explicit approval, budget and run ID; this run's
+authorization is closed. Earlier estimates and offline-approval flags are
+pre-run snapshots, not current live status.
+
+##### Response repair and bounded correction — Implemented offline
+
+User approved implementation only, explicitly no Pi rerun.84Python-only tests
+passed with network and subprocesses blocked; no Pi/SDK/API sessions or installs.
+
+- Opt-in `response_recovery=True` keeps legal actions when only explanations
+  are too long. Truncate reason to240characters and pit-justification fields
+  to140, preserving raw text and warnings. Other action/plan fields are untouched.
+- Recover exactly one complete top-level JSON object from prose/Markdown;
+  multiple objects, malformed outer JSON, arrays, duplicate keys and nonfinite
+  values cannot be silently guessed or repaired.
+- Missing/invalid action, plan or required justification can receive at most
+  one correction. Same stage/observation/legal actions/context/memory/history;
+  only the instruction adds bounded validation feedback. No state advances or
+  memory changes before acceptance. Failed correction uses legal fallback.
+- Never resend after transport failure/timeout or hard response/token limits.
+  Request/call limits still apply. Save both attempts and aggregate usage;
+  recorded-response replay reproduces corrections without Pi.
+- Both existing paid authorization scopes explicitly prohibit paid correction
+  calls. A fresh approved estimate, run manifest, call allowance and budget are
+  required to enable them. No paid run was started by this implementation.
+
+Read-only classification of2,952saved responses shows50of52latest-pilot fallback
+responses would be valid locally;2are ambiguous and need correction/fallback.
+This does not re-run races or change historical finishing results. Old strict
+policy remains the default for existing serialized configurations and replay.
+
+[Handling report](reports/response_recovery/summary.md),
+[completion](reports/response_recovery/completion.json),
+[case evidence](reports/response_recovery/cases.json),
+[Python-only regression log](reports/response_recovery_regression_tests.log).
+
+##### Explicit payoff-table reading — Implemented; single-race spending approval pending
+
+The user requested explicit table reading/comparison/citation and first-rotation
+validation. `payoff_guidance=True` adds these instructions only with a delivered
+table. It explains own index via `cars`, same-rival comparisons (same own pit
+choice for PACE), expected-position then time, null/infeasible rows and explicit
+justification for departures. No Nash/action recommendation is solved by code.
+
+51Python-only tests pass with network/subprocesses blocked, including pure mock
+single-race execution/replays. No Pi/SDK/API run. All122saved tables fit budgets.
+Prepared test: seed0, assisted rotation1, PiP1/gameP2/fixedP3,61laps,123primary
+calls and at most123corrections, **$0.06–$0.08estimate**, proposed **$0.15hard cap**.
+Fresh cost approval is required before `--execute`, per the user's spending rule.
+Code, prepared files and CLI flags do not grant conversational permission.
+
+[Prepared test](reports/payoff_reading_rotation1/summary.md),
+[proposal](reports/payoff_reading_rotation1/proposal.json),
+[offline verification](reports/payoff_reading_rotation1/preflight.json).
+
+##### Payoff-reading rotation1 live attempt — Incomplete, provider failure
+
+User approved the prepared$0.15cap. Run stopped after lap14 when provider failed
+the PIT response.31confirmed responses,32attempts; confirmed cost$0.0173252,
+retained uncertain-call maximum$0.008576, maximum accounted$0.0259012.
+No paid transport retry.3corrections succeeded,6format repairs; partial14lap
+replay passes. No full-race performance result exists. Generic error prevented
+recovering the exact provider cause; sanitized diagnostic logging improved only
+after stop, without another API call. Preserve reservation and partial evidence.
+
+[Partial report](reports/payoff_reading_rotation1/summary.md),
+[completion record](reports/payoff_reading_rotation1/completion.json).
 
 #### Phase 7 completion gate
 

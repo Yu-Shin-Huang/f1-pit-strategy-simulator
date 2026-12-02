@@ -1,0 +1,21 @@
+{
+  "status": "PASS_FREE_SEED0_AUDIT",
+  "regression_tests_passed": 466,
+  "focused_analysis_tests_passed": 11,
+  "source_races": 12,
+  "pi_lap_timelines": 732,
+  "readable_race_reports": 12,
+  "source_artifacts_unchanged": true,
+  "balanced_grid_starts_per_strategy_per_condition": 2,
+  "separate_conditions_and_matchups": true,
+  "reconciled_car_time_decompositions": 36,
+  "validated_payoff_tables": 732,
+  "conditional_forecast_flags": 122,
+  "explanation_conflicts": 4,
+  "validated_pit_visibility_requests": 732,
+  "api_requests": 0,
+  "api_cost_usd": 0,
+  "controller_or_prompt_changes": false,
+  "final_seed_count_selected": false,
+  "further_paid_work_authorized": false
+}

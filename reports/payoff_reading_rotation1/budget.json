@@ -1,0 +1,1352 @@
+{
+  "run_id": "payoff_reading_assisted_rotation1_seed0_2026_12_01",
+  "status": "STOPPED_UNCERTAIN",
+  "limit_usd": 0.15,
+  "notify_usd": 0.12,
+  "max_calls": 246,
+  "charged_usd": 0.031109000000000005,
+  "reserved_usd": 0.008576,
+  "notify_reached": false,
+  "calls": [
+    {
+      "id": 1,
+      "status": "SETTLED",
+      "reserved_usd": 0.008704,
+      "output_cap": 1024,
+      "usage": {
+        "input": 2398,
+        "output": 154,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 2552,
+        "cost": {
+          "input": 0.00023980000000000003,
+          "output": 7.7e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0003168,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0003168
+    },
+    {
+      "id": 2,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6537,
+        "output": 70,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6607,
+        "cost": {
+          "input": 0.0006537,
+          "output": 3.5e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006887,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0006887000000000001
+    },
+    {
+      "id": 3,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4373,
+        "output": 66,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4439,
+        "cost": {
+          "input": 0.00043730000000000006,
+          "output": 3.2999999999999996e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00047030000000000005,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0004703
+    },
+    {
+      "id": 4,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6463,
+        "output": 116,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6579,
+        "cost": {
+          "input": 0.0006463,
+          "output": 5.8e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0007043,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0007043
+    },
+    {
+      "id": 5,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4326,
+        "output": 68,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4394,
+        "cost": {
+          "input": 0.00043260000000000005,
+          "output": 3.4e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00046660000000000007,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0004666
+    },
+    {
+      "id": 6,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6484,
+        "output": 75,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6559,
+        "cost": {
+          "input": 0.0006484,
+          "output": 3.75e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006859,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0006859000000000001
+    },
+    {
+      "id": 7,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4332,
+        "output": 69,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4401,
+        "cost": {
+          "input": 0.0004332,
+          "output": 3.45e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00046770000000000004,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.00046770000000000004
+    },
+    {
+      "id": 8,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6486,
+        "output": 77,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6563,
+        "cost": {
+          "input": 0.0006486,
+          "output": 3.85e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006871000000000001,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0006871000000000001
+    },
+    {
+      "id": 9,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4331,
+        "output": 71,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4402,
+        "cost": {
+          "input": 0.00043310000000000006,
+          "output": 3.5499999999999996e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00046860000000000006,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0004686
+    },
+    {
+      "id": 10,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6340,
+        "output": 78,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6418,
+        "cost": {
+          "input": 0.000634,
+          "output": 3.9e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.000673,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.000673
+    },
+    {
+      "id": 11,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4281,
+        "output": 78,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4359,
+        "cost": {
+          "input": 0.00042810000000000005,
+          "output": 3.9e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0004671,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0004671
+    },
+    {
+      "id": 12,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6280,
+        "output": 72,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6352,
+        "cost": {
+          "input": 0.0006280000000000001,
+          "output": 3.6e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006640000000000001,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.000664
+    },
+    {
+      "id": 13,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4263,
+        "output": 67,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4330,
+        "cost": {
+          "input": 0.00042630000000000006,
+          "output": 3.35e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00045980000000000006,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0004598
+    },
+    {
+      "id": 14,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6271,
+        "output": 76,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6347,
+        "cost": {
+          "input": 0.0006271,
+          "output": 3.7999999999999995e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006651,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0006651000000000001
+    },
+    {
+      "id": 15,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4254,
+        "output": 63,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4317,
+        "cost": {
+          "input": 0.00042540000000000004,
+          "output": 3.15e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00045690000000000005,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.00045690000000000005
+    },
+    {
+      "id": 16,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6276,
+        "output": 79,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6355,
+        "cost": {
+          "input": 0.0006276000000000001,
+          "output": 3.95e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006671000000000001,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0006671
+    },
+    {
+      "id": 17,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4259,
+        "output": 70,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4329,
+        "cost": {
+          "input": 0.00042590000000000005,
+          "output": 3.5e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00046090000000000004,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.00046090000000000004
+    },
+    {
+      "id": 18,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6275,
+        "output": 69,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6344,
+        "cost": {
+          "input": 0.0006275,
+          "output": 3.45e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.000662,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.000662
+    },
+    {
+      "id": 19,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4258,
+        "output": 75,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4333,
+        "cost": {
+          "input": 0.00042580000000000005,
+          "output": 3.75e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00046330000000000004,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0004633
+    },
+    {
+      "id": 20,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6281,
+        "output": 74,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6355,
+        "cost": {
+          "input": 0.0006281,
+          "output": 3.7e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006651000000000001,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0006651000000000001
+    },
+    {
+      "id": 21,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4264,
+        "output": 145,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4409,
+        "cost": {
+          "input": 0.0004264,
+          "output": 7.25e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0004989,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0004989
+    },
+    {
+      "id": 22,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4542,
+        "output": 68,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4610,
+        "cost": {
+          "input": 0.00045420000000000004,
+          "output": 3.4e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00048820000000000005,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.00048820000000000005
+    },
+    {
+      "id": 23,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6280,
+        "output": 70,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6350,
+        "cost": {
+          "input": 0.0006280000000000001,
+          "output": 3.5e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006630000000000001,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.000663
+    },
+    {
+      "id": 24,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4263,
+        "output": 47,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4310,
+        "cost": {
+          "input": 0.00042630000000000006,
+          "output": 2.35e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00044980000000000004,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.00044980000000000004
+    },
+    {
+      "id": 25,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6273,
+        "output": 69,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6342,
+        "cost": {
+          "input": 0.0006273,
+          "output": 3.45e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006618,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0006618
+    },
+    {
+      "id": 26,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4256,
+        "output": 155,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4411,
+        "cost": {
+          "input": 0.00042560000000000005,
+          "output": 7.75e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0005031,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0005031
+    },
+    {
+      "id": 27,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4518,
+        "output": 62,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4580,
+        "cost": {
+          "input": 0.00045180000000000003,
+          "output": 3.1e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0004828,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0004828
+    },
+    {
+      "id": 28,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6281,
+        "output": 84,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6365,
+        "cost": {
+          "input": 0.0006281,
+          "output": 4.2e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006701000000000001,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0006701
+    },
+    {
+      "id": 29,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4264,
+        "output": 153,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4417,
+        "cost": {
+          "input": 0.0004264,
+          "output": 7.65e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0005029,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0005029
+    },
+    {
+      "id": 30,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4527,
+        "output": 58,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4585,
+        "cost": {
+          "input": 0.00045270000000000005,
+          "output": 2.9e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00048170000000000005,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.00048170000000000005
+    },
+    {
+      "id": 31,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6286,
+        "output": 68,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6354,
+        "cost": {
+          "input": 0.0006286000000000001,
+          "output": 3.4e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006626000000000001,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0006626000000000001
+    },
+    {
+      "id": 32,
+      "status": "UNCERTAIN_RESERVED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768
+    },
+    {
+      "id": 33,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4269,
+        "output": 60,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4329,
+        "cost": {
+          "input": 0.0004269,
+          "output": 2.9999999999999997e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0004569,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.00045690000000000005
+    },
+    {
+      "id": 34,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6280,
+        "output": 74,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6354,
+        "cost": {
+          "input": 0.0006280000000000001,
+          "output": 3.7e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006650000000000001,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.000665
+    },
+    {
+      "id": 35,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4263,
+        "output": 75,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4338,
+        "cost": {
+          "input": 0.00042630000000000006,
+          "output": 3.75e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00046380000000000005,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0004638
+    },
+    {
+      "id": 36,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6276,
+        "output": 89,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6365,
+        "cost": {
+          "input": 0.0006276000000000001,
+          "output": 4.45e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006721000000000001,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0006721
+    },
+    {
+      "id": 37,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4259,
+        "output": 64,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4323,
+        "cost": {
+          "input": 0.00042590000000000005,
+          "output": 3.2e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00045790000000000007,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0004579
+    },
+    {
+      "id": 38,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6285,
+        "output": 74,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6359,
+        "cost": {
+          "input": 0.0006285,
+          "output": 3.7e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006655000000000001,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0006655
+    },
+    {
+      "id": 39,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4268,
+        "output": 65,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4333,
+        "cost": {
+          "input": 0.0004268,
+          "output": 3.25e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0004593,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0004593
+    },
+    {
+      "id": 40,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6279,
+        "output": 69,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6348,
+        "cost": {
+          "input": 0.0006279,
+          "output": 3.45e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006624000000000001,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0006624000000000001
+    },
+    {
+      "id": 41,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4262,
+        "output": 69,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4331,
+        "cost": {
+          "input": 0.00042620000000000006,
+          "output": 3.45e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0004607000000000001,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.00046070000000000003
+    },
+    {
+      "id": 42,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6279,
+        "output": 66,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6345,
+        "cost": {
+          "input": 0.0006279,
+          "output": 3.2999999999999996e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006609000000000001,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0006609000000000001
+    },
+    {
+      "id": 43,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4262,
+        "output": 76,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4338,
+        "cost": {
+          "input": 0.00042620000000000006,
+          "output": 3.7999999999999995e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00046420000000000006,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.00046420000000000006
+    },
+    {
+      "id": 44,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4436,
+        "output": 66,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4502,
+        "cost": {
+          "input": 0.00044360000000000005,
+          "output": 3.2999999999999996e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00047660000000000004,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.00047660000000000004
+    },
+    {
+      "id": 45,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6289,
+        "output": 73,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6362,
+        "cost": {
+          "input": 0.0006289,
+          "output": 3.65e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006654,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0006654000000000001
+    },
+    {
+      "id": 46,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4272,
+        "output": 75,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4347,
+        "cost": {
+          "input": 0.00042720000000000003,
+          "output": 3.75e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0004647,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0004647
+    },
+    {
+      "id": 47,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6318,
+        "output": 76,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6394,
+        "cost": {
+          "input": 0.0006318000000000001,
+          "output": 3.7999999999999995e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006698,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0006698
+    },
+    {
+      "id": 48,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4277,
+        "output": 77,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4354,
+        "cost": {
+          "input": 0.00042770000000000004,
+          "output": 3.85e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00046620000000000006,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.00046620000000000006
+    },
+    {
+      "id": 49,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4452,
+        "output": 63,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4515,
+        "cost": {
+          "input": 0.00044520000000000003,
+          "output": 3.15e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00047670000000000004,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.00047670000000000004
+    },
+    {
+      "id": 50,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 6315,
+        "output": 72,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 6387,
+        "cost": {
+          "input": 0.0006315,
+          "output": 3.6e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0006675,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0006675
+    },
+    {
+      "id": 51,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 4274,
+        "output": 213,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 4487,
+        "cost": {
+          "input": 0.00042740000000000003,
+          "output": 0.0001065,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0005339,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0005339000000000001
+    },
+    {
+      "id": 52,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 5165,
+        "output": 66,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 5231,
+        "cost": {
+          "input": 0.0005165,
+          "output": 3.2999999999999996e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0005495000000000001,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0005495
+    },
+    {
+      "id": 53,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 3271,
+        "output": 65,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 3336,
+        "cost": {
+          "input": 0.00032710000000000004,
+          "output": 3.25e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0003596,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0003596
+    },
+    {
+      "id": 54,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 5134,
+        "output": 74,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 5208,
+        "cost": {
+          "input": 0.0005134,
+          "output": 3.7e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0005504,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0005503999999999999
+    },
+    {
+      "id": 55,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 3260,
+        "output": 67,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 3327,
+        "cost": {
+          "input": 0.000326,
+          "output": 3.35e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0003595,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0003595
+    },
+    {
+      "id": 56,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 5111,
+        "output": 72,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 5183,
+        "cost": {
+          "input": 0.0005111,
+          "output": 3.6e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0005471,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0005471
+    },
+    {
+      "id": 57,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 3268,
+        "output": 69,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 3337,
+        "cost": {
+          "input": 0.00032680000000000003,
+          "output": 3.45e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00036130000000000005,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0003613
+    },
+    {
+      "id": 58,
+      "status": "SETTLED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768,
+      "usage": {
+        "input": 5104,
+        "output": 73,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 5177,
+        "cost": {
+          "input": 0.0005104,
+          "output": 3.65e-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.0005469,
+          "totalFromProvider": false
+        }
+      },
+      "charged_usd": 0.0005469000000000001
+    },
+    {
+      "id": 59,
+      "status": "RESERVED",
+      "reserved_usd": 0.008576,
+      "output_cap": 768
+    }
+  ],
+  "pricing": {
+    "input_per_million": 0.1,
+    "output_per_million": 0.5,
+    "cache_read_per_million": 0.01,
+    "cache_write_per_million": 0.125
+  },
+  "authorization": "Single payoff-reading rotation requires fresh user approval of the presented estimate and $0.15 cap; code/CLI flags alone are not permission.",
+  "note": "Provider token charges; unresolved requests retain their entire reservation.",
+  "stop_reason": "RuntimeError: Provider did not complete; cost uncertain; error: Invalid prompt: your prompt was flagged as potentially violating our usage policy. Please try again with a different prompt: https://pla",
+  "unresolved_prior_usd": 0.008576,
+  "manual_retry_authorizations": [
+    {
+      "user_instruction": "try again",
+      "failed_call_id": 32,
+      "retained_maximum_usd": 0.008576
+    }
+  ]
+}

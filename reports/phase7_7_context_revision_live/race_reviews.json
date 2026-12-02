@@ -1,0 +1,1012 @@
+[
+  {
+    "condition": "unassisted",
+    "rotation": 1,
+    "grid": 1,
+    "starting_set": "H1",
+    "plan": {
+      "team_id": "1",
+      "tire_sequence": [
+        "H1",
+        "M1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 30,
+          "latest_lap": 40
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC if the compound change is still needed and the remaining stint is viable.",
+        "vsc": "Reassess pit timing under VSC; reduced pit loss may make an early stop worthwhile.",
+        "traffic": "Avoid extending a degrading stint in traffic if a clean, legal pit window is available."
+      }
+    },
+    "pit_stops": [
+      {
+        "lap": 27,
+        "from_set": "H1",
+        "to_set": "M1",
+        "control": "GREEN",
+        "pit_loss": 22.0,
+        "reason": "Pit now to avoid stretching heavily worn hard tyres across the remaining 35 laps; use the required medium compound.",
+        "justification": {
+          "why_now": "Lap 27 is within the planned 30\u201340 window only approximately; hard wear is already 26.3 age units.",
+          "why_this_tyre": "Medium gives a viable 34-lap final stint with lower degradation than soft.",
+          "benefit_vs_pit_loss": "Pit costs 22 seconds plus reaction and uncertain traffic; fresh medium reduces late-stint wear, but net gain is uncertain.",
+          "compound_rule_status": "Medium adds the required second distinct dry compound; one stop is sufficient."
+        },
+        "fallback": false
+      },
+      {
+        "lap": 31,
+        "from_set": "M1",
+        "to_set": "S1",
+        "control": "VSC",
+        "pit_loss": 13.2,
+        "reason": "Pit during VSC: reduced nominal loss and fresh Softs for the final 30 laps; the remaining stint is viable.",
+        "justification": {
+          "why_now": "VSC halves the pit-loss multiplier; pit now to use the neutralized window.",
+          "why_this_tyre": "Fresh Soft set is available and offers the quickest nominal pace for the final 30 laps.",
+          "benefit_vs_pit_loss": "Nominal pit loss is 13.2 seconds, plus 2 seconds reaction; net race-time benefit is uncertain.",
+          "compound_rule_status": "Hard and Medium already satisfy the two-compound rule; this additional stop is optional."
+        },
+        "fallback": false
+      }
+    ],
+    "stints": [
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 1,
+        "last_lap": 27,
+        "laps": 27,
+        "degradation_seconds": 11.031880500000002
+      },
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 28,
+        "last_lap": 31,
+        "laps": 4,
+        "degradation_seconds": 0.2812
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 32,
+        "last_lap": 61,
+        "laps": 30,
+        "degradation_seconds": 84.9550566
+      }
+    ],
+    "pace_counts": {
+      "Normal": 28,
+      "Push": 31,
+      "Conserve": 2
+    },
+    "position": 3,
+    "gap_seconds": 65.28474415808523,
+    "degradation_seconds": 96.2681371,
+    "fallbacks": 3
+  },
+  {
+    "condition": "unassisted",
+    "rotation": 2,
+    "grid": 1,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "1",
+      "tire_sequence": [
+        "M1",
+        "H1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 28,
+          "latest_lap": 40
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider stopping under SC if timing and traffic make the reduced pit loss worthwhile.",
+        "vsc": "Consider stopping under VSC when a stop is due; pit advantage is smaller than under SC.",
+        "traffic": "Avoid extending a worn stint solely to seek clean air; reassess pace and pit timing."
+      }
+    },
+    "pit_stops": [
+      {
+        "lap": 22,
+        "from_set": "M1",
+        "to_set": "H1",
+        "control": "GREEN",
+        "pit_loss": 22.0,
+        "reason": "Pit now near the planned window: medium wear is 21 age units with 40 laps remaining. Hard offers lower degradation for the long final stint; this completes the two-compound requirement with one stop.",
+        "justification": {
+          "why_now": "At 21 wear-age units, medium degradation is rising; pitting now starts the long final stint.",
+          "why_this_tyre": "Hard has substantially lower nominal degradation than Medium and lasts the remaining 40 laps.",
+          "benefit_vs_pit_loss": "Pit costs 22 seconds plus uncertain traffic; lower Hard degradation may offset this, but exact net gain is unknown.",
+          "compound_rule_status": "Hard adds the required second dry compound; one stop satisfies the rule."
+        },
+        "fallback": false
+      },
+      {
+        "lap": 31,
+        "from_set": "H1",
+        "to_set": "S1",
+        "control": "VSC",
+        "pit_loss": 13.2,
+        "reason": "Pit under VSC for the final 31 laps: the current Hard has accumulated 9.2 age units, and the reduced pit loss makes a fresh Soft preferable despite uncertain degradation and traffic.",
+        "justification": {
+          "why_now": "VSC reduces pit loss to 60% of nominal; this is the final opportunity to stop.",
+          "why_this_tyre": "Fresh Soft is the only available set and has lower nominal pace offset than Hard.",
+          "benefit_vs_pit_loss": "VSC pit loss is nominally 13.2 seconds plus 2-second reaction; net advantage is uncertain.",
+          "compound_rule_status": "Hard and Medium already satisfy the two-compound requirement; this uses the sole remaining stop."
+        },
+        "fallback": false
+      }
+    ],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 22,
+        "laps": 22,
+        "degradation_seconds": 13.043800000000005
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 23,
+        "last_lap": 31,
+        "laps": 9,
+        "degradation_seconds": 1.1118329999999998
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 32,
+        "last_lap": 61,
+        "laps": 30,
+        "degradation_seconds": 77.23601449999998
+      }
+    ],
+    "pace_counts": {
+      "Normal": 35,
+      "Push": 26
+    },
+    "position": 3,
+    "gap_seconds": 55.35658893350592,
+    "degradation_seconds": 91.3916475,
+    "fallbacks": 4
+  },
+  {
+    "condition": "unassisted",
+    "rotation": 3,
+    "grid": 2,
+    "starting_set": "H1",
+    "plan": {
+      "team_id": "2",
+      "tire_sequence": [
+        "H1",
+        "M1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 28,
+          "latest_lap": 42
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC if the stop is worthwhile and the compound rule remains achievable.",
+        "vsc": "Reassess pit timing under VSC using its reduced pit loss; avoid stopping solely for a fresh set.",
+        "traffic": "Prioritize clean running and reassess the stint or pit window if traffic materially affects pace."
+      }
+    },
+    "pit_stops": [
+      {
+        "lap": 22,
+        "from_set": "H1",
+        "to_set": "M1",
+        "control": "GREEN",
+        "pit_loss": 22.0,
+        "reason": "Pit now to switch compounds while 40 laps remain; Medium should provide a better long-stint balance than Soft. One stop completes the compound requirement.",
+        "justification": {
+          "why_now": "21-lap Hard stint; pitting now leaves 40 laps for the required compound switch.",
+          "why_this_tyre": "Medium is the sensible long-stint choice; Soft longevity is uncertain.",
+          "benefit_vs_pit_loss": "Green pit costs 22 seconds plus possible traffic; net time benefit cannot be quantified from available evidence.",
+          "compound_rule_status": "Hard used; fitting Medium satisfies the two-distinct-compound rule after one stop."
+        },
+        "fallback": false
+      },
+      {
+        "lap": 31,
+        "from_set": "M1",
+        "to_set": "S1",
+        "control": "VSC",
+        "pit_loss": 13.2,
+        "reason": "Pit under VSC: reduced loss makes the final 31-lap stint on fresh Soft preferable to retaining the worn Medium; compound rule is already satisfied.",
+        "justification": {
+          "why_now": "VSC cuts nominal pit loss to 13.2s; this is the final lap to pit before the race ends.",
+          "why_this_tyre": "Fresh Soft has no initial age and offers lower warmup and pace offset than the available alternatives; degradation is higher.",
+          "benefit_vs_pit_loss": "Fresh tyres may recover the 13.2s VSC stop cost over 31 laps, but exact net gain is uncertain.",
+          "compound_rule_status": "Satisfied: Hard and Medium already used; this is the second and final permitted stop."
+        },
+        "fallback": false
+      }
+    ],
+    "stints": [
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 1,
+        "last_lap": 22,
+        "laps": 22,
+        "degradation_seconds": 7.169659865
+      },
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 23,
+        "last_lap": 31,
+        "laps": 9,
+        "degradation_seconds": 1.7832000000000001
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 32,
+        "last_lap": 61,
+        "laps": 30,
+        "degradation_seconds": 74.9745267
+      }
+    ],
+    "pace_counts": {
+      "Normal": 35,
+      "Push": 23,
+      "Conserve": 3
+    },
+    "position": 3,
+    "gap_seconds": 56.16816858446873,
+    "degradation_seconds": 83.92738656499999,
+    "fallbacks": 2
+  },
+  {
+    "condition": "unassisted",
+    "rotation": 4,
+    "grid": 3,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "3",
+      "tire_sequence": [
+        "M1",
+        "H1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 24,
+          "latest_lap": 34
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC if the stop and remaining stint are favorable.",
+        "vsc": "Compare reduced pit loss with stint length before stopping.",
+        "traffic": "Avoid an early stop solely for traffic; reassess if sustained losses outweigh pit cost."
+      }
+    },
+    "pit_stops": [
+      {
+        "lap": 21,
+        "from_set": "M1",
+        "to_set": "H1",
+        "control": "GREEN",
+        "pit_loss": 22.0,
+        "reason": "Switching now to Hard projects an efficient final stint and satisfies the distinct-compound rule with one stop.",
+        "justification": {
+          "why_now": "At lap 21, the advised window starts at 24, but pitting now begins the long final stint; no need to delay just to use the window.",
+          "why_this_tyre": "Hard has the lowest nominal degradation and is suitable for the remaining 40 laps; its warmup cost is brief.",
+          "benefit_vs_pit_loss": "Green pit loss is 22 seconds plus uncertain traffic; lower Hard degradation may offset some cost, but the net benefit is unquantified.",
+          "compound_rule_status": "Medium has been used; switching to Hard satisfies the two-distinct-compound requirement with one stop."
+        },
+        "fallback": false
+      }
+    ],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 21,
+        "laps": 21,
+        "degradation_seconds": 12.4699224
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 22,
+        "last_lap": 61,
+        "laps": 40,
+        "degradation_seconds": 31.967612849999995
+      }
+    ],
+    "pace_counts": {
+      "Normal": 35,
+      "Push": 26
+    },
+    "position": 3,
+    "gap_seconds": 17.994319216703843,
+    "degradation_seconds": 44.43753525000001,
+    "fallbacks": 2
+  },
+  {
+    "condition": "unassisted",
+    "rotation": 5,
+    "grid": 2,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "2",
+      "tire_sequence": [
+        "M1",
+        "H1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 25,
+          "latest_lap": 40
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting if the reduced loss and fresh-tyre value outweigh the remaining stint; reassess traffic and compound rule.",
+        "vsc": "Compare discounted pit loss with lost track position and tyre value; do not stop solely because the window is open.",
+        "traffic": "Avoid extending a degraded stint in heavy traffic when a clear post-stop window is available."
+      }
+    },
+    "pit_stops": [
+      {
+        "lap": 19,
+        "from_set": "M1",
+        "to_set": "H1",
+        "control": "GREEN",
+        "pit_loss": 22.0,
+        "reason": "Pit now for a fresh Hard stint and satisfy the two-compound rule with one stop; continuing on worn Medium risks further degradation.",
+        "justification": {
+          "why_now": "Lap 19; one stop is enough, and pitting now leaves 42 laps for the fresh set.",
+          "why_this_tyre": "Hard avoids another Soft stint and has lower nominal degradation than Medium.",
+          "benefit_vs_pit_loss": "GREEN pit loss is 22 seconds plus 2-second reaction; fresh-tyre gain is uncertain and not quantified.",
+          "compound_rule_status": "Medium already used; fresh Hard satisfies the two-distinct-compound rule."
+        },
+        "fallback": false
+      },
+      {
+        "lap": 28,
+        "from_set": "H1",
+        "to_set": "S1",
+        "control": "GREEN",
+        "pit_loss": 22.0,
+        "reason": "Pit now on lap 28: 33 laps remain, and fresh Softs likely recover more pace than the 22-second green pit loss; track position is not immediately contested from behind.",
+        "justification": {
+          "why_now": "Lap 28 leaves 33 laps; delaying extends the Hard stint and reduces the useful fresh-tyre window.",
+          "why_this_tyre": "S1 is the only available set; fresh Softs offer the strongest nominal pace offset.",
+          "benefit_vs_pit_loss": "Green stop costs 22 seconds plus uncertain traffic/reaction effects; net time benefit cannot be quantified from available data.",
+          "compound_rule_status": "Hard and Medium already satisfy the two-compound requirement; this stop is optional, with one stop remaining."
+        },
+        "fallback": false
+      }
+    ],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 19,
+        "laps": 19,
+        "degradation_seconds": 9.286152479999998
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 20,
+        "last_lap": 28,
+        "laps": 9,
+        "degradation_seconds": 0.9714000000000002
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 29,
+        "last_lap": 61,
+        "laps": 33,
+        "degradation_seconds": 95.42975000000001
+      }
+    ],
+    "pace_counts": {
+      "Normal": 31,
+      "Conserve": 4,
+      "Push": 26
+    },
+    "position": 3,
+    "gap_seconds": 79.41318730358216,
+    "degradation_seconds": 105.68730248,
+    "fallbacks": 1
+  },
+  {
+    "condition": "unassisted",
+    "rotation": 6,
+    "grid": 3,
+    "starting_set": "H1",
+    "plan": {
+      "team_id": "3",
+      "tire_sequence": [
+        "H1",
+        "S1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 28,
+          "latest_lap": 40
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC if the compound change and remaining stint are worthwhile; account for queue uncertainty.",
+        "vsc": "Reassess the reduced pit loss against stint needs; do not stop solely because the VSC is available.",
+        "traffic": "Avoid extending a degraded stint just to wait for clean air; reassess pace and position."
+      }
+    },
+    "pit_stops": [
+      {
+        "lap": 23,
+        "from_set": "H1",
+        "to_set": "M1",
+        "control": "GREEN",
+        "pit_loss": 22.0,
+        "reason": "Pit now to begin the required second-compound stint with 38 laps remaining. Medium offers a more durable stint than Soft; rivals remain out, but the nominal 22-second green pit loss makes timing uncertain.",
+        "justification": {
+          "why_now": "With 38 laps left, starting the required second compound now avoids extending the worn Hard stint.",
+          "why_this_tyre": "Medium's lower degradation than Soft is better suited to a long remaining stint.",
+          "benefit_vs_pit_loss": "Green pit loss is nominally 22 seconds plus uncertain traffic; future pace and rival strategies are unknown.",
+          "compound_rule_status": "Hard used; Medium will satisfy the two-distinct-dry-compound requirement after the stop."
+        },
+        "fallback": false
+      },
+      {
+        "lap": 29,
+        "from_set": "M1",
+        "to_set": "S1",
+        "control": "GREEN",
+        "pit_loss": 22.0,
+        "reason": "Pit for a fresh Soft stint over the remaining 33 laps; degradation and traffic make net benefit uncertain.",
+        "justification": {
+          "why_now": "Lap 29 begins the planned window; 33 laps remain, so delaying adds wear to the Medium stint.",
+          "why_this_tyre": "Soft is the only available set and supplies a fresh final stint; its faster pace offsets higher degradation initially.",
+          "benefit_vs_pit_loss": "Green pit loss is 22 seconds plus 2-second reaction time and uncertain traffic; expected net gain cannot be quantified from observations.",
+          "compound_rule_status": "Already satisfied with Hard and Medium; this stop is optional, not required."
+        },
+        "fallback": false
+      }
+    ],
+    "stints": [
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 1,
+        "last_lap": 23,
+        "laps": 23,
+        "degradation_seconds": 8.54201599
+      },
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 24,
+        "last_lap": 29,
+        "laps": 6,
+        "degradation_seconds": 0.904088
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 30,
+        "last_lap": 61,
+        "laps": 32,
+        "degradation_seconds": 83.64005000000002
+      }
+    ],
+    "pace_counts": {
+      "Push": 26,
+      "Normal": 29,
+      "Conserve": 6
+    },
+    "position": 3,
+    "gap_seconds": 74.23405864641518,
+    "degradation_seconds": 93.08615399,
+    "fallbacks": 6
+  },
+  {
+    "condition": "assisted",
+    "rotation": 1,
+    "grid": 1,
+    "starting_set": "H1",
+    "plan": {
+      "team_id": "1",
+      "tire_sequence": [
+        "H1",
+        "M1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 30,
+          "latest_lap": 40
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC if the stop remains useful and the second compound rule can be met.",
+        "vsc": "Consider pitting under VSC when timing and traffic make the reduced pit loss advantageous.",
+        "traffic": "Avoid extending a stint solely to protect clean-air pace; reassess pace and wear against nearby traffic."
+      }
+    },
+    "pit_stops": [
+      {
+        "lap": 31,
+        "from_set": "H1",
+        "to_set": "M1",
+        "control": "VSC",
+        "pit_loss": 13.2,
+        "reason": "Pit under VSC now: reduced pit loss and medium offers a plausible balance for 30 remaining laps. Forecasts favor this over staying, but are approximate.",
+        "justification": {
+          "why_now": "VSC cuts nominal pit loss from 22s to 13.2s; no visible pit traffic.",
+          "why_this_tyre": "Medium has lower degradation than Soft and is suitable for the remaining 30 laps, subject to uncertainty.",
+          "benefit_vs_pit_loss": "Approximate forecast favors Medium over staying by 7.879s; outcomes and future interactions remain uncertain.",
+          "compound_rule_status": "Hard already used; fitting Medium satisfies the two-distinct-compound requirement with one stop."
+        },
+        "fallback": false
+      }
+    ],
+    "stints": [
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 1,
+        "last_lap": 31,
+        "laps": 31,
+        "degradation_seconds": 17.3347585
+      },
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 32,
+        "last_lap": 61,
+        "laps": 30,
+        "degradation_seconds": 25.694224000000006
+      }
+    ],
+    "pace_counts": {
+      "Push": 23,
+      "Normal": 33,
+      "Conserve": 5
+    },
+    "position": 1,
+    "gap_seconds": 0.0,
+    "degradation_seconds": 43.028982499999984,
+    "fallbacks": 6
+  },
+  {
+    "condition": "assisted",
+    "rotation": 2,
+    "grid": 1,
+    "starting_set": "H1",
+    "plan": {
+      "team_id": "1",
+      "tire_sequence": [
+        "H1",
+        "M1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 35,
+          "latest_lap": 35
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Re-evaluate legal pit opportunities under Safety Car.",
+        "vsc": "Compare reduced pit loss against tyre life and position.",
+        "traffic": "Consider observed traffic and tyre condition; revise if useful."
+      }
+    },
+    "pit_stops": [
+      {
+        "lap": 30,
+        "from_set": "H1",
+        "to_set": "M1",
+        "control": "GREEN",
+        "pit_loss": 22.0,
+        "reason": "Pit now for the required compound change, then run the remaining 31 laps on Medium. Staying out leaves no later advisory opportunity; Soft is faster on fresh tyres but has much higher degradation.",
+        "justification": {
+          "why_now": "Lap 30 starts a 31-lap final stint; the only advisory window is lap 35, so pit now rather than risk missing the compound change.",
+          "why_this_tyre": "Medium has lower degradation than Soft and is the more durable choice for 31 laps; set M1 is available.",
+          "benefit_vs_pit_loss": "Green pit loss is 22 seconds plus possible traffic; forecast favors staying now by 9.0 seconds, so net benefit is uncertain.",
+          "compound_rule_status": "Hard used so far; fitting Medium satisfies the two-distinct-compound rule with one stop."
+        },
+        "fallback": false
+      },
+      {
+        "lap": 38,
+        "from_set": "M1",
+        "to_set": "S1",
+        "control": "GREEN",
+        "pit_loss": 22.0,
+        "reason": "A fresh Soft set for the final 23 laps should recover enough pace to justify the 22-second nominal pit loss; traffic adds uncertainty. One stop is used and the two-compound requirement is already satisfied.",
+        "justification": {
+          "why_now": "With 24 laps including this one remaining, pitting now gives the fresh set 23 laps; delaying reduces its benefit.",
+          "why_this_tyre": "Soft is the only available set and has lower nominal degradation than Medium.",
+          "benefit_vs_pit_loss": "Nominal pit loss is 22 seconds, plus uncertain traffic; exact net gain is unknown, but Soft pace and fresh wear may offset it.",
+          "compound_rule_status": "Already satisfied with Hard and Medium; this would be the second and final stop."
+        },
+        "fallback": false
+      }
+    ],
+    "stints": [
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 1,
+        "last_lap": 30,
+        "laps": 30,
+        "degradation_seconds": 15.049154499999998
+      },
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 31,
+        "last_lap": 38,
+        "laps": 8,
+        "degradation_seconds": 1.141988
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 39,
+        "last_lap": 61,
+        "laps": 23,
+        "degradation_seconds": 38.78496
+      }
+    ],
+    "pace_counts": {
+      "Normal": 30,
+      "Push": 26,
+      "Conserve": 5
+    },
+    "position": 3,
+    "gap_seconds": 34.79744199704601,
+    "degradation_seconds": 54.97610250000001,
+    "fallbacks": 6
+  },
+  {
+    "condition": "assisted",
+    "rotation": 3,
+    "grid": 2,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "2",
+      "tire_sequence": [
+        "M1",
+        "H1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 30,
+          "latest_lap": 40
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC if the stint and compound rule favor it; neutralization reduces pit loss.",
+        "vsc": "Reassess pit timing under VSC, accounting for reduced pit loss and controlled wear.",
+        "traffic": "Avoid extending a degrading stint solely to seek clean air; reassess expected position."
+      }
+    },
+    "pit_stops": [
+      {
+        "lap": 25,
+        "from_set": "M1",
+        "to_set": "H1",
+        "control": "GREEN",
+        "pit_loss": 22.0,
+        "reason": "Take the conservative long-run compound now; prioritize maintaining position, though forecasted position benefits are uncertain.",
+        "justification": {
+          "why_now": "Lap 25 is early versus the advisory window, but the worn Medium has 2,631 wear units and degradation is accelerating.",
+          "why_this_tyre": "Hard has the lowest degradation coefficients and can cover the remaining 36 laps nominally; sampled pace and wear remain uncertain.",
+          "benefit_vs_pit_loss": "Pit costs 22 seconds in green conditions, with a 30% chance of 0.8 seconds traffic delay; net benefit versus staying is uncertain.",
+          "compound_rule_status": "This stop changes from Medium to Hard, satisfying the two-distinct-compound rule; no second stop is required."
+        },
+        "fallback": false
+      },
+      {
+        "lap": 31,
+        "from_set": "H1",
+        "to_set": "S1",
+        "control": "VSC",
+        "pit_loss": 13.2,
+        "reason": "Pit under VSC: reduced pit loss makes the remaining 30-lap stint on fresh Softs preferable to staying on worn Hards; forecasts favor pitting.",
+        "justification": {
+          "why_now": "VSC reduces pit-loss multiplier to 0.6; this is the available opportunity with 30 laps remaining.",
+          "why_this_tyre": "S1 is fresh Soft; it offers stronger nominal pace but higher degradation over the 30-lap stint.",
+          "benefit_vs_pit_loss": "VSC pit loss is nominally 13.2s, plus reaction time; forecasts favor pitting, but exact net saving is uncertain.",
+          "compound_rule_status": "Hard and Medium already used, so the two-compound requirement is satisfied; this uses the final stop."
+        },
+        "fallback": false
+      }
+    ],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 25,
+        "laps": 25,
+        "degradation_seconds": 19.21826672
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 26,
+        "last_lap": 31,
+        "laps": 6,
+        "degradation_seconds": 0.39425
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 32,
+        "last_lap": 61,
+        "laps": 30,
+        "degradation_seconds": 70.32660000000001
+      }
+    ],
+    "pace_counts": {
+      "Normal": 31,
+      "Push": 23,
+      "Conserve": 7
+    },
+    "position": 3,
+    "gap_seconds": 55.04764013825388,
+    "degradation_seconds": 89.93911671999999,
+    "fallbacks": 0
+  },
+  {
+    "condition": "assisted",
+    "rotation": 4,
+    "grid": 3,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "3",
+      "tire_sequence": [
+        "M1",
+        "H1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 25,
+          "latest_lap": 35
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC if the stop is strategically useful; preserve the compound requirement.",
+        "vsc": "Consider pitting under VSC if timing and remaining stint make the reduced pit loss worthwhile.",
+        "traffic": "Avoid sacrificing substantial time in traffic; reassess stint length and pit timing using observed gaps."
+      }
+    },
+    "pit_stops": [
+      {
+        "lap": 24,
+        "from_set": "M1",
+        "to_set": "H1",
+        "control": "GREEN",
+        "pit_loss": 22.0,
+        "reason": "Pit now for the required compound change; hard is the best fit for the 37 remaining laps, avoiding another stop if its stint holds.",
+        "justification": {
+          "why_now": "Lap 24 is within the advisory window; pitting now starts the new tyre next lap and leaves 37 laps.",
+          "why_this_tyre": "Hard has the lowest nominal degradation; soft is costly over a long stint.",
+          "benefit_vs_pit_loss": "Green pit loss is 22 seconds plus possible traffic and reaction costs; net gain versus staying is uncertain.",
+          "compound_rule_status": "Hard adds a second distinct compound, satisfying the minimum; no further stop is required."
+        },
+        "fallback": false
+      },
+      {
+        "lap": 35,
+        "from_set": "H1",
+        "to_set": "S1",
+        "control": "GREEN",
+        "pit_loss": 22.0,
+        "reason": "Pit now for a fresh Soft stint over the final 26 laps. The nominal forecast favors pitting over staying by 23.4 seconds in race time, though it predicts the same finishing position; actual traffic and pace remain uncertain.",
+        "justification": {
+          "why_now": "With 26 laps left, a fresh set can offset the 22-second nominal pit loss; the forecast favors pitting in race time.",
+          "why_this_tyre": "S1 is the only remaining set and fresh Soft offers the best nominal pace for this stint.",
+          "benefit_vs_pit_loss": "Advisory forecast estimates 23.414 seconds faster than staying; outcomes are uncertain and position remains 3rd.",
+          "compound_rule_status": "Hard and Medium already satisfy the two-compound requirement; this is an optional second stop."
+        },
+        "fallback": false
+      }
+    ],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 24,
+        "laps": 24,
+        "degradation_seconds": 17.01084976
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 25,
+        "last_lap": 35,
+        "laps": 11,
+        "degradation_seconds": 1.7076685
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "first_lap": 36,
+        "last_lap": 61,
+        "laps": 26,
+        "degradation_seconds": 52.52324000000001
+      }
+    ],
+    "pace_counts": {
+      "Normal": 32,
+      "Push": 24,
+      "Conserve": 5
+    },
+    "position": 3,
+    "gap_seconds": 52.41719481129985,
+    "degradation_seconds": 71.24175826000003,
+    "fallbacks": 7
+  },
+  {
+    "condition": "assisted",
+    "rotation": 5,
+    "grid": 2,
+    "starting_set": "H1",
+    "plan": {
+      "team_id": "2",
+      "tire_sequence": [
+        "H1",
+        "M1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 30,
+          "latest_lap": 40
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC if the available set and stint length make the reduced loss worthwhile.",
+        "vsc": "Compare reduced pit loss against tyre condition and remaining stint before committing.",
+        "traffic": "Reassess pace and pit timing if traffic materially changes degradation or expected position."
+      }
+    },
+    "pit_stops": [
+      {
+        "lap": 29,
+        "from_set": "H1",
+        "to_set": "M1",
+        "control": "GREEN",
+        "pit_loss": 22.0,
+        "reason": "Pit now for fresh medium and meet the compound rule; nominal pit loss is substantial, but extending the worn hard risks further degradation.",
+        "justification": {
+          "why_now": "Lap 29 is within the advisory window; 33 laps remain and hard wear is 3146 units.",
+          "why_this_tyre": "Medium provides a viable remaining stint with lower degradation than soft; set M1 is fresh.",
+          "benefit_vs_pit_loss": "Pit costs 22 seconds plus uncertain traffic risk; fresh medium may reduce wear losses, but net saving is uncertain.",
+          "compound_rule_status": "Hard used; changing to medium satisfies the two-compound requirement. One stop completed."
+        },
+        "fallback": false
+      }
+    ],
+    "stints": [
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 1,
+        "last_lap": 29,
+        "laps": 29,
+        "degradation_seconds": 14.258305155
+      },
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 30,
+        "last_lap": 61,
+        "laps": 32,
+        "degradation_seconds": 30.3981328
+      }
+    ],
+    "pace_counts": {
+      "Normal": 32,
+      "Push": 22,
+      "Conserve": 7
+    },
+    "position": 3,
+    "gap_seconds": 9.611844682698575,
+    "degradation_seconds": 44.65643795500001,
+    "fallbacks": 4
+  },
+  {
+    "condition": "assisted",
+    "rotation": 6,
+    "grid": 3,
+    "starting_set": "M1",
+    "plan": {
+      "team_id": "3",
+      "tire_sequence": [
+        "M1",
+        "H1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 24,
+          "latest_lap": 38
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC if the stop remains useful and the compound requirement can be met.",
+        "vsc": "Reassess the reduced pit cost against remaining stint length and compound rule.",
+        "traffic": "Avoid extending a degraded stint solely to wait for a clearer gap; reassess pit timing."
+      }
+    },
+    "pit_stops": [
+      {
+        "lap": 20,
+        "from_set": "M1",
+        "to_set": "H1",
+        "control": "GREEN",
+        "pit_loss": 22.0,
+        "reason": "Pit now for a fresh Hard stint: 42 laps remain, and this uses the required second compound. Hard is the more suitable durable choice; current position is close, so avoid extending worn Mediums.",
+        "justification": {
+          "why_now": "42 laps remain; pitting now starts the fresh stint and avoids extending the current worn Mediums.",
+          "why_this_tyre": "Fresh Hard is the available durable compound for the long remaining distance.",
+          "benefit_vs_pit_loss": "Green pit loss is 22 seconds plus uncertain traffic; future pace benefit cannot be quantified reliably.",
+          "compound_rule_status": "Medium already used; Hard satisfies the two-distinct-compound requirement after the stop."
+        },
+        "fallback": false
+      }
+    ],
+    "stints": [
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "first_lap": 1,
+        "last_lap": 20,
+        "laps": 20,
+        "degradation_seconds": 11.357396320000001
+      },
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "first_lap": 21,
+        "last_lap": 61,
+        "laps": 41,
+        "degradation_seconds": 31.655078860000003
+      }
+    ],
+    "pace_counts": {
+      "Normal": 36,
+      "Push": 23,
+      "Conserve": 2
+    },
+    "position": 3,
+    "gap_seconds": 13.722033523655227,
+    "degradation_seconds": 43.01247518000001,
+    "fallbacks": 11
+  }
+]

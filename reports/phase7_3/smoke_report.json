@@ -1,0 +1,35 @@
+{
+  "status": "PASS_OFFLINE_PRE_RACE_PLANNING",
+  "protocol": "pi-agent-v2",
+  "cases": [
+    {
+      "case": "valid",
+      "laps": 6,
+      "teams": 3,
+      "decisions": 39,
+      "fallbacks": 0,
+      "private_plans_valid": true,
+      "legal_finish": true,
+      "exact_action_replay": true,
+      "fresh_controller_replay": true
+    },
+    {
+      "case": "invalid_plan",
+      "laps": 6,
+      "teams": 3,
+      "decisions": 39,
+      "fallbacks": 1,
+      "private_plans_valid": true,
+      "legal_finish": true,
+      "exact_action_replay": true,
+      "fresh_controller_replay": true
+    }
+  ],
+  "sdk_provider": "fake",
+  "api_requests": 0,
+  "network_attempts": 0,
+  "api_cost_usd": 0,
+  "plan_is_advisory": true,
+  "personalities_are_fictional": true,
+  "note": "No live-model strategic/personality performance claim; memory updates/payoff assistance remain later phases."
+}

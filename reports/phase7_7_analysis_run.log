@@ -1,0 +1,12 @@
+{
+  "status": "PASS_SEED0_DESCRIPTIVE_AUDIT",
+  "races": 12,
+  "independent_seed_groups": 1,
+  "api_requests_during_analysis": 0,
+  "payoff_diagnostics": {
+    "decisions_with_table": 732,
+    "flags": 122,
+    "explanation_conflicts": 4,
+    "note": "Conditional robust dominance under rounded approximate forecasts, not Nash, policy optimality or hindsight proof."
+  }
+}

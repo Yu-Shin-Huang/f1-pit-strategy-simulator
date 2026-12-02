@@ -1,0 +1,43 @@
+{
+  "status": "PASS_OFFLINE_PRIVATE_MEMORY",
+  "protocol": "pi-agent-v3",
+  "cases": [
+    {
+      "case": "valid",
+      "laps": 6,
+      "teams": 3,
+      "decisions": 39,
+      "fallback_decisions": 0,
+      "rejected_memory_updates": 0,
+      "accepted_memory_updates": 39,
+      "maximum_memory_bytes": 205,
+      "legal_finish": true,
+      "exact_action_replay": true,
+      "fresh_controller_replay": true,
+      "reloaded_memory_transition_audit": true
+    },
+    {
+      "case": "faults",
+      "laps": 6,
+      "teams": 3,
+      "decisions": 39,
+      "fallback_decisions": 3,
+      "rejected_memory_updates": 2,
+      "accepted_memory_updates": 34,
+      "maximum_memory_bytes": 205,
+      "legal_finish": true,
+      "exact_action_replay": true,
+      "fresh_controller_replay": true,
+      "reloaded_memory_transition_audit": true
+    }
+  ],
+  "memory_limit_bytes": 1536,
+  "recent_action_limit": 2,
+  "replacement_updates": true,
+  "sdk_provider": "fake",
+  "network_attempts": 0,
+  "api_requests": 0,
+  "api_cost_usd": 0,
+  "paid_backend_enabled": false,
+  "note": "No live-model memory quality claim; payoff assistance remains Phase 7.5."
+}

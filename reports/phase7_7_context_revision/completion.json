@@ -1,0 +1,36 @@
+{
+  "status": "PASS_OFFLINE_V5",
+  "api_calls": 0,
+  "api_cost_usd": 0,
+  "smoke": [
+    {
+      "assisted": false,
+      "races": 1,
+      "laps": 6,
+      "decisions": 13,
+      "fallbacks": 0,
+      "validated_pit_justifications": 1,
+      "action_replay": true,
+      "response_replay": true
+    },
+    {
+      "assisted": true,
+      "races": 1,
+      "laps": 6,
+      "decisions": 13,
+      "fallbacks": 0,
+      "validated_pit_justifications": 1,
+      "action_replay": true,
+      "response_replay": true
+    }
+  ],
+  "historical_payloads_validated": 1476,
+  "live_rerun_approved": false,
+  "estimate": [
+    0.49031880000000017,
+    0.7075221000000002
+  ],
+  "regression_tests_passed": 473,
+  "regression_log": "reports/phase7_7_context_revision_regression_tests.log",
+  "original_live_source_unchanged": true
+}

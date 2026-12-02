@@ -1,0 +1,44 @@
+{
+  "status": "USER_APPROVED_EXECUTION",
+  "run_id": "payoff_reading_assisted_rotation1_seed0_2026_12_01",
+  "model": "gpt-6-luna",
+  "policy": "matched-payoff-reading-v1",
+  "seeds": [
+    0
+  ],
+  "races": 1,
+  "laps": 61,
+  "rotation": 1,
+  "grid": [
+    "pi",
+    "game",
+    "fixed"
+  ],
+  "assistance": true,
+  "primary_decisions": 123,
+  "max_api_calls": 246,
+  "correction_limit_per_decision": 1,
+  "hard_ceiling_usd": 0.15,
+  "notify_usd": 0.12,
+  "previous_matching_race_cost_usd": 0.055683200000000016,
+  "estimated_cost_usd_range": [
+    0.059349,
+    0.072166
+  ],
+  "forecast_tables_retained": 122,
+  "added_historical_payload_bytes": 146648,
+  "pricing": {
+    "input_per_million": 0.1,
+    "output_per_million": 0.5
+  },
+  "pricing_source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+  "method": "Measured matching-race cost + marginal serialized bytes/4 to /2 + longer-output/two-correction allowance. Not exact tokenization.",
+  "caveats": [
+    "Changed decisions, table sizes and correction frequency can change cost; dollar cap can stop an incomplete race.",
+    "Environment seed matches, but model responses are not seeded; response-recovery policy also differs from the prior pilot."
+  ],
+  "source_sha256": "e5a162105a8841780c252e10b1e9962af4c777ebd0e8474e1d2d77693d2ba6b7",
+  "approval_required": true,
+  "paid_calls_executed": 0,
+  "bridge_sha256": "152a0242c9890534aa803bf91d8b09f3133c1e5ac560b1cc3c36a42a37cbd455"
+}

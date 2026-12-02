@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "races": 12,
+  "laps_per_race": 6,
+  "network_requests": 0,
+  "actual_api_cost_usd": 0,
+  "note": "Fake provider; ledger charged synthetic usage solely to test the live runner."
+}

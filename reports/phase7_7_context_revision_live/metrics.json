@@ -1,0 +1,874 @@
+[
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 1,
+    "controller": "pi",
+    "grid": 1,
+    "position": 3,
+    "win": false,
+    "retired": false,
+    "total_time": 6644.818462537868,
+    "gap": 65.28474415808523,
+    "decisions": 123,
+    "fallbacks": 3,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      27,
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 2,
+      "Normal": 28,
+      "Push": 31
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 1,
+    "controller": "game",
+    "grid": 2,
+    "position": 1,
+    "win": true,
+    "retired": false,
+    "total_time": 6579.533718379783,
+    "gap": 0.0,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 16,
+      "Normal": 27,
+      "Push": 18
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 1,
+    "controller": "fixed",
+    "grid": 3,
+    "position": 2,
+    "win": false,
+    "retired": false,
+    "total_time": 6591.386741281191,
+    "gap": 11.853022901407712,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      35
+    ],
+    "pace_counts": {
+      "Conserve": 10,
+      "Normal": 27,
+      "Push": 24
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 2,
+    "controller": "pi",
+    "grid": 1,
+    "position": 3,
+    "win": false,
+    "retired": false,
+    "total_time": 6634.296919491077,
+    "gap": 55.35658893350592,
+    "decisions": 123,
+    "fallbacks": 4,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      22,
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 0,
+      "Normal": 35,
+      "Push": 26
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 2,
+    "controller": "fixed",
+    "grid": 2,
+    "position": 2,
+    "win": false,
+    "retired": false,
+    "total_time": 6589.48196959277,
+    "gap": 10.541639035199296,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      35
+    ],
+    "pace_counts": {
+      "Conserve": 10,
+      "Normal": 27,
+      "Push": 24
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 2,
+    "controller": "game",
+    "grid": 3,
+    "position": 1,
+    "win": true,
+    "retired": false,
+    "total_time": 6578.940330557571,
+    "gap": 0.0,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 13,
+      "Normal": 29,
+      "Push": 19
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 3,
+    "controller": "game",
+    "grid": 1,
+    "position": 1,
+    "win": true,
+    "retired": false,
+    "total_time": 6577.421582,
+    "gap": 0.0,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 13,
+      "Normal": 27,
+      "Push": 21
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 3,
+    "controller": "pi",
+    "grid": 2,
+    "position": 3,
+    "win": false,
+    "retired": false,
+    "total_time": 6633.589750584469,
+    "gap": 56.16816858446873,
+    "decisions": 123,
+    "fallbacks": 2,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      22,
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 3,
+      "Normal": 35,
+      "Push": 23
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 3,
+    "controller": "fixed",
+    "grid": 3,
+    "position": 2,
+    "win": false,
+    "retired": false,
+    "total_time": 6590.198779935046,
+    "gap": 12.777197935046388,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      35
+    ],
+    "pace_counts": {
+      "Conserve": 10,
+      "Normal": 27,
+      "Push": 24
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 4,
+    "controller": "game",
+    "grid": 1,
+    "position": 1,
+    "win": true,
+    "retired": false,
+    "total_time": 6577.421582,
+    "gap": 0.0,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 13,
+      "Normal": 27,
+      "Push": 21
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 4,
+    "controller": "fixed",
+    "grid": 2,
+    "position": 2,
+    "win": false,
+    "retired": false,
+    "total_time": 6589.890747919298,
+    "gap": 12.469165919297666,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      35
+    ],
+    "pace_counts": {
+      "Conserve": 10,
+      "Normal": 27,
+      "Push": 24
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 4,
+    "controller": "pi",
+    "grid": 3,
+    "position": 3,
+    "win": false,
+    "retired": false,
+    "total_time": 6595.415901216704,
+    "gap": 17.994319216703843,
+    "decisions": 123,
+    "fallbacks": 2,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      21
+    ],
+    "pace_counts": {
+      "Conserve": 0,
+      "Normal": 35,
+      "Push": 26
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 5,
+    "controller": "fixed",
+    "grid": 1,
+    "position": 2,
+    "win": false,
+    "retired": false,
+    "total_time": 6589.953185070741,
+    "gap": 10.545215782325613,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      35
+    ],
+    "pace_counts": {
+      "Conserve": 10,
+      "Normal": 27,
+      "Push": 24
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 5,
+    "controller": "pi",
+    "grid": 2,
+    "position": 3,
+    "win": false,
+    "retired": false,
+    "total_time": 6658.821156591997,
+    "gap": 79.41318730358216,
+    "decisions": 123,
+    "fallbacks": 1,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      19,
+      28
+    ],
+    "pace_counts": {
+      "Conserve": 4,
+      "Normal": 31,
+      "Push": 26
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 5,
+    "controller": "game",
+    "grid": 3,
+    "position": 1,
+    "win": true,
+    "retired": false,
+    "total_time": 6579.407969288415,
+    "gap": 0.0,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 16,
+      "Normal": 23,
+      "Push": 22
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 6,
+    "controller": "fixed",
+    "grid": 1,
+    "position": 2,
+    "win": false,
+    "retired": false,
+    "total_time": 6586.1815245,
+    "gap": 6.2919409921669285,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      35
+    ],
+    "pace_counts": {
+      "Conserve": 10,
+      "Normal": 27,
+      "Push": 24
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 6,
+    "controller": "game",
+    "grid": 2,
+    "position": 1,
+    "win": true,
+    "retired": false,
+    "total_time": 6579.889583507833,
+    "gap": 0.0,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 17,
+      "Normal": 25,
+      "Push": 19
+    }
+  },
+  {
+    "group": "unassisted",
+    "seed": 0,
+    "rotation": 6,
+    "controller": "pi",
+    "grid": 3,
+    "position": 3,
+    "win": false,
+    "retired": false,
+    "total_time": 6654.123642154248,
+    "gap": 74.23405864641518,
+    "decisions": 123,
+    "fallbacks": 6,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      23,
+      29
+    ],
+    "pace_counts": {
+      "Conserve": 6,
+      "Normal": 29,
+      "Push": 26
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 1,
+    "controller": "pi",
+    "grid": 1,
+    "position": 1,
+    "win": true,
+    "retired": false,
+    "total_time": 6578.785118499999,
+    "gap": 0.0,
+    "decisions": 123,
+    "fallbacks": 6,
+    "payoff_tables_sent": 122,
+    "memory_rejections": 0,
+    "pit_laps": [
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 5,
+      "Normal": 33,
+      "Push": 23
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 1,
+    "controller": "game",
+    "grid": 2,
+    "position": 2,
+    "win": false,
+    "retired": false,
+    "total_time": 6580.070803539078,
+    "gap": 1.2856850390789987,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 16,
+      "Normal": 27,
+      "Push": 18
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 1,
+    "controller": "fixed",
+    "grid": 3,
+    "position": 3,
+    "win": false,
+    "retired": false,
+    "total_time": 6589.205667235225,
+    "gap": 10.420548735225566,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      35
+    ],
+    "pace_counts": {
+      "Conserve": 10,
+      "Normal": 27,
+      "Push": 24
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 2,
+    "controller": "pi",
+    "grid": 1,
+    "position": 3,
+    "win": false,
+    "retired": false,
+    "total_time": 6616.026102499998,
+    "gap": 34.79744199704601,
+    "decisions": 123,
+    "fallbacks": 6,
+    "payoff_tables_sent": 122,
+    "memory_rejections": 0,
+    "pit_laps": [
+      30,
+      38
+    ],
+    "pace_counts": {
+      "Conserve": 5,
+      "Normal": 30,
+      "Push": 26
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 2,
+    "controller": "fixed",
+    "grid": 2,
+    "position": 2,
+    "win": false,
+    "retired": false,
+    "total_time": 6587.436887394283,
+    "gap": 6.2082268913309235,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      35
+    ],
+    "pace_counts": {
+      "Conserve": 10,
+      "Normal": 27,
+      "Push": 24
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 2,
+    "controller": "game",
+    "grid": 3,
+    "position": 1,
+    "win": true,
+    "retired": false,
+    "total_time": 6581.228660502952,
+    "gap": 0.0,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 19,
+      "Normal": 24,
+      "Push": 18
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 3,
+    "controller": "game",
+    "grid": 1,
+    "position": 1,
+    "win": true,
+    "retired": false,
+    "total_time": 6580.9773288549995,
+    "gap": 0.0,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 16,
+      "Normal": 27,
+      "Push": 18
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 3,
+    "controller": "pi",
+    "grid": 2,
+    "position": 3,
+    "win": false,
+    "retired": false,
+    "total_time": 6636.024968993253,
+    "gap": 55.04764013825388,
+    "decisions": 123,
+    "fallbacks": 0,
+    "payoff_tables_sent": 122,
+    "memory_rejections": 0,
+    "pit_laps": [
+      25,
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 7,
+      "Normal": 31,
+      "Push": 23
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 3,
+    "controller": "fixed",
+    "grid": 3,
+    "position": 2,
+    "win": false,
+    "retired": false,
+    "total_time": 6590.68057873695,
+    "gap": 9.703249881950796,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      35
+    ],
+    "pace_counts": {
+      "Conserve": 10,
+      "Normal": 27,
+      "Push": 24
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 4,
+    "controller": "game",
+    "grid": 1,
+    "position": 1,
+    "win": true,
+    "retired": false,
+    "total_time": 6577.421582,
+    "gap": 0.0,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 13,
+      "Normal": 27,
+      "Push": 21
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 4,
+    "controller": "fixed",
+    "grid": 2,
+    "position": 2,
+    "win": false,
+    "retired": false,
+    "total_time": 6589.905514868977,
+    "gap": 12.483932868976808,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      35
+    ],
+    "pace_counts": {
+      "Conserve": 10,
+      "Normal": 27,
+      "Push": 24
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 4,
+    "controller": "pi",
+    "grid": 3,
+    "position": 3,
+    "win": false,
+    "retired": false,
+    "total_time": 6629.8387768113,
+    "gap": 52.41719481129985,
+    "decisions": 123,
+    "fallbacks": 7,
+    "payoff_tables_sent": 122,
+    "memory_rejections": 0,
+    "pit_laps": [
+      24,
+      35
+    ],
+    "pace_counts": {
+      "Conserve": 5,
+      "Normal": 32,
+      "Push": 24
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 5,
+    "controller": "fixed",
+    "grid": 1,
+    "position": 2,
+    "win": false,
+    "retired": false,
+    "total_time": 6588.487451541999,
+    "gap": 6.629345612045654,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      35
+    ],
+    "pace_counts": {
+      "Conserve": 10,
+      "Normal": 27,
+      "Push": 24
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 5,
+    "controller": "pi",
+    "grid": 2,
+    "position": 3,
+    "win": false,
+    "retired": false,
+    "total_time": 6591.469950612652,
+    "gap": 9.611844682698575,
+    "decisions": 123,
+    "fallbacks": 4,
+    "payoff_tables_sent": 122,
+    "memory_rejections": 0,
+    "pit_laps": [
+      29
+    ],
+    "pace_counts": {
+      "Conserve": 7,
+      "Normal": 32,
+      "Push": 22
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 5,
+    "controller": "game",
+    "grid": 3,
+    "position": 1,
+    "win": true,
+    "retired": false,
+    "total_time": 6581.858105929953,
+    "gap": 0.0,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 19,
+      "Normal": 24,
+      "Push": 18
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 6,
+    "controller": "fixed",
+    "grid": 1,
+    "position": 2,
+    "win": false,
+    "retired": false,
+    "total_time": 6586.944234196598,
+    "gap": 4.538875276351064,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      35
+    ],
+    "pace_counts": {
+      "Conserve": 10,
+      "Normal": 27,
+      "Push": 24
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 6,
+    "controller": "game",
+    "grid": 2,
+    "position": 1,
+    "win": true,
+    "retired": false,
+    "total_time": 6582.405358920247,
+    "gap": 0.0,
+    "decisions": 0,
+    "fallbacks": 0,
+    "payoff_tables_sent": 0,
+    "memory_rejections": 0,
+    "pit_laps": [
+      31
+    ],
+    "pace_counts": {
+      "Conserve": 16,
+      "Normal": 25,
+      "Push": 20
+    }
+  },
+  {
+    "group": "assisted",
+    "seed": 0,
+    "rotation": 6,
+    "controller": "pi",
+    "grid": 3,
+    "position": 3,
+    "win": false,
+    "retired": false,
+    "total_time": 6596.127392443902,
+    "gap": 13.722033523655227,
+    "decisions": 123,
+    "fallbacks": 11,
+    "payoff_tables_sent": 122,
+    "memory_rejections": 0,
+    "pit_laps": [
+      20
+    ],
+    "pace_counts": {
+      "Conserve": 2,
+      "Normal": 36,
+      "Push": 23
+    }
+  }
+]

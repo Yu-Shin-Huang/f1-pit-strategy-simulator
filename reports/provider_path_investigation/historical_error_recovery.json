@@ -1,0 +1,23 @@
+{
+  "saved_controller_error": "RuntimeError: Provider did not complete; cost uncertain; error: Invalid prompt: your prompt was flagged as potentially violating our usage policy. Please try again with a different prompt: https://platform.openai.c",
+  "saved_attempt_error": "RuntimeError: Provider did not complete; cost uncertain; error: Invalid prompt: your prompt was flagged as potentially violating our usage policy. Please try again with a different prompt: https://platform.openai.c",
+  "saved_budget_error": "RuntimeError: Provider did not complete; cost uncertain; error: Invalid prompt: your prompt was flagged as potentially violating our usage policy. Please try again with a different prompt: https://pla",
+  "historical_http_status": null,
+  "historical_error_code": null,
+  "historical_error_type": null,
+  "historical_request_id": null,
+  "historical_raw_http_body": null,
+  "historical_server_resolved_model": null,
+  "client_requested_model": "gpt-6-luna",
+  "client_resolved_model": {
+    "id": "gpt-6-luna",
+    "provider": "openai",
+    "api": "openai-responses",
+    "baseUrl": "https://api.openai.com/v1"
+  },
+  "configured_allowed_endpoint": "https://api.openai.com/v1/responses",
+  "local_budget_attempt_id": 59,
+  "local_bridge_id_is_not_api_request_id": true,
+  "error_excerpt_truncated": true,
+  "note": "Synthetic statuses and request IDs in offline_wire_probe.json are test fixtures, never historical evidence."
+}

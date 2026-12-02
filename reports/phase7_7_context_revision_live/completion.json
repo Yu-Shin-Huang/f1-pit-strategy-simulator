@@ -1,0 +1,1168 @@
+{
+  "status": "COMPLETE",
+  "run_id": "phase7_7_v5_seed0_authorized_2026_12_01",
+  "source_hashes": {
+    "reports/phase7_7_context_revision_live/unassisted/rotation_1/races.json.gz": "e4dc4bf3be0980826b3293d368264fa6670c736bc0af9c1c6e050105512102ea",
+    "reports/phase7_7_context_revision_live/unassisted/rotation_2/races.json.gz": "527d7cac53496043a4b8416dbc605d1b1940de5af9bd6d637fc09901db61fa4c",
+    "reports/phase7_7_context_revision_live/unassisted/rotation_3/races.json.gz": "3e04d2fd93d1b098fe4a3ef272b6344bb1b0db93c0602d5cc1b7623c3097a356",
+    "reports/phase7_7_context_revision_live/unassisted/rotation_4/races.json.gz": "b95a741e6560aba848dcd9215298bb0df6bd9c5727383da0ddb1254b8c0ca5c9",
+    "reports/phase7_7_context_revision_live/unassisted/rotation_5/races.json.gz": "e63221ff81ce273b580e598758a7fe6121493d48a3703424646fb331ffcb931c",
+    "reports/phase7_7_context_revision_live/unassisted/rotation_6/races.json.gz": "353d777a34aba73a470f4c7737bc3d4d1a03ae4eba5fd988e79a91e059799dff",
+    "reports/phase7_7_context_revision_live/assisted/rotation_1/races.json.gz": "e5a162105a8841780c252e10b1e9962af4c777ebd0e8474e1d2d77693d2ba6b7",
+    "reports/phase7_7_context_revision_live/assisted/rotation_2/races.json.gz": "1befdd6a2ec86ac7dda9cf83c1c5db340fa883ad8467eb54dc5f08443465e69b",
+    "reports/phase7_7_context_revision_live/assisted/rotation_3/races.json.gz": "53701eac450075262fc59a27ab70a7fab2236a57abf89ef2f1152214a5eae995",
+    "reports/phase7_7_context_revision_live/assisted/rotation_4/races.json.gz": "56a87c0314a30e6a1250e78f2b8ba3d21935b1cfc08ee1ff1811876f945b71d0",
+    "reports/phase7_7_context_revision_live/assisted/rotation_5/races.json.gz": "2cf8602bdd005c62bb1dbb634de3b14d458e2b14bf7097d55a76c57d433fef89",
+    "reports/phase7_7_context_revision_live/assisted/rotation_6/races.json.gz": "51536b2234140a84f729db6c1841a13cabcc5b94e268f0492b13c9ac4fcd1953"
+  },
+  "races": 12,
+  "shared_laps": 732,
+  "api_attempts": 1476,
+  "settled_api_calls": 1476,
+  "recorded_api_cost_usd": 0.5289240000000001,
+  "unresolved_reservation_usd": 0.0,
+  "hard_limit_usd": 1.0,
+  "analysis_api_calls": 0,
+  "usage": {
+    "input": 4910960,
+    "output": 75656,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "reasoning": 0,
+    "totalTokens": 4986616
+  },
+  "context_audit": {
+    "decisions": 1476,
+    "fallbacks": 52,
+    "public_briefs": 1476,
+    "memory_updates": 0
+  },
+  "fallbacks": [
+    {
+      "condition": "unassisted",
+      "rotation": 1,
+      "stage": "PIT",
+      "lap": 18,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 1,
+      "stage": "PIT",
+      "lap": 25,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 1,
+      "stage": "PACE",
+      "lap": 33,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Conserve"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 2,
+      "stage": "PIT",
+      "lap": 7,
+      "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+      "model_proposed_action": null,
+      "model_proposal_legal": null,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": null
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 2,
+      "stage": "PIT",
+      "lap": 19,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 2,
+      "stage": "PIT",
+      "lap": 20,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 2,
+      "stage": "PIT",
+      "lap": 25,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 3,
+      "stage": "PIT",
+      "lap": 18,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 3,
+      "stage": "PIT",
+      "lap": 19,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 4,
+      "stage": "PIT",
+      "lap": 28,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 4,
+      "stage": "PIT",
+      "lap": 54,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 5,
+      "stage": "PACE",
+      "lap": 48,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Conserve"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 6,
+      "stage": "PIT",
+      "lap": 24,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 6,
+      "stage": "PACE",
+      "lap": 45,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Conserve"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 6,
+      "stage": "PACE",
+      "lap": 49,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Conserve"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 6,
+      "stage": "PACE",
+      "lap": 51,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Conserve"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 6,
+      "stage": "PACE",
+      "lap": 55,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Conserve"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 6,
+      "stage": "PACE",
+      "lap": 56,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Conserve"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "assisted",
+      "rotation": 1,
+      "stage": "PACE",
+      "lap": 15,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Normal"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "assisted",
+      "rotation": 1,
+      "stage": "PACE",
+      "lap": 24,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Push"
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 1,
+      "stage": "PIT",
+      "lap": 36,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 1,
+      "stage": "PACE",
+      "lap": 41,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Normal"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Conserve"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "assisted",
+      "rotation": 1,
+      "stage": "PACE",
+      "lap": 47,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Normal"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "assisted",
+      "rotation": 1,
+      "stage": "PIT",
+      "lap": 57,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 2,
+      "stage": "START",
+      "lap": null,
+      "error": "JSONDecodeError: Extra data: line 1 column 647 (char 646)",
+      "model_proposed_action": null,
+      "model_proposal_legal": null,
+      "applied_action": {
+        "set_id": "H1",
+        "private_plan": {
+          "team_id": "1",
+          "tire_sequence": [
+            "H1",
+            "M1"
+          ],
+          "pit_windows": [
+            {
+              "earliest_lap": 35,
+              "latest_lap": 35
+            }
+          ],
+          "pace_approach": "Normal",
+          "contingencies": {
+            "sc": "Re-evaluate legal pit opportunities under Safety Car.",
+            "vsc": "Compare reduced pit loss against tyre life and position.",
+            "traffic": "Consider observed traffic and tyre condition; revise if useful."
+          }
+        }
+      },
+      "fallback_changed_action": null
+    },
+    {
+      "condition": "assisted",
+      "rotation": 2,
+      "stage": "PACE",
+      "lap": 4,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Normal"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "assisted",
+      "rotation": 2,
+      "stage": "PIT",
+      "lap": 4,
+      "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+      "model_proposed_action": null,
+      "model_proposal_legal": null,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": null
+    },
+    {
+      "condition": "assisted",
+      "rotation": 2,
+      "stage": "PACE",
+      "lap": 22,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Push"
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 2,
+      "stage": "PACE",
+      "lap": 46,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Conserve"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Conserve"
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 2,
+      "stage": "PIT",
+      "lap": 59,
+      "error": "JSONDecodeError: Extra data: line 2 column 1 (char 142)",
+      "model_proposed_action": null,
+      "model_proposal_legal": null,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": null
+    },
+    {
+      "condition": "assisted",
+      "rotation": 4,
+      "stage": "PIT",
+      "lap": 12,
+      "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+      "model_proposed_action": null,
+      "model_proposal_legal": null,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": null
+    },
+    {
+      "condition": "assisted",
+      "rotation": 4,
+      "stage": "PIT",
+      "lap": 18,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 4,
+      "stage": "PIT",
+      "lap": 20,
+      "error": "ValueError: pit justification field exceeds 140 characters or is empty",
+      "model_proposed_action": {
+        "destination_set_id": "H1"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "assisted",
+      "rotation": 4,
+      "stage": "PACE",
+      "lap": 31,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Conserve"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "assisted",
+      "rotation": 4,
+      "stage": "PIT",
+      "lap": 31,
+      "error": "ValueError: pit justification field exceeds 140 characters or is empty",
+      "model_proposed_action": {
+        "destination_set_id": "S1"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "assisted",
+      "rotation": 4,
+      "stage": "PACE",
+      "lap": 35,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Normal"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Normal"
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 4,
+      "stage": "PACE",
+      "lap": 54,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Conserve"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "assisted",
+      "rotation": 5,
+      "stage": "PACE",
+      "lap": 21,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Push"
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 5,
+      "stage": "PIT",
+      "lap": 24,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 5,
+      "stage": "PACE",
+      "lap": 31,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Normal"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Conserve"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "assisted",
+      "rotation": 5,
+      "stage": "PIT",
+      "lap": 36,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 6,
+      "stage": "PIT",
+      "lap": 10,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 6,
+      "stage": "PIT",
+      "lap": 19,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 6,
+      "stage": "PACE",
+      "lap": 24,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Conserve"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "assisted",
+      "rotation": 6,
+      "stage": "PIT",
+      "lap": 28,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 6,
+      "stage": "PACE",
+      "lap": 31,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Conserve"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "assisted",
+      "rotation": 6,
+      "stage": "PIT",
+      "lap": 32,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 6,
+      "stage": "PIT",
+      "lap": 33,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 6,
+      "stage": "PIT",
+      "lap": 39,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 6,
+      "stage": "PACE",
+      "lap": 43,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "mode": "Push"
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "mode": "Normal"
+      },
+      "fallback_changed_action": true
+    },
+    {
+      "condition": "assisted",
+      "rotation": 6,
+      "stage": "PIT",
+      "lap": 48,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    },
+    {
+      "condition": "assisted",
+      "rotation": 6,
+      "stage": "PIT",
+      "lap": 50,
+      "error": "ValueError: reason must be a short string",
+      "model_proposed_action": {
+        "destination_set_id": null
+      },
+      "model_proposal_legal": true,
+      "applied_action": {
+        "destination_set_id": null
+      },
+      "fallback_changed_action": false
+    }
+  ],
+  "failures": [],
+  "elapsed_seconds": 1609.2872847089893,
+  "performance": [
+    {
+      "condition": "assisted",
+      "matchup": "Pi/game/fixed",
+      "controller": "fixed",
+      "races": 6,
+      "p1_n": 2,
+      "p2_n": 2,
+      "p3_n": 2,
+      "p1_mean_finish": 2,
+      "p2_mean_finish": 2,
+      "p3_mean_finish": 2.5,
+      "overall_grid_balanced_mean": 2.1666666666666665,
+      "pooled_mean_finish": 2.1666666666666665,
+      "wins": 0,
+      "dnfs": 0,
+      "mean_gap_seconds": 8.330696544313469,
+      "mean_elapsed_seconds": 6588.776722329005
+    },
+    {
+      "condition": "assisted",
+      "matchup": "Pi/game/fixed",
+      "controller": "game",
+      "races": 6,
+      "p1_n": 2,
+      "p2_n": 2,
+      "p3_n": 2,
+      "p1_mean_finish": 1,
+      "p2_mean_finish": 1.5,
+      "p3_mean_finish": 1,
+      "overall_grid_balanced_mean": 1.1666666666666667,
+      "pooled_mean_finish": 1.1666666666666667,
+      "wins": 5,
+      "dnfs": 0,
+      "mean_gap_seconds": 0.2142808398464998,
+      "mean_elapsed_seconds": 6580.660306624538
+    },
+    {
+      "condition": "assisted",
+      "matchup": "Pi/game/fixed",
+      "controller": "pi",
+      "races": 6,
+      "p1_n": 2,
+      "p2_n": 2,
+      "p3_n": 2,
+      "p1_mean_finish": 2,
+      "p2_mean_finish": 3,
+      "p3_mean_finish": 3,
+      "overall_grid_balanced_mean": 2.6666666666666665,
+      "pooled_mean_finish": 2.6666666666666665,
+      "wins": 1,
+      "dnfs": 0,
+      "mean_gap_seconds": 27.599359192158925,
+      "mean_elapsed_seconds": 6608.045384976851
+    },
+    {
+      "condition": "unassisted",
+      "matchup": "Pi/game/fixed",
+      "controller": "fixed",
+      "races": 6,
+      "p1_n": 2,
+      "p2_n": 2,
+      "p3_n": 2,
+      "p1_mean_finish": 2,
+      "p2_mean_finish": 2,
+      "p3_mean_finish": 2,
+      "overall_grid_balanced_mean": 2,
+      "pooled_mean_finish": 2,
+      "wins": 0,
+      "dnfs": 0,
+      "mean_gap_seconds": 10.746363760907267,
+      "mean_elapsed_seconds": 6589.515491383174
+    },
+    {
+      "condition": "unassisted",
+      "matchup": "Pi/game/fixed",
+      "controller": "game",
+      "races": 6,
+      "p1_n": 2,
+      "p2_n": 2,
+      "p3_n": 2,
+      "p1_mean_finish": 1,
+      "p2_mean_finish": 1,
+      "p3_mean_finish": 1,
+      "overall_grid_balanced_mean": 1,
+      "pooled_mean_finish": 1,
+      "wins": 6,
+      "dnfs": 0,
+      "mean_gap_seconds": 0.0,
+      "mean_elapsed_seconds": 6578.769127622267
+    },
+    {
+      "condition": "unassisted",
+      "matchup": "Pi/game/fixed",
+      "controller": "pi",
+      "races": 6,
+      "p1_n": 2,
+      "p2_n": 2,
+      "p3_n": 2,
+      "p1_mean_finish": 3,
+      "p2_mean_finish": 3,
+      "p3_mean_finish": 3,
+      "overall_grid_balanced_mean": 3,
+      "pooled_mean_finish": 3,
+      "wins": 0,
+      "dnfs": 0,
+      "mean_gap_seconds": 58.07517780712684,
+      "mean_elapsed_seconds": 6636.844305429394
+    }
+  ],
+  "paired_original": [
+    {
+      "condition": "unassisted",
+      "rotation": 1,
+      "grid": 1,
+      "original_position": 3,
+      "revised_position": 3,
+      "original_gap": 134.45340625674362,
+      "revised_gap": 65.28474415808523,
+      "revised_minus_original_gap": -69.16866209865839,
+      "original_pit_laps": [
+        20,
+        22
+      ],
+      "revised_pit_laps": [
+        27,
+        31
+      ]
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 2,
+      "grid": 1,
+      "original_position": 3,
+      "revised_position": 3,
+      "original_gap": 102.77623863519602,
+      "revised_gap": 55.35658893350592,
+      "revised_minus_original_gap": -47.419649701690105,
+      "original_pit_laps": [
+        17,
+        26
+      ],
+      "revised_pit_laps": [
+        22,
+        31
+      ]
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 3,
+      "grid": 2,
+      "original_position": 3,
+      "revised_position": 3,
+      "original_gap": 121.40917215819627,
+      "revised_gap": 56.16816858446873,
+      "revised_minus_original_gap": -65.24100357372754,
+      "original_pit_laps": [
+        20,
+        23
+      ],
+      "revised_pit_laps": [
+        22,
+        31
+      ]
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 4,
+      "grid": 3,
+      "original_position": 3,
+      "revised_position": 3,
+      "original_gap": 155.42814699129667,
+      "revised_gap": 17.994319216703843,
+      "revised_minus_original_gap": -137.43382777459283,
+      "original_pit_laps": [
+        18,
+        20
+      ],
+      "revised_pit_laps": [
+        21
+      ]
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 5,
+      "grid": 2,
+      "original_position": 3,
+      "revised_position": 3,
+      "original_gap": 89.32304352726806,
+      "revised_gap": 79.41318730358216,
+      "revised_minus_original_gap": -9.909856223685892,
+      "original_pit_laps": [
+        23,
+        28
+      ],
+      "revised_pit_laps": [
+        19,
+        28
+      ]
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 6,
+      "grid": 3,
+      "original_position": 3,
+      "revised_position": 3,
+      "original_gap": 146.1418676137755,
+      "revised_gap": 74.23405864641518,
+      "revised_minus_original_gap": -71.90780896736032,
+      "original_pit_laps": [
+        18,
+        21
+      ],
+      "revised_pit_laps": [
+        23,
+        29
+      ]
+    },
+    {
+      "condition": "assisted",
+      "rotation": 1,
+      "grid": 1,
+      "original_position": 3,
+      "revised_position": 1,
+      "original_gap": 55.26978574842997,
+      "revised_gap": 0.0,
+      "revised_minus_original_gap": -55.26978574842997,
+      "original_pit_laps": [
+        17,
+        29
+      ],
+      "revised_pit_laps": [
+        31
+      ]
+    },
+    {
+      "condition": "assisted",
+      "rotation": 2,
+      "grid": 1,
+      "original_position": 3,
+      "revised_position": 3,
+      "original_gap": 94.26869980520951,
+      "revised_gap": 34.79744199704601,
+      "revised_minus_original_gap": -59.4712578081635,
+      "original_pit_laps": [
+        7,
+        21
+      ],
+      "revised_pit_laps": [
+        30,
+        38
+      ]
+    },
+    {
+      "condition": "assisted",
+      "rotation": 3,
+      "grid": 2,
+      "original_position": 3,
+      "revised_position": 3,
+      "original_gap": 115.85088906336568,
+      "revised_gap": 55.04764013825388,
+      "revised_minus_original_gap": -60.8032489251118,
+      "original_pit_laps": [
+        17,
+        19
+      ],
+      "revised_pit_laps": [
+        25,
+        31
+      ]
+    },
+    {
+      "condition": "assisted",
+      "rotation": 4,
+      "grid": 3,
+      "original_position": 3,
+      "revised_position": 3,
+      "original_gap": 88.32515731382136,
+      "revised_gap": 52.41719481129985,
+      "revised_minus_original_gap": -35.907962502521514,
+      "original_pit_laps": [
+        5,
+        23
+      ],
+      "revised_pit_laps": [
+        24,
+        35
+      ]
+    },
+    {
+      "condition": "assisted",
+      "rotation": 5,
+      "grid": 2,
+      "original_position": 3,
+      "revised_position": 3,
+      "original_gap": 45.335265609621274,
+      "revised_gap": 9.611844682698575,
+      "revised_minus_original_gap": -35.7234209269227,
+      "original_pit_laps": [
+        17,
+        31
+      ],
+      "revised_pit_laps": [
+        29
+      ]
+    },
+    {
+      "condition": "assisted",
+      "rotation": 6,
+      "grid": 3,
+      "original_position": 3,
+      "revised_position": 3,
+      "original_gap": 89.76759673932611,
+      "revised_gap": 13.722033523655227,
+      "revised_minus_original_gap": -76.04556321567088,
+      "original_pit_laps": [
+        4,
+        22
+      ],
+      "revised_pit_laps": [
+        20
+      ]
+    }
+  ],
+  "action_replay": true,
+  "response_replay": true,
+  "latency_seconds": {
+    "mean": 0.9487560550393732,
+    "median": 0.8471633744775318
+  },
+  "caveat": "One environment seed, unseeded model responses; changed plans and interactions. Not a causal estimate or general controller ranking.",
+  "regression_tests_passed": 474,
+  "original_pilot_unchanged": true,
+  "bridge_unchanged_during_run": true,
+  "further_experiments_authorized": false
+}

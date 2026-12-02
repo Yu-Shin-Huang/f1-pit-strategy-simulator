@@ -1,0 +1,20 @@
+{
+  "status": "COMPLETE",
+  "api_model": "gpt-6-luna",
+  "planned_races": 12,
+  "laps_per_race": 61,
+  "maximum_calls": 1476,
+  "notify_usd": 2,
+  "stop_usd": 4,
+  "seed": 0,
+  "completed_races": 12,
+  "note": "pi_fake is the legacy controller kind; every Pi transport in this run is the LIVE SDK.",
+  "completed_laps": 732,
+  "elapsed_seconds": 1583.6586767500266,
+  "charged_usd": 0.3193874999999998,
+  "reserved_usd": 0.0,
+  "api_calls": 1476,
+  "action_replay": true,
+  "response_replay": true,
+  "matched_event_timelines": true
+}

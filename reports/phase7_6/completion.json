@@ -1,0 +1,17 @@
+{
+  "status": "PASS_OFFLINE_COMPARISON",
+  "regression_tests_passed": 447,
+  "races": 114,
+  "shared_race_laps": 1069,
+  "short_races": 107,
+  "short_laps": 6,
+  "full_races": 7,
+  "full_laps": 61,
+  "maximum_fake_decision_requests": 2779,
+  "api_requests": 0,
+  "api_cost_usd": 0,
+  "action_replay": true,
+  "response_replay": true,
+  "real_model_performance_evaluated": false,
+  "paid_pilot_approved": false
+}

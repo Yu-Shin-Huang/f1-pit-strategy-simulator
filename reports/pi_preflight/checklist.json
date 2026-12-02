@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-25",
+  "environment": "pi_agent",
+  "python": "3.11.18",
+  "simulator_tests_passed": 400,
+  "pi_package": "@earendil-works/pi-coding-agent",
+  "pi_version": "1.6.0",
+  "node": "26.13.1",
+  "model_tested": "gpt-6-luna",
+  "provider": "openai",
+  "saved_api_key_verified_by_live_request": true,
+  "local_sdk_sessions": 3,
+  "separate_agent_and_memory_objects": true,
+  "other_sessions_stayed_empty_after_live_request": true,
+  "tools_enabled": false,
+  "extensions_enabled": false,
+  "project_context_loaded": false,
+  "api_requests": 1,
+  "input_tokens": 71,
+  "output_tokens": 17,
+  "estimated_api_cost_usd": 0.0000156,
+  "cost_is_invoice_verified": false,
+  "global_pi_settings_changed": false,
+  "packages_installed": false,
+  "environment_files_modified": false,
+  "proposed_race_limits_not_yet_implemented": {
+    "provider_model": "openai/gpt-6-luna",
+    "per_call_timeout_seconds": 20,
+    "per_call_output_token_cap": 256,
+    "automatic_retries": 0,
+    "automatic_compaction": false,
+    "race_token_and_call_budget": "Must be enforced by the future host adapter",
+    "fallback": "Legal baseline-adaptive action, with explicit failure logging"
+  },
+  "remaining_work": [
+    "Implement and validate the simulator observation/action contract",
+    "Restrict each prompt to permitted observation fields",
+    "Test cross-team non-disclosure with adversarial observations",
+    "Enforce schemas, legal actions, timeouts and token/call budgets",
+    "Connect deterministic fallback and exact response/action replay",
+    "Run mock-agent races before additional paid model races"
+  ]
+}

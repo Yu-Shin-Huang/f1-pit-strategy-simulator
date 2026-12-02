@@ -1,0 +1,20 @@
+{
+  "live": false,
+  "api_completion_calls": 0,
+  "http_requests": 0,
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "sessions": 3,
+  "separate_agents_and_memories": true,
+  "active_tools": [],
+  "project_context_discovery": false,
+  "max_output_tokens": 128,
+  "automatic_retries": 0,
+  "compaction": false,
+  "pricing": {
+    "input_per_million_usd": 0.1,
+    "output_per_million_usd": 0.5,
+    "source": "https://developers.openai.com/api/docs/models/gpt-6-luna"
+  },
+  "note": "SDK smoke test only; simulator observation/action adapter and full isolation tests remain Phase 7 work."
+}

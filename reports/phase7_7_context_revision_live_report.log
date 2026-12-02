@@ -1,0 +1,12 @@
+{
+  "status": "COMPLETE",
+  "races": 12,
+  "shared_laps": 732,
+  "recorded_api_cost_usd": 0.5289240000000001,
+  "context_audit": {
+    "decisions": 1476,
+    "fallbacks": 52,
+    "public_briefs": 1476,
+    "memory_updates": 0
+  }
+}

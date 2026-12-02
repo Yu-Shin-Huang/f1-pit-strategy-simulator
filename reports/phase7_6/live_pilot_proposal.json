@@ -1,0 +1,48 @@
+{
+  "status": "PROPOSAL_ONLY_NOT_APPROVED",
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "lineup": [
+    "pi",
+    "game",
+    "fixed"
+  ],
+  "seeds": [
+    0
+  ],
+  "rotations": 6,
+  "assistance_conditions": [
+    "off",
+    "on"
+  ],
+  "races": 12,
+  "laps_per_race": 61,
+  "shared_race_laps": 732,
+  "maximum_api_calls": 1476,
+  "estimated_cost_usd_range": [
+    0.3798,
+    0.8144
+  ],
+  "proposed_spending_ceiling_usd": 2,
+  "proposed_input_token_cap_per_call": 8192,
+  "start_output_token_cap": 1024,
+  "lap_output_token_cap": 768,
+  "maximum_token_cost_at_snapshot_rates_usd": 1.7774592,
+  "estimate_method": "Observed short-race request bytes / 4 to / 2 plus 128 input overhead tokens; 150\u2013400 output tokens/call. Approximation, not measured billing.",
+  "input_usd_per_million": 0.1,
+  "output_usd_per_million": 0.5,
+  "pricing_verified_on": "2026-11-29",
+  "reasoning": "off",
+  "tools": [],
+  "cache_retention": "none",
+  "automatic_retries": 0,
+  "pricing_source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+  "caveats": [
+    "Must verify pricing and measure/enforce real token counts before approval.",
+    "Tables may be omitted under limits; no retries, tools or automatic compaction.",
+    "Live adapter remains disabled; token-aware spending guard and explicit user permission are required."
+  ],
+  "live_dispatch_enabled": false,
+  "approval_required": true,
+  "proposal_sha256": "26106013583eaf735b69263dd1ab8a2230965feda2566adc19ef1495a5817ea5"
+}

@@ -1,0 +1,22 @@
+{
+  "phase": "7.2",
+  "status": "PASS_OFFLINE_CONTRACT_AND_PI_SDK_BRIDGE",
+  "environment": "pi_agent",
+  "protocol": "pi-agent-v1",
+  "regression_tests_passed": 417,
+  "regression_log": "../phase7_2_regression_tests.log",
+  "schemas": "../../schemas/pi_agent_v1.json",
+  "smoke_evidence": "smoke_report.json",
+  "real_installed_pi_sdk_used": true,
+  "provider_backend": "fake",
+  "real_model_responses": false,
+  "user_credentials_loaded": false,
+  "api_requests": 0,
+  "api_cost_usd": 0,
+  "network_attempts": 0,
+  "live_dispatch_enabled": false,
+  "spending_manifest_example_is_approval": false,
+  "future_paid_work_requires_fresh_user_estimate_and_permission": true,
+  "packages_installed": false,
+  "environment_modified": false
+}

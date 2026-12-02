@@ -1,0 +1,74 @@
+{
+  "1": {
+    "profile": "redbull",
+    "name": "Red Bull",
+    "private_plan": {
+      "team_id": "1",
+      "tire_sequence": [
+        "H1",
+        "M1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 3,
+          "latest_lap": 3
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Reassess a legal discounted stop.",
+        "vsc": "Compare pit savings with track position.",
+        "traffic": "Review observed traffic before choosing a stop."
+      }
+    },
+    "fallback": false
+  },
+  "2": {
+    "profile": "mercedes",
+    "name": "Mercedes",
+    "private_plan": {
+      "team_id": "2",
+      "tire_sequence": [
+        "H1",
+        "M1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 3,
+          "latest_lap": 3
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Reassess a legal discounted stop.",
+        "vsc": "Compare pit savings with track position.",
+        "traffic": "Review observed traffic before choosing a stop."
+      }
+    },
+    "fallback": false
+  },
+  "3": {
+    "profile": "ferrari",
+    "name": "Ferrari",
+    "private_plan": {
+      "team_id": "3",
+      "tire_sequence": [
+        "H1",
+        "M1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 3,
+          "latest_lap": 3
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Reassess a legal discounted stop.",
+        "vsc": "Compare pit savings with track position.",
+        "traffic": "Review observed traffic before choosing a stop."
+      }
+    },
+    "fallback": false
+  }
+}

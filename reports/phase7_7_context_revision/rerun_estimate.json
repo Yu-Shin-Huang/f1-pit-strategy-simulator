@@ -1,0 +1,85 @@
+{
+  "status": "ESTIMATE_ONLY_NOT_AUTHORIZED",
+  "model": "gpt-6-luna",
+  "controller_request_version": "pi-agent-v5",
+  "seeds": [
+    0
+  ],
+  "lineup": [
+    "pi",
+    "game",
+    "fixed"
+  ],
+  "grid_rotations": 6,
+  "assistance": [
+    false,
+    true
+  ],
+  "races": 12,
+  "laps_per_race": 61,
+  "shared_laps": 732,
+  "max_calls": 1476,
+  "estimated_cost_usd_range": [
+    0.49031880000000017,
+    0.7075221000000002
+  ],
+  "suggested_budget_usd": 1.0,
+  "conditions": [
+    {
+      "condition": "unassisted",
+      "races": 6,
+      "api_calls": 738,
+      "original_cost_usd": 0.11923210000000001,
+      "added_serialized_payload_bytes": 3014768,
+      "extra_input_tokens_range": [
+        848156.0,
+        1696312.0
+      ],
+      "extra_output_tokens_range": [
+        1200,
+        50012
+      ],
+      "estimated_cost_usd_range": [
+        0.20464770000000002,
+        0.3138693
+      ],
+      "original_tables": 0,
+      "retained_tables_in_historical_payloads": 0
+    },
+    {
+      "condition": "assisted",
+      "races": 6,
+      "api_calls": 738,
+      "original_cost_usd": 0.20015540000000015,
+      "added_serialized_payload_bytes": 3018772,
+      "extra_input_tokens_range": [
+        849157.0,
+        1698314.0
+      ],
+      "extra_output_tokens_range": [
+        1200,
+        47332
+      ],
+      "estimated_cost_usd_range": [
+        0.2856711000000002,
+        0.39365280000000014
+      ],
+      "original_tables": 732,
+      "retained_tables_in_historical_payloads": 732
+    }
+  ],
+  "rates": {
+    "input_per_million": 0.1,
+    "output_per_million": 0.5
+  },
+  "pricing_checked_on": "2026-12-01",
+  "pricing_source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+  "method": "Measured historical usage plus serialized v5 payload delta /4 to /2, 128\u2013256 extra system tokens/call, and bounded extra response allowances. Not exact token counts.",
+  "caveats": [
+    "New actions, pit count, notes and table sizes can differ from the historical trajectories.",
+    "Cost range is approximate; existing durable budget guard must be configured for a fresh authorized run.",
+    "No extra explanation calls, retries or reasoning mode; output justifications are not private chain-of-thought."
+  ],
+  "approval_required": true,
+  "live_calls_executed": 0
+}

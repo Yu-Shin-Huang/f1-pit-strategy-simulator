@@ -1,0 +1,111 @@
+{
+  "status": "PASS",
+  "races": 12,
+  "laps_per_race": 61,
+  "shared_laps": 732,
+  "live_api_calls": 1476,
+  "stage_counts": {
+    "START": 12,
+    "PACE": 732,
+    "PIT": 732
+  },
+  "recorded_api_token_cost_usd": 0.3193874999999998,
+  "unresolved_reservation_usd": 0,
+  "token_usage": {
+    "input": 2915235,
+    "output": 55728,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "reasoning": 0,
+    "totalTokens": 2970963
+  },
+  "payoff_tables_sent": 732,
+  "starting_tires": {
+    "M1": 12
+  },
+  "fallbacks": [
+    {
+      "condition": "assisted",
+      "rotation": 1,
+      "car": "1",
+      "stage": "PIT",
+      "lap": 8,
+      "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    }
+  ],
+  "memory_status": {
+    "unchanged": 1475,
+    "retained_after_action_failure": 1
+  },
+  "race_control_laps": {
+    "GREEN": 720,
+    "VSC": 12
+  },
+  "elapsed_seconds": 1583.6586767500266,
+  "regression_tests_passed": 455,
+  "action_replay": true,
+  "response_replay": true,
+  "matched_event_timelines": true,
+  "results": [
+    {
+      "assistance": "unassisted",
+      "controller": "pi",
+      "races": 6,
+      "mean_position": 3,
+      "wins": 0,
+      "mean_gap_seconds": 124.92197919707935,
+      "fallbacks": 0
+    },
+    {
+      "assistance": "unassisted",
+      "controller": "game",
+      "races": 6,
+      "mean_position": 1,
+      "wins": 6,
+      "mean_gap_seconds": 0.0,
+      "fallbacks": 0
+    },
+    {
+      "assistance": "unassisted",
+      "controller": "fixed",
+      "races": 6,
+      "mean_position": 2,
+      "wins": 0,
+      "mean_gap_seconds": 9.902994690070349,
+      "fallbacks": 0
+    },
+    {
+      "assistance": "assisted",
+      "controller": "pi",
+      "races": 6,
+      "mean_position": 3,
+      "wins": 0,
+      "mean_gap_seconds": 81.46956571329565,
+      "fallbacks": 1
+    },
+    {
+      "assistance": "assisted",
+      "controller": "game",
+      "races": 6,
+      "mean_position": 1,
+      "wins": 6,
+      "mean_gap_seconds": 0.0,
+      "fallbacks": 0
+    },
+    {
+      "assistance": "assisted",
+      "controller": "fixed",
+      "races": 6,
+      "mean_position": 2,
+      "wins": 0,
+      "mean_gap_seconds": 9.443982453106855,
+      "fallbacks": 0
+    }
+  ],
+  "limitations": [
+    "Seed 0 only and one mixed lineup; exploratory pilot, not general strategy superiority.",
+    "All-Pi and other live lineups were not part of this authorized pilot.",
+    "Fresh lap contexts contain stage observations and compact memory; raw starting compound models and race parameters are not repeated. Treat outcomes as controller/prompt/memory-system performance, not an isolated test of model reasoning.",
+    "Recorded charges use provider token usage and verified list rates; not an account invoice."
+  ]
+}

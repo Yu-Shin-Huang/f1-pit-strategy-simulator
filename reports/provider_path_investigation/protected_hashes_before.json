@@ -1,0 +1,13 @@
+{
+  "scripts/pi_live_bridge.mjs": "b5ec510ecf53dc99a0adb36488432a4e8b041b8787583ba3aab9b4a1217a8d90",
+  "full_race/pi_live.py": "c8ad985ead0bdbb2319ecb7028e9a697b32548d1ba220834540970a048d7bfad",
+  "full_race/pi_transport.py": "df0ac95d8d44be79324d872d08b1d9e61b963d3b770ff7bc33ef6b249aefaab5",
+  "full_race/agent_controller.py": "5d7f50d24d7e473688fc77b9ecd688f06dc32bba8af197556f49bcc151bf9e89",
+  "reports/payoff_reading_rotation1/budget.json": "56605c1d146cc2e77fcceced6851557005e5c986fb0a5d847eafd413c1cf91d8",
+  "reports/payoff_reading_rotation1/status.json": "fb6e2ae957cfc92444d521cfc7d123331359637e9ae545e4d03896ce274acb36",
+  "reports/payoff_reading_rotation1/manifest.json": "8203b330ec2bc03c34f5c14003a75dfa14343c80a0f31a00eaae7b372b8339ae",
+  "reports/payoff_reading_rotation1/retry_manifest.json": "cdf291130091f1d3aa1daf30405117946bf979f17e89adcfb0d4ad6e425c9d88",
+  "reports/payoff_reading_rotation1/failed_provider_request.json": "8762a140699d450a060c31679abc753598744858816426b17473f8b9abdd8c24",
+  "reports/payoff_reading_rotation1/race/races.json.gz": "d5fb8a87ca64b77ab106e5372516a1e6b27814c8b52095d3cb4b7f8c25e8af96",
+  "reports/payoff_reading_rotation1/requests.jsonl": "1674047bdb4b9761fc6811907dae013414a64679b84ad56faa6319ab6d211dfb"
+}

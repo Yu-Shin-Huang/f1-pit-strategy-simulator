@@ -1,0 +1,27 @@
+{
+  "manifest": {
+    "run_id": "EXAMPLE-ONLY-NOT-APPROVED-61-LAP-RACE",
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "teams": 3,
+    "laps": 61,
+    "max_calls": 369,
+    "expected_input_tokens_per_call": 1000,
+    "expected_output_tokens_per_call": 150,
+    "max_input_tokens_per_call": 4000,
+    "max_output_tokens_per_call": 256,
+    "max_cost_usd": 0.25,
+    "input_usd_per_million": 0.1,
+    "output_usd_per_million": 0.5,
+    "pricing_snapshot": "2026-11-25; verify current rates before any paid approval",
+    "timeout_seconds": 20.0,
+    "automatic_retries": 0,
+    "compaction": false
+  },
+  "manifest_sha256": "67a735ed99d5b8e186805dd1f86802724ef6359c30106e918bdb30b901d08d1a",
+  "expected_cost_usd": 0.064575,
+  "maximum_token_cost_usd": 0.194832,
+  "approval_status": "AWAITING_EXPLICIT_USER_PERMISSION",
+  "live_dispatch_enabled": false,
+  "caveat": "Planning estimate, not invoice or permission; no cached/long-context/tool rates included."
+}

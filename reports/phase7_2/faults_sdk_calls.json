@@ -1,0 +1,654 @@
+{
+  "1": [
+    {
+      "id": 1,
+      "team_id": "1",
+      "raw_response": "{\"set_id\":\"H1\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 2,
+      "team_id": "1",
+      "raw_response": "{broken",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 3,
+      "team_id": "1",
+      "raw_response": "{\"destination_set_id\":\"ILLEGAL\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 5,
+      "team_id": "1",
+      "raw_response": "{\"destination_set_id\":null,\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 6,
+      "team_id": "1",
+      "raw_response": "{\"mode\":\"Conserve\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 7,
+      "team_id": "1",
+      "raw_response": "{\"destination_set_id\":null,\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 8,
+      "team_id": "1",
+      "raw_response": "{\"mode\":\"Conserve\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 9,
+      "team_id": "1",
+      "raw_response": "{\"destination_set_id\":null,\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 10,
+      "team_id": "1",
+      "raw_response": "{\"mode\":\"Conserve\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 11,
+      "team_id": "1",
+      "raw_response": "{\"destination_set_id\":\"M1\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 12,
+      "team_id": "1",
+      "raw_response": "{\"mode\":\"Conserve\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 13,
+      "team_id": "1",
+      "raw_response": "{\"destination_set_id\":null,\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    }
+  ],
+  "2": [
+    {
+      "id": 1,
+      "team_id": "2",
+      "raw_response": "{\"set_id\":\"H1\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 2,
+      "team_id": "2",
+      "raw_response": "{\"mode\":\"Conserve\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 3,
+      "team_id": "2",
+      "raw_response": "{\"destination_set_id\":null,\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 4,
+      "team_id": "2",
+      "raw_response": "{\"mode\":\"Conserve\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 5,
+      "team_id": "2",
+      "raw_response": "{\"destination_set_id\":null,\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 6,
+      "team_id": "2",
+      "raw_response": "{\"mode\":\"Conserve\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 7,
+      "team_id": "2",
+      "raw_response": "{\"destination_set_id\":null,\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 8,
+      "team_id": "2",
+      "raw_response": "{\"mode\":\"Conserve\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 9,
+      "team_id": "2",
+      "raw_response": "{\"destination_set_id\":null,\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 10,
+      "team_id": "2",
+      "raw_response": "{\"mode\":\"Conserve\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 11,
+      "team_id": "2",
+      "raw_response": "{\"destination_set_id\":\"M1\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 12,
+      "team_id": "2",
+      "raw_response": "{\"mode\":\"Conserve\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 13,
+      "team_id": "2",
+      "raw_response": "{\"destination_set_id\":null,\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    }
+  ],
+  "3": [
+    {
+      "id": 1,
+      "team_id": "3",
+      "raw_response": "{\"set_id\":\"H1\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 2,
+      "team_id": "3",
+      "raw_response": "{\"mode\":\"Conserve\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 3,
+      "team_id": "3",
+      "raw_response": "{\"destination_set_id\":null,\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 4,
+      "team_id": "3",
+      "raw_response": "{\"mode\":\"Conserve\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 5,
+      "team_id": "3",
+      "raw_response": "{\"destination_set_id\":null,\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 6,
+      "team_id": "3",
+      "raw_response": "{\"mode\":\"Conserve\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 7,
+      "team_id": "3",
+      "raw_response": "{\"destination_set_id\":null,\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 8,
+      "team_id": "3",
+      "raw_response": "{\"mode\":\"Conserve\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 9,
+      "team_id": "3",
+      "raw_response": "{\"destination_set_id\":null,\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 10,
+      "team_id": "3",
+      "raw_response": "{\"mode\":\"Conserve\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 11,
+      "team_id": "3",
+      "raw_response": "{\"destination_set_id\":\"M1\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 12,
+      "team_id": "3",
+      "raw_response": "{\"mode\":\"Conserve\",\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    },
+    {
+      "id": 13,
+      "team_id": "3",
+      "raw_response": "{\"destination_set_id\":null,\"reason\":\"Offline Pi SDK fake provider\"}",
+      "metadata": {
+        "backend": "fake",
+        "sdk_provider_invocations": 1,
+        "fresh_context": true,
+        "user_messages": 1,
+        "active_tools": [],
+        "network_attempts": 0,
+        "api_requests": 0,
+        "api_cost_usd": 0,
+        "model": "gpt-6-luna",
+        "max_output_tokens": 256
+      }
+    }
+  ]
+}

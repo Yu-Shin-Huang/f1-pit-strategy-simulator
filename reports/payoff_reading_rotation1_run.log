@@ -1,0 +1,12 @@
+lap 5/61; $0.006096
+lap 10/61; $0.012247
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/full_race/agent_payoff_first_rotation.py", line 107, in <module>
+    if args.execute:execute(experiment,proposal,args.output)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/full_race/agent_payoff_first_rotation.py", line 84, in execute
+    if batch.failures:raise RuntimeError(batch.failures[0].error)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: RuntimeError: budget stopped dispatch

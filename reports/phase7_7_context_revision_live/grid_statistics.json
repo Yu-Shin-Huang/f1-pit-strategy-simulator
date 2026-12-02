@@ -1,0 +1,200 @@
+[
+  {
+    "group": "assisted",
+    "controller": "fixed",
+    "grid": 1,
+    "n": 2,
+    "mean_position": 2.0,
+    "win_rate": 0.0,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "assisted",
+    "controller": "fixed",
+    "grid": 2,
+    "n": 2,
+    "mean_position": 2.0,
+    "win_rate": 0.0,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "assisted",
+    "controller": "fixed",
+    "grid": 3,
+    "n": 2,
+    "mean_position": 2.5,
+    "win_rate": 0.0,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "assisted",
+    "controller": "game",
+    "grid": 1,
+    "n": 2,
+    "mean_position": 1.0,
+    "win_rate": 1.0,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "assisted",
+    "controller": "game",
+    "grid": 2,
+    "n": 2,
+    "mean_position": 1.5,
+    "win_rate": 0.5,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "assisted",
+    "controller": "game",
+    "grid": 3,
+    "n": 2,
+    "mean_position": 1.0,
+    "win_rate": 1.0,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "assisted",
+    "controller": "pi",
+    "grid": 1,
+    "n": 2,
+    "mean_position": 2.0,
+    "win_rate": 0.5,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "assisted",
+    "controller": "pi",
+    "grid": 2,
+    "n": 2,
+    "mean_position": 3.0,
+    "win_rate": 0.0,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "assisted",
+    "controller": "pi",
+    "grid": 3,
+    "n": 2,
+    "mean_position": 3.0,
+    "win_rate": 0.0,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "unassisted",
+    "controller": "fixed",
+    "grid": 1,
+    "n": 2,
+    "mean_position": 2.0,
+    "win_rate": 0.0,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "unassisted",
+    "controller": "fixed",
+    "grid": 2,
+    "n": 2,
+    "mean_position": 2.0,
+    "win_rate": 0.0,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "unassisted",
+    "controller": "fixed",
+    "grid": 3,
+    "n": 2,
+    "mean_position": 2.0,
+    "win_rate": 0.0,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "unassisted",
+    "controller": "game",
+    "grid": 1,
+    "n": 2,
+    "mean_position": 1.0,
+    "win_rate": 1.0,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "unassisted",
+    "controller": "game",
+    "grid": 2,
+    "n": 2,
+    "mean_position": 1.0,
+    "win_rate": 1.0,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "unassisted",
+    "controller": "game",
+    "grid": 3,
+    "n": 2,
+    "mean_position": 1.0,
+    "win_rate": 1.0,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "unassisted",
+    "controller": "pi",
+    "grid": 1,
+    "n": 2,
+    "mean_position": 3.0,
+    "win_rate": 0.0,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "unassisted",
+    "controller": "pi",
+    "grid": 2,
+    "n": 2,
+    "mean_position": 3.0,
+    "win_rate": 0.0,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  },
+  {
+    "group": "unassisted",
+    "controller": "pi",
+    "grid": 3,
+    "n": 2,
+    "mean_position": 3.0,
+    "win_rate": 0.0,
+    "seed_groups": 1,
+    "mean_position_seed_cluster_ci95": null,
+    "inference_note": "Rotations cluster by seed; two seeds are exploratory, not precise inference."
+  }
+]

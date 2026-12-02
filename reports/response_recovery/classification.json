@@ -1,0 +1,56 @@
+{
+  "status": "PASS_OFFLINE_CLASSIFICATION",
+  "policy": "repair-then-one-correction-v1",
+  "sources": [
+    {
+      "source": "reports/phase7_6_live",
+      "responses": 1476,
+      "original_fallbacks": 1,
+      "accepted_locally": 1476,
+      "previous_fallback_now_locally_valid": 1,
+      "format_warnings": 1,
+      "needs_correction_or_fallback": 0
+    },
+    {
+      "source": "reports/phase7_7_context_revision_live",
+      "responses": 1476,
+      "original_fallbacks": 52,
+      "accepted_locally": 1474,
+      "previous_fallback_now_locally_valid": 50,
+      "format_warnings": 50,
+      "needs_correction_or_fallback": 2
+    }
+  ],
+  "source_hashes": {
+    "reports/phase7_6_live/unassisted/rotation_1/races.json.gz": "01cdbf381e19cb192e6de5facd185ed74cb91235628b9121774d24befb6738ed",
+    "reports/phase7_6_live/unassisted/rotation_2/races.json.gz": "5a5193f03711beec2cd490cda43f65000163951e863291babc2722e02185b5dc",
+    "reports/phase7_6_live/unassisted/rotation_3/races.json.gz": "4bbf0d6f441f1fc52bd74f0d3a17935a4542407c064c9dbe461b3bf5965e05a4",
+    "reports/phase7_6_live/unassisted/rotation_4/races.json.gz": "e399434d1a77cdba9d12df217cf0497f4e724da62a6e30f5d7d9d5e616b77bf5",
+    "reports/phase7_6_live/unassisted/rotation_5/races.json.gz": "b90b08f41b3cde53a7120a72dcd1fdb0f3293a50025dc767ce1ba658cad790ee",
+    "reports/phase7_6_live/unassisted/rotation_6/races.json.gz": "f78a7a573751b7f24b20251c3db3393746ead213963f7af36816ac2c38bc55c6",
+    "reports/phase7_6_live/assisted/rotation_1/races.json.gz": "5a75b14dbe99c2de28d1eb915839c200f63ce1ac99945d104decfe0cc5c55b28",
+    "reports/phase7_6_live/assisted/rotation_2/races.json.gz": "383fc90ac8bf217920398f18ec654491764ae72594fcc61026a52da21e674a9d",
+    "reports/phase7_6_live/assisted/rotation_3/races.json.gz": "de04a2e890463e19445c81b73dfb56b6d29572da3ca9fa572feb44f123f49603",
+    "reports/phase7_6_live/assisted/rotation_4/races.json.gz": "e5a0dfd8f862368c564e9f1e11dc5a0bf062a7cfd7751314ef757814f3542f42",
+    "reports/phase7_6_live/assisted/rotation_5/races.json.gz": "15fc481721b5347f4a748f671fa384ed93bdae02419d6bdb7a7e8629e8040512",
+    "reports/phase7_6_live/assisted/rotation_6/races.json.gz": "4dcd8967a417badea4f7839098a5962cd3ac473f875d5068273c86cb2f2b8f17",
+    "reports/phase7_7_context_revision_live/unassisted/rotation_1/races.json.gz": "e4dc4bf3be0980826b3293d368264fa6670c736bc0af9c1c6e050105512102ea",
+    "reports/phase7_7_context_revision_live/unassisted/rotation_2/races.json.gz": "527d7cac53496043a4b8416dbc605d1b1940de5af9bd6d637fc09901db61fa4c",
+    "reports/phase7_7_context_revision_live/unassisted/rotation_3/races.json.gz": "3e04d2fd93d1b098fe4a3ef272b6344bb1b0db93c0602d5cc1b7623c3097a356",
+    "reports/phase7_7_context_revision_live/unassisted/rotation_4/races.json.gz": "b95a741e6560aba848dcd9215298bb0df6bd9c5727383da0ddb1254b8c0ca5c9",
+    "reports/phase7_7_context_revision_live/unassisted/rotation_5/races.json.gz": "e63221ff81ce273b580e598758a7fe6121493d48a3703424646fb331ffcb931c",
+    "reports/phase7_7_context_revision_live/unassisted/rotation_6/races.json.gz": "353d777a34aba73a470f4c7737bc3d4d1a03ae4eba5fd988e79a91e059799dff",
+    "reports/phase7_7_context_revision_live/assisted/rotation_1/races.json.gz": "e5a162105a8841780c252e10b1e9962af4c777ebd0e8474e1d2d77693d2ba6b7",
+    "reports/phase7_7_context_revision_live/assisted/rotation_2/races.json.gz": "1befdd6a2ec86ac7dda9cf83c1c5db340fa883ad8467eb54dc5f08443465e69b",
+    "reports/phase7_7_context_revision_live/assisted/rotation_3/races.json.gz": "53701eac450075262fc59a27ab70a7fab2236a57abf89ef2f1152214a5eae995",
+    "reports/phase7_7_context_revision_live/assisted/rotation_4/races.json.gz": "56a87c0314a30e6a1250e78f2b8ba3d21935b1cfc08ee1ff1811876f945b71d0",
+    "reports/phase7_7_context_revision_live/assisted/rotation_5/races.json.gz": "2cf8602bdd005c62bb1dbb634de3b14d458e2b14bf7097d55a76c57d433fef89",
+    "reports/phase7_7_context_revision_live/assisted/rotation_6/races.json.gz": "51536b2234140a84f729db6c1841a13cabcc5b94e268f0492b13c9ac4fcd1953"
+  },
+  "pi_or_sdk_runs": 0,
+  "api_requests": 0,
+  "api_cost_usd": 0,
+  "races_rerun": 0,
+  "caveat": "Only recorded response validity is reclassified. No alternate race outcomes or new performance claims are inferred.",
+  "paid_corrections_enabled": false
+}

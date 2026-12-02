@@ -1,0 +1,21 @@
+{
+  "destination_set_id": "M1",
+  "memory_update": {
+    "team_id": "1",
+    "intention": "Review PIT decision for lap 5.",
+    "uncertainties": [
+      "Future race control is uncertain."
+    ],
+    "lessons": [],
+    "reconsider_when": [
+      "Review new control status or tyre information."
+    ]
+  },
+  "pit_justification": {
+    "why_now": "Offline fixture decision.",
+    "why_this_tyre": "Legal available set.",
+    "benefit_vs_pit_loss": "Uncertain; fixture does not optimize.",
+    "compound_rule_status": "false"
+  },
+  "reason": "Offline Pi SDK fake provider"
+}

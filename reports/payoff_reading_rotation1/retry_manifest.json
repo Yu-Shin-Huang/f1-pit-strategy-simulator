@@ -1,0 +1,8 @@
+{
+  "user_approval": "try again",
+  "preserves_original_cap": true,
+  "retained_unknown_cost_usd": 0.008576,
+  "original_snapshot": "reports/payoff_reading_rotation1/attempt1",
+  "minimum_live_start_interval_seconds": 2.5,
+  "bridge_sha256": "b5ec510ecf53dc99a0adb36488432a4e8b041b8787583ba3aab9b4a1217a8d90"
+}

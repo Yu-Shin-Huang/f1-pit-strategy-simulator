@@ -1,0 +1,991 @@
+[
+  {
+    "source": "reports/phase7_6_live",
+    "condition": "assisted",
+    "rotation": 1,
+    "stage": "PIT",
+    "lap": 8,
+    "old_error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+    "outcome": "locally_valid",
+    "warnings": [
+      "json_recovered_from_prose"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 1,
+    "stage": "PIT",
+    "lap": 18,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 1,
+    "stage": "PIT",
+    "lap": 25,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 1,
+    "stage": "PACE",
+    "lap": 33,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Conserve"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 2,
+    "stage": "PIT",
+    "lap": 7,
+    "old_error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+    "outcome": "locally_valid",
+    "warnings": [
+      "json_recovered_from_prose"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 2,
+    "stage": "PIT",
+    "lap": 19,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 2,
+    "stage": "PIT",
+    "lap": 20,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 2,
+    "stage": "PIT",
+    "lap": 25,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 3,
+    "stage": "PIT",
+    "lap": 18,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 3,
+    "stage": "PIT",
+    "lap": 19,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 4,
+    "stage": "PIT",
+    "lap": 28,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 4,
+    "stage": "PIT",
+    "lap": 54,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 5,
+    "stage": "PACE",
+    "lap": 48,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Conserve"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 6,
+    "stage": "PIT",
+    "lap": 24,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 6,
+    "stage": "PACE",
+    "lap": 45,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Conserve"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 6,
+    "stage": "PACE",
+    "lap": 49,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Conserve"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 6,
+    "stage": "PACE",
+    "lap": 51,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Conserve"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 6,
+    "stage": "PACE",
+    "lap": 55,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Conserve"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "unassisted",
+    "rotation": 6,
+    "stage": "PACE",
+    "lap": 56,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Conserve"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 1,
+    "stage": "PACE",
+    "lap": 15,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Normal"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 1,
+    "stage": "PACE",
+    "lap": 24,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Push"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 1,
+    "stage": "PIT",
+    "lap": 36,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 1,
+    "stage": "PACE",
+    "lap": 41,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Conserve"
+    },
+    "recovered_proposal": {
+      "mode": "Normal"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 1,
+    "stage": "PACE",
+    "lap": 47,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Normal"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 1,
+    "stage": "PIT",
+    "lap": 57,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 2,
+    "stage": "START",
+    "lap": null,
+    "old_error": "JSONDecodeError: Extra data: line 1 column 647 (char 646)",
+    "outcome": "unresolved",
+    "new_error": "ValueError: unmatched response brace"
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 2,
+    "stage": "PACE",
+    "lap": 4,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Normal"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 2,
+    "stage": "PIT",
+    "lap": 4,
+    "old_error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+    "outcome": "locally_valid",
+    "warnings": [
+      "json_recovered_from_prose"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 2,
+    "stage": "PACE",
+    "lap": 22,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Push"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 2,
+    "stage": "PACE",
+    "lap": 46,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Conserve"
+    },
+    "recovered_proposal": {
+      "mode": "Conserve"
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 2,
+    "stage": "PIT",
+    "lap": 59,
+    "old_error": "JSONDecodeError: Extra data: line 2 column 1 (char 142)",
+    "outcome": "unresolved",
+    "new_error": "ValueError: response must contain exactly one unambiguous complete JSON object"
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 4,
+    "stage": "PIT",
+    "lap": 12,
+    "old_error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+    "outcome": "locally_valid",
+    "warnings": [
+      "json_recovered_from_prose"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 4,
+    "stage": "PIT",
+    "lap": 18,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 4,
+    "stage": "PIT",
+    "lap": 20,
+    "old_error": "ValueError: pit justification field exceeds 140 characters or is empty",
+    "outcome": "locally_valid",
+    "warnings": [
+      "pit_justification.benefit_vs_pit_loss_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": "H1"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 4,
+    "stage": "PACE",
+    "lap": 31,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Conserve"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 4,
+    "stage": "PIT",
+    "lap": 31,
+    "old_error": "ValueError: pit justification field exceeds 140 characters or is empty",
+    "outcome": "locally_valid",
+    "warnings": [
+      "pit_justification.benefit_vs_pit_loss_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": "S1"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 4,
+    "stage": "PACE",
+    "lap": 35,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Normal"
+    },
+    "recovered_proposal": {
+      "mode": "Normal"
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 4,
+    "stage": "PACE",
+    "lap": 54,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Conserve"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 5,
+    "stage": "PACE",
+    "lap": 21,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Push"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 5,
+    "stage": "PIT",
+    "lap": 24,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 5,
+    "stage": "PACE",
+    "lap": 31,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Conserve"
+    },
+    "recovered_proposal": {
+      "mode": "Normal"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 5,
+    "stage": "PIT",
+    "lap": 36,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 6,
+    "stage": "PIT",
+    "lap": 10,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 6,
+    "stage": "PIT",
+    "lap": 19,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 6,
+    "stage": "PACE",
+    "lap": 24,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Conserve"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 6,
+    "stage": "PIT",
+    "lap": 28,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 6,
+    "stage": "PACE",
+    "lap": 31,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Conserve"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 6,
+    "stage": "PIT",
+    "lap": 32,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 6,
+    "stage": "PIT",
+    "lap": 33,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 6,
+    "stage": "PIT",
+    "lap": 39,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 6,
+    "stage": "PACE",
+    "lap": 43,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "mode": "Normal"
+    },
+    "recovered_proposal": {
+      "mode": "Push"
+    },
+    "proposal_differs_from_old_execution": true
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 6,
+    "stage": "PIT",
+    "lap": 48,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  },
+  {
+    "source": "reports/phase7_7_context_revision_live",
+    "condition": "assisted",
+    "rotation": 6,
+    "stage": "PIT",
+    "lap": 50,
+    "old_error": "ValueError: reason must be a short string",
+    "outcome": "locally_valid",
+    "warnings": [
+      "reason_truncated"
+    ],
+    "old_applied_action": {
+      "destination_set_id": null
+    },
+    "recovered_proposal": {
+      "destination_set_id": null
+    },
+    "proposal_differs_from_old_execution": false
+  }
+]

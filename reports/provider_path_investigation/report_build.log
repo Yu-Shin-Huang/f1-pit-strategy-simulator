@@ -1,0 +1,30 @@
+{
+  "status": "PASS_OFFLINE_INVESTIGATION",
+  "api_calls": 0,
+  "network_connections": 0,
+  "synthetic_fetches": 4,
+  "experimental_files_unchanged": true,
+  "ledger_unchanged": true,
+  "prompts_unchanged": true,
+  "model_unchanged": true,
+  "simulation_resumed": false,
+  "findings": {
+    "application_file_is_full_http_body": false,
+    "native_structured_outputs": false,
+    "actual_wire_roles": [
+      "developer",
+      "user"
+    ],
+    "stateless_model_context_verified": true,
+    "external_global_prompt_injection_found": false,
+    "pi_appended_cwd": true,
+    "independent_automatic_retries": false,
+    "historical_http_details_recoverable": false,
+    "root_cause_established": false
+  },
+  "limitations": [
+    "Actual historical wire request/HTTP error/SSE frames were not logged.",
+    "Probe uses current installed SDK/catalog and dummy auth, with fake 400/503 responses.",
+    "No live request to reproduce the provider rejection was made."
+  ]
+}

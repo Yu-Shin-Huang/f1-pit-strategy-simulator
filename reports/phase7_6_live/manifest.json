@@ -1,0 +1,40 @@
+{
+  "run_id": "phase7_6_authorized_2026_11_29",
+  "authorization": "User requested Phase 7.6 live Pi, notify over $2, stop over $4.",
+  "planned_races": 12,
+  "laps_per_race": 61,
+  "seed": 0,
+  "grid_rotations": 6,
+  "payoff_assistance": [
+    false,
+    true
+  ],
+  "lineup": [
+    "pi",
+    "game",
+    "fixed"
+  ],
+  "max_calls": 1476,
+  "notify_usd": 2,
+  "hard_ceiling_usd": 4,
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "sdk_version": "1.6.0",
+  "pricing": {
+    "input_per_million": 0.1,
+    "output_per_million": 0.5,
+    "cache_read_per_million": 0.01
+  },
+  "pricing_source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+  "pricing_verified_on": "2026-11-29",
+  "input_reservation_token_bound": 65536,
+  "start_output_token_cap": 1024,
+  "lap_output_token_cap": 768,
+  "reasoning": "none",
+  "service_tier": "default",
+  "automatic_retries": 0,
+  "tools": [],
+  "compaction": false,
+  "bridge_sha256": "9a1c7395169038d0139e205481ee3b6cf5ca4eef5b4567e5e22871f7aa0f3a73",
+  "note": "No actual 8192-input-token cap: conservative UTF-8 wire byte bound plus overhead replaces an unavailable local tokenizer. Shared dollar ledger enforces user-authorized $4 limit."
+}

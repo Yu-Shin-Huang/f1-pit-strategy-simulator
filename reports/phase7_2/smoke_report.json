@@ -1,0 +1,40 @@
+{
+  "status": "PASS_OFFLINE_SDK_BRIDGE",
+  "cases": [
+    {
+      "case": "valid",
+      "laps": 6,
+      "teams": 3,
+      "decisions": 39,
+      "fallbacks": 0,
+      "legal_finish": true,
+      "exact_action_replay": true,
+      "fresh_controller_replay": true,
+      "sdk_fake_provider": true,
+      "fresh_context_per_call": true,
+      "api_requests": 0,
+      "api_cost_usd": 0
+    },
+    {
+      "case": "faults",
+      "laps": 6,
+      "teams": 3,
+      "decisions": 39,
+      "fallbacks": 3,
+      "legal_finish": true,
+      "exact_action_replay": true,
+      "fresh_controller_replay": true,
+      "sdk_fake_provider": true,
+      "fresh_context_per_call": true,
+      "api_requests": 0,
+      "api_cost_usd": 0
+    }
+  ],
+  "python_network_attempts": 0,
+  "node_network_attempts": 0,
+  "credentials_loaded": false,
+  "paid_backend_enabled": false,
+  "api_requests": 0,
+  "api_cost_usd": 0,
+  "paid_approval": "No paid approval requested or used"
+}

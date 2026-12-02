@@ -1,0 +1,108 @@
+{
+  "files": [
+    {
+      "path": "/Users/emilysmart/.pi/agent/settings.json",
+      "exists": true,
+      "used_by_live_custom_loader": false,
+      "sha256": "311ffb1fe6579b0df3761971a70add7b5c00f7e4d1d40782d79e5f3d716c9243",
+      "bytes": 101,
+      "safe_default_fields": {
+        "defaultProvider": "openai",
+        "defaultModel": "gpt-6.2-sol"
+      },
+      "extension_package_count": 0
+    },
+    {
+      "path": "/Users/emilysmart/.pi/agent/models.json",
+      "exists": false,
+      "used_by_live_custom_loader": false
+    },
+    {
+      "path": "/Users/emilysmart/.pi/agent/SYSTEM.md",
+      "exists": false,
+      "used_by_live_custom_loader": false
+    },
+    {
+      "path": "/Users/emilysmart/.pi/agent/APPEND_SYSTEM.md",
+      "exists": false,
+      "used_by_live_custom_loader": false
+    },
+    {
+      "path": "/Users/emilysmart/.pi/agent/AGENTS.md",
+      "exists": false,
+      "used_by_live_custom_loader": false
+    },
+    {
+      "path": "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/.pi/settings.json",
+      "exists": false,
+      "used_by_live_custom_loader": false
+    },
+    {
+      "path": "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/.pi/SYSTEM.md",
+      "exists": false,
+      "used_by_live_custom_loader": false
+    },
+    {
+      "path": "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/.pi/APPEND_SYSTEM.md",
+      "exists": false,
+      "used_by_live_custom_loader": false
+    },
+    {
+      "path": "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/AGENTS.md",
+      "exists": false,
+      "used_by_live_custom_loader": false
+    }
+  ],
+  "models_store": {
+    "path": "/Users/emilysmart/.pi/agent/models-store.json",
+    "sha256": "b2ebbf5d082491235d7c24d4b7d0f0c501376ef6e845931d7c228a3586550cee",
+    "checked_at_utc": "2026-11-20T20:49:07.429000+00:00",
+    "matching_models": [
+      {
+        "id": "gpt-6-luna",
+        "api": "openai-responses",
+        "provider": "openai",
+        "baseUrl": "https://api.openai.com/v1",
+        "contextWindow": 272000,
+        "maxTokens": 128000,
+        "reasoning": true,
+        "thinkingLevelMap": {
+          "off": "none",
+          "minimal": null,
+          "low": "low",
+          "medium": "medium",
+          "high": "high",
+          "xhigh": "xhigh",
+          "max": "max"
+        },
+        "compat": {
+          "supportsStrictMode": true,
+          "supportsOpenAIGrammarTools": true,
+          "supportsAdditionalTools": true,
+          "supportsToolSearch": true,
+          "supportsMidConvoSystemMessages": true,
+          "supportsExplicitPromptCacheMode": true,
+          "supportsMidConvoEffort": true
+        },
+        "type": "chat"
+      },
+      {
+        "id": "gpt-6-luna",
+        "api": "openai-decisions",
+        "provider": "openai",
+        "baseUrl": "https://api.openai.com/v1",
+        "contextWindow": 922000,
+        "maxTokens": null,
+        "reasoning": null,
+        "thinkingLevelMap": null,
+        "compat": null,
+        "type": "classifier"
+      }
+    ]
+  },
+  "probe_global_file_reads": [
+    "/Users/emilysmart/.pi/agent/models-store.json"
+  ],
+  "probe_writes": [],
+  "real_credentials_used_by_probe": false
+}

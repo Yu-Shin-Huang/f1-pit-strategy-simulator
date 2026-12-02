@@ -1,0 +1,11 @@
+{
+  "status": "STOPPED",
+  "completed_laps": 14,
+  "model": "gpt-6-luna",
+  "hard_ceiling_usd": 0.15,
+  "elapsed_seconds": 43.57401658402523,
+  "charged_usd": 0.017325200000000002,
+  "reserved_usd": 0.008576,
+  "api_attempts": 32,
+  "error": "RuntimeError: RuntimeError: budget stopped dispatch"
+}

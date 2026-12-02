@@ -15,6 +15,7 @@ from full_race.plan import recover_all_plans
 from full_race.pit_windows import calculate_plan_pit_windows
 from full_race.passing_report import verify_passing_replay
 from full_race.seeding import derive_seed
+from full_race.agent_contract import AgentConfig
 
 CONTROLLERS = ('game', 'fixed', 'reactive')
 MIXED_ASSIGNMENTS = tuple(permutations(('game', 'fixed', 'reactive')))
@@ -28,8 +29,17 @@ class BatchExperiment:
     assignments: tuple[tuple[str, ...], ...] = MIXED_ASSIGNMENTS
     verify_replay: bool = True
     reactive_start_tolerance: float = 2.0
+    pi_settings: AgentConfig | None = None
+    pi_backend: str = 'mock'
+    pi_profiles: tuple[str, ...] = ('neutral','neutral','neutral')
+    pi_faults: tuple = ()
 
     def __post_init__(self):
+        from full_race.agent_planning import PROFILES
+        if self.pi_backend not in ('mock','sdk_fake'):
+            raise ValueError('only free fake Pi backends are supported')
+        if len(self.pi_profiles) != 3 or any(profile not in PROFILES for profile in self.pi_profiles):
+            raise ValueError('invalid Pi profile assignment')
         if not math.isfinite(self.reactive_start_tolerance) or self.reactive_start_tolerance < 0:
             raise ValueError('reactive start tolerance must be finite and nonnegative')
         object.__setattr__(self, 'entries', tuple(self.entries))
@@ -43,7 +53,7 @@ class BatchExperiment:
             derive_seed(seed, 'validation')
         if not self.assignments or len(set(self.assignments)) != len(self.assignments):
             raise ValueError('assignments must be nonempty and unique')
-        if any(len(item) != 3 or any(kind not in CONTROLLERS + ('baseline',) for kind in item) for item in self.assignments):
+        if any(len(item) != 3 or any(kind not in CONTROLLERS + ('baseline','pi_fake') for kind in item) for item in self.assignments):
             raise ValueError('assignments need three supported controller kinds')
         if any(entry.performance != self.entries[0].performance or
                entry.retirement_risk != self.entries[0].retirement_risk for entry in self.entries):
@@ -66,6 +76,9 @@ class BatchRace:
     elapsed_seconds: float = field(compare=False)
     starting_analyses: tuple = ()
     adaptation_histories: tuple = ()
+    agent_histories: tuple = ()
+    sdk_histories: tuple = ()
+    agent_runtime: tuple = field(default=(),compare=False)
 
 
 @dataclass(frozen=True)
@@ -97,6 +110,7 @@ class BatchResult:
     def summarize(self):
         summaries = []
         kinds = CONTROLLERS + (('baseline',) if any('baseline' in race.assignment for race in self.races) else ())
+        if any('pi_fake' in race.assignment for race in self.races): kinds += ('pi_fake',)
         for kind in kinds:
             positions, times = [], []
             wins = dnfs = legal = illegal = 0
@@ -137,7 +151,8 @@ def default_experiment(seeds=tuple(range(10)), laps=8):
     return BatchExperiment(config, entries, tuple(seeds))
 
 
-def run_batch(experiment, progress=None, lap_progress=None):
+def run_batch(experiment, progress=None, lap_progress=None, pi_transport_factory=None,
+              checkpoint_dir=None, resume=False):
     records = []
     # Immutable nominal plans/windows may be reused; mutable controllers and
     # environments are always fresh. Fixed uses the fastest nominal start;
@@ -151,10 +166,20 @@ def run_batch(experiment, progress=None, lap_progress=None):
                          passing=replace(experiment.config.passing, seed=0),
                          background_traffic=replace(experiment.config.background_traffic, seed=0))
         for assignment in experiment.assignments:
+            checkpoint = None
+            if checkpoint_dir is not None:
+                import hashlib
+                import json
+                from pathlib import Path
+                from full_race.agent_checkpoint import RaceCheckpoint, canonical
+                sources = sorted(Path(__file__).parent.glob('*.py')) + sorted((Path(__file__).parent.parent/'scripts').glob('*.mjs'))
+                identity = hashlib.sha256(json.dumps(canonical((experiment, seed, assignment)),sort_keys=True).encode()
+                    + b''.join(path.read_bytes() for path in sources)).hexdigest()
+                checkpoint = RaceCheckpoint(Path(checkpoint_dir)/f'{seed}_{"_".join(assignment)}', identity, resume=resume)
             start = perf_counter()
             environment = MultiCarRaceEnvironment(config, experiment.entries)
             teams = []
-            for entry, kind in zip(experiment.entries, assignment):
+            for index,(entry, kind) in enumerate(zip(experiment.entries, assignment)):
                 if kind == 'game':
                     team = GameTheoryTeamController(entry.car_id, config, plan)
                 elif kind == 'baseline':
@@ -162,18 +187,46 @@ def run_batch(experiment, progress=None, lap_progress=None):
                     team = BaselineAdaptiveController(entry.car_id, config, plan)
                 elif kind == 'fixed':
                     team = FixedPlanRaceController(entry.car_id, plan, strict_wear=False)
+                elif kind == 'pi_fake':
+                    from full_race.agent_controller import OfflineAgentController
+                    from full_race.agent_contract import MockTransport
+                    from full_race.pi_transport import PiSdkTransport
+                    settings = replace(experiment.pi_settings or AgentConfig(pre_race_planning=True,memory_enabled=True,timeout_seconds=3),
+                                       profile=experiment.pi_profiles[index])
+                    transport = (pi_transport_factory(entry.car_id,settings) if pi_transport_factory else
+                        PiSdkTransport(faults=dict(experiment.pi_faults)) if experiment.pi_backend=='sdk_fake' else
+                        MockTransport(dict(experiment.pi_faults)))
+                    if checkpoint is not None:
+                        if getattr(transport, 'paid', True):
+                            from full_race.pi_live import AuthorizedPiTransport
+                            if not isinstance(transport, AuthorizedPiTransport):
+                                raise ValueError('checkpoint paid backend must use authorized adapter')
+                            transport.recovery = checkpoint
+                        else:
+                            from full_race.agent_checkpoint import CheckpointTransport
+                            transport = CheckpointTransport(transport, checkpoint, entry.car_id)
+                    team = OfflineAgentController(entry.car_id,config,plan,transport,settings)
                 else:
                     team = PlanAwareReactiveController(entry.car_id, config, windows,
                                                        experiment.reactive_start_tolerance)
                 teams.append(team)
             runner = MultiCarRaceRunner(environment, tuple(teams))
+            if checkpoint is not None:
+                for team in teams:
+                    if hasattr(team, 'transport'):
+                        team.checkpoint_before_decision = lambda stage, lap, car=team.car_id: checkpoint.snapshot(
+                            f'before_{car}_{stage}_{lap}', environment, runner.decision_log)
             result, error, verified = None, None, False
             starts = ()
             try:
                 runner.start()
-                starts = tuple((team.car_id, SelectStartingTire(team.plan.starting_tire_set_id)) for team in teams)
+                if checkpoint is not None:
+                    checkpoint.snapshot('started', environment, runner.decision_log)
+                starts = tuple((record.car_id,record.action) for record in runner.decision_log if record.lap is None)
                 while not environment.finished:
                     lap_result = runner.step()
+                    if checkpoint is not None:
+                        checkpoint.snapshot(f'lap_{len(environment.history)}', environment, runner.decision_log)
                     if lap_progress:
                         lap_progress(seed, assignment, lap_result)
                 result = ControlledRaceResult(environment.result(), runner.decision_log)
@@ -188,15 +241,23 @@ def run_batch(experiment, progress=None, lap_progress=None):
                     if car.retired and any(record.car_id == team.car_id and record.lap is not None
                                           and record.lap > car.retirement_lap for record in runner.decision_log):
                         raise ValueError('decision requested after DNF')
+                if checkpoint is not None:
+                    checkpoint.finish()
             except Exception as exception:
                 error = f'{type(exception).__name__}: {exception}'
+            finally:
+                for team in teams:
+                    if hasattr(getattr(team,'transport',None),'close'): team.transport.close()
             record = BatchRace(seed, assignment, config, experiment.entries, starts, result,
                                environment.history, runner.decision_log,
                                tuple((team.car_id, getattr(team, 'payoff_history', ())) for team in teams),
                                verified, error, perf_counter() - start,
                                tuple((team.car_id, getattr(team, 'starting_analysis', None),
                                       getattr(team, 'starting_choice_metadata', None)) for team in teams),
-                               tuple((team.car_id, tuple(getattr(team, 'adaptation_history', ()))) for team in teams))
+                               tuple((team.car_id, tuple(getattr(team, 'adaptation_history', ()))) for team in teams),
+                               tuple((team.car_id,tuple(getattr(team,'records',()))) for team in teams),
+                               tuple((team.car_id,tuple(getattr(getattr(team,'transport',None),'records',()))) for team in teams),
+                               tuple((team.car_id,dict(latencies_seconds=list(getattr(getattr(team,'transport',None),'latencies_seconds',())))) for team in teams))
             records.append(record)
             if progress:
                 progress(record)

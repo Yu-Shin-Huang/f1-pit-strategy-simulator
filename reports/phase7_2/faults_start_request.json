@@ -1,0 +1,177 @@
+{
+  "version": "pi-agent-v1",
+  "team_id": "1",
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "stage": "START",
+  "lap": null,
+  "instruction": "Choose one legal action; return its fields plus a short reason. No tools.",
+  "observation": {
+    "race_name": "Synthetic independent game-theory teams",
+    "race_laps": 6,
+    "configured_grid_position": 1,
+    "public_grid": [
+      [
+        "1",
+        0
+      ],
+      [
+        "2",
+        1.9
+      ],
+      [
+        "3",
+        2.0
+      ]
+    ],
+    "available_tire_sets": [
+      {
+        "set_id": "H1",
+        "compound": "Hard",
+        "initial_age": 0,
+        "available": true
+      },
+      {
+        "set_id": "M1",
+        "compound": "Medium",
+        "initial_age": 0,
+        "available": true
+      },
+      {
+        "set_id": "S1",
+        "compound": "Soft",
+        "initial_age": 0,
+        "available": true
+      }
+    ],
+    "compound_models": [
+      {
+        "compound": "Soft",
+        "pace_offset": -0.6,
+        "alpha": 0.18,
+        "beta": 0.025,
+        "warmup_profile": [
+          0.2
+        ]
+      },
+      {
+        "compound": "Medium",
+        "pace_offset": -0.2,
+        "alpha": 0.1,
+        "beta": 0.012,
+        "warmup_profile": [
+          0.4
+        ]
+      },
+      {
+        "compound": "Hard",
+        "pace_offset": 0,
+        "alpha": 0.07,
+        "beta": 0.006,
+        "warmup_profile": [
+          0.6
+        ]
+      }
+    ],
+    "car_performance": {
+      "clean_air_pace_offset": 0.0,
+      "degradation_multiplier": 1.0,
+      "warmup_multiplier": 1.0
+    },
+    "rules": {
+      "minimum_distinct_dry_compounds": 2,
+      "maximum_stops": 2
+    },
+    "race_parameters": {
+      "track_base_time": 100,
+      "pit_loss": 2.0,
+      "lap_1_fuel_time_loss": 2,
+      "pace_mode_models": [
+        {
+          "mode": "Conserve",
+          "lap_time_adjustment": 0.25,
+          "wear_increment_units": 80
+        },
+        {
+          "mode": "Normal",
+          "lap_time_adjustment": 0.0,
+          "wear_increment_units": 100
+        },
+        {
+          "mode": "Push",
+          "lap_time_adjustment": -0.2,
+          "wear_increment_units": 130
+        }
+      ],
+      "race_control_mode": "SCRIPTED",
+      "race_control_beliefs": {
+        "green_to_vsc": 0.01,
+        "green_to_safety_car": 0.015,
+        "vsc_continue_by_lap": [
+          0.3,
+          0.0
+        ],
+        "vsc_to_safety_car": 0.0,
+        "safety_car_continue_by_lap": [
+          0.9,
+          0.5555555555555556,
+          0.3,
+          0.0
+        ]
+      },
+      "vsc_parameters": {
+        "lap_time_delta": 30.0,
+        "tire_wear_multiplier": 0.5,
+        "pit_loss_multiplier": 0.6
+      },
+      "safety_car_parameters": {
+        "lap_time_delta": 45.0,
+        "tire_wear_multiplier": 0.25,
+        "pit_loss_multiplier": 0.5,
+        "compression_remaining_fraction": 0.35,
+        "queue_gap": 0.5
+      },
+      "pit_reaction_time_seconds": 2.0
+    }
+  },
+  "legal_actions": [
+    {
+      "set_id": "H1"
+    },
+    {
+      "set_id": "M1"
+    },
+    {
+      "set_id": "S1"
+    }
+  ],
+  "context": {
+    "team_identity": {
+      "id": "1",
+      "name": "Offline Team 1"
+    },
+    "personality": null,
+    "private_plan": null,
+    "memory_summary": null,
+    "payoff_forecasts": null
+  },
+  "response_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "set_id",
+      "reason"
+    ],
+    "properties": {
+      "set_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "reason": {
+        "type": "string",
+        "maxLength": 240
+      }
+    }
+  },
+  "recent_decisions": []
+}

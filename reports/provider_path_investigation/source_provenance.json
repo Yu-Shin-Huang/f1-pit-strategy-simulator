@@ -1,0 +1,78 @@
+[
+  {
+    "path": "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/full_race/agent_manual_resume.py",
+    "sha256": "184737b7d8ab4b0492e057323f706ecf4eac0a045dd076586ff33f031317615c"
+  },
+  {
+    "path": "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/full_race/agent_controller.py",
+    "sha256": "5d7f50d24d7e473688fc77b9ecd688f06dc32bba8af197556f49bcc151bf9e89"
+  },
+  {
+    "path": "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/full_race/pi_transport.py",
+    "sha256": "df0ac95d8d44be79324d872d08b1d9e61b963d3b770ff7bc33ef6b249aefaab5"
+  },
+  {
+    "path": "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/full_race/pi_live.py",
+    "sha256": "c8ad985ead0bdbb2319ecb7028e9a697b32548d1ba220834540970a048d7bfad"
+  },
+  {
+    "path": "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/scripts/pi_live_bridge.mjs",
+    "sha256": "b5ec510ecf53dc99a0adb36488432a4e8b041b8787583ba3aab9b4a1217a8d90"
+  },
+  {
+    "path": "/Users/emilysmart/miniforge3/envs/pi_agent/lib/node_modules/@earendil-works/pi-coding-agent/dist/core/sdk.js",
+    "sha256": "c43e4e1d49ac3ec4b9f48465bf2081bc5980b55f23d44040d02e9046dea45725"
+  },
+  {
+    "path": "/Users/emilysmart/miniforge3/envs/pi_agent/lib/node_modules/@earendil-works/pi-coding-agent/dist/core/system-prompt.js",
+    "sha256": "5f68e89c31ba3d4d1af8ad2bfd0c7c548879d47ee6ab4aabee50a826100da32c"
+  },
+  {
+    "path": "/Users/emilysmart/miniforge3/envs/pi_agent/lib/node_modules/@earendil-works/pi-coding-agent/dist/core/agent-session.js",
+    "sha256": "cd1c9fc3139e6dcd5320b55414aa5fdf12dbea32d4fd38da2c9a57be0d3677c3"
+  },
+  {
+    "path": "/Users/emilysmart/miniforge3/envs/pi_agent/lib/node_modules/@earendil-works/pi-coding-agent/dist/core/model-runtime.js",
+    "sha256": "b17018cb70007a194f10b2aaf5ec3631329db20cf853ddc9ce4088e6b4373ab1"
+  },
+  {
+    "path": "/Users/emilysmart/miniforge3/envs/pi_agent/lib/node_modules/@earendil-works/pi-coding-agent/dist/core/model-config.js",
+    "sha256": "f03200776dbefa9171da850724e2e2eb20d865768feb0cb3f5b9e5f3260d13fe"
+  },
+  {
+    "path": "/Users/emilysmart/miniforge3/envs/pi_agent/lib/node_modules/@earendil-works/pi-coding-agent/dist/core/settings-manager.js",
+    "sha256": "66edb495ff9767e7f2ce0d2f4e2d102532e4b396ad7bc7c3c648c7c12c0fe71d"
+  },
+  {
+    "path": "/Users/emilysmart/miniforge3/envs/pi_agent/lib/node_modules/@earendil-works/pi-coding-agent/dist/core/session-manager.js",
+    "sha256": "2628f797997ea3a133573ff8f36a050cdc1d74d2d346b856f328e5e7da42aba1"
+  },
+  {
+    "path": "/Users/emilysmart/miniforge3/envs/pi_agent/lib/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/api/openai-responses.js",
+    "sha256": "c35b80b2eb7f84b0ea1d939784943038956aefec7b624ed7862ebe2fd9d40c4b"
+  },
+  {
+    "path": "/Users/emilysmart/miniforge3/envs/pi_agent/lib/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/api/openai-responses-shared.js",
+    "sha256": "9cb668bc91df45533bbc5275b68e2430414d7dd7021f924819feec070f0e60c9"
+  },
+  {
+    "path": "/Users/emilysmart/miniforge3/envs/pi_agent/lib/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/api/simple-options.js",
+    "sha256": "7e80e985f50d968dfd4422ed501d87280236470bff996c8f05f18d220dce1e53"
+  },
+  {
+    "path": "/Users/emilysmart/miniforge3/envs/pi_agent/lib/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/provider-retry.js",
+    "sha256": "46da2f14c0f5d58164a44c1b2837d8ab7674ded3ae4c732d02ae62c87b39b939"
+  },
+  {
+    "path": "/Users/emilysmart/miniforge3/envs/pi_agent/lib/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/error-body.js",
+    "sha256": "801ecb214fdd46b059454c515f09624c3c968eb669722dcec846b79017bd04f2"
+  },
+  {
+    "path": "/Users/emilysmart/miniforge3/envs/pi_agent/lib/node_modules/@earendil-works/pi-coding-agent/node_modules/openai/core/error.mjs",
+    "sha256": "f9af78fa51cabb0128ebdd820259ba93a38d405434e698381b9dbc5b7ca55174"
+  },
+  {
+    "path": "/Users/emilysmart/miniforge3/envs/pi_agent/lib/node_modules/@earendil-works/pi-coding-agent/node_modules/openai/client.mjs",
+    "sha256": "7cffd2a437dc1edac10bfec9118ca879848afbddc06e33d428ebf326cdd9f537"
+  }
+]

@@ -1,0 +1,13 @@
+lap 15/61; confirmed $0.018911; retained $0.008576
+lap 20/61; confirmed $0.025021; retained $0.008576
+lap 25/61; confirmed $0.030562; retained $0.008576
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/full_race/agent_manual_resume.py", line 136, in <module>
+    if args.execute_manual_retry:execute_retry(args.root)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/full_race/agent_manual_resume.py", line 119, in execute_retry
+    if batch.failures:raise RuntimeError(batch.failures[0].error)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: RuntimeError: spending guard stopped dispatch

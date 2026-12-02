@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "races": 12,
+  "laps_per_race": 6,
+  "provider": "fake",
+  "actual_api_requests": 0,
+  "actual_api_cost_usd": 0,
+  "hard_ceiling_usd": 1
+}

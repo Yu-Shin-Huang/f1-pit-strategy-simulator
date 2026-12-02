@@ -1,0 +1,419 @@
+{
+  "version": "pi-agent-v5",
+  "team_id": "1",
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "stage": "PACE",
+  "lap": 1,
+  "instruction": "Use your competent fictional profile as a soft preference, not a forced action. Plans are advisory; follow the schema and current legal actions. No tools. Optional memory_update replaces only your bounded private strategy notes. Current observations and legal actions are authoritative, not memory notes. Public_model contains the exact nominal equations and coefficients; retain them for this decision. Own_progress is factual executed pit history, not a recommendation. One stop is allowed; two distinct compounds do not mean two stops. Evaluate remaining-stint degradation and pit loss; plans are advisory. Keep reason short and return exactly one JSON object.",
+  "observation": {
+    "lap": 1,
+    "race_laps": 61,
+    "rules": {
+      "minimum_distinct_dry_compounds": 2,
+      "maximum_stops": 2
+    },
+    "pit_reaction_time_seconds": 2.0,
+    "race_control": {
+      "state": "GREEN",
+      "laps_elapsed": 0,
+      "ending_this_lap": false,
+      "is_restart": false
+    },
+    "classification": {
+      "completed_lap": 0,
+      "ordered_cars": [
+        {
+          "position": 1,
+          "car_id": "1",
+          "display_name": "Car 1",
+          "completed_laps": 0,
+          "cumulative_elapsed_time": 0,
+          "gap_to_leader": 0.0,
+          "gap_to_car_ahead": null,
+          "gap_to_car_behind": 0.25,
+          "position_change": 0,
+          "retired": false
+        },
+        {
+          "position": 2,
+          "car_id": "2",
+          "display_name": "Car 2",
+          "completed_laps": 0,
+          "cumulative_elapsed_time": 0.25,
+          "gap_to_leader": 0.25,
+          "gap_to_car_ahead": 0.25,
+          "gap_to_car_behind": 0.15000000000000002,
+          "position_change": 0,
+          "retired": false
+        },
+        {
+          "position": 3,
+          "car_id": "3",
+          "display_name": "Car 3",
+          "completed_laps": 0,
+          "cumulative_elapsed_time": 0.4,
+          "gap_to_leader": 0.4,
+          "gap_to_car_ahead": 0.15000000000000002,
+          "gap_to_car_behind": null,
+          "position_change": 0,
+          "retired": false
+        }
+      ]
+    },
+    "pit_traffic_forecast": {
+      "probability": 0.3,
+      "delay_seconds": 0.8
+    },
+    "own": {
+      "elapsed_time": 0,
+      "current_tire_set_id": "M1",
+      "physical_tire_age": 0,
+      "effective_wear_units": 0,
+      "remaining_tire_sets": [
+        {
+          "set_id": "H1",
+          "compound": "Hard",
+          "initial_age": 0,
+          "available": true
+        },
+        {
+          "set_id": "S1",
+          "compound": "Soft",
+          "initial_age": 0,
+          "available": true
+        }
+      ],
+      "compounds_used": [
+        "Medium"
+      ],
+      "pending_traffic_forecast": {
+        "probability": 0.0,
+        "delay_seconds": 0.0
+      },
+      "last_background_traffic_loss": 0.0
+    },
+    "competitors": [
+      {
+        "car_id": "2",
+        "display_name": "Car 2",
+        "current_compound": "Hard",
+        "tire_stint_laps": 0,
+        "stops_completed": 0,
+        "finished": false,
+        "position": 2,
+        "gap_to_leader": 0.25,
+        "gap_to_car_ahead": 0.25,
+        "gap_to_car_behind": 0.15000000000000002,
+        "last_lap_time": null,
+        "last_lap_was_pit": false,
+        "pending_traffic_forecast": {
+          "probability": 0.0,
+          "delay_seconds": 0.0
+        },
+        "retired": false
+      },
+      {
+        "car_id": "3",
+        "display_name": "Car 3",
+        "current_compound": "Hard",
+        "tire_stint_laps": 0,
+        "stops_completed": 0,
+        "finished": false,
+        "position": 3,
+        "gap_to_leader": 0.4,
+        "gap_to_car_ahead": 0.15000000000000002,
+        "gap_to_car_behind": null,
+        "last_lap_time": null,
+        "last_lap_was_pit": false,
+        "pending_traffic_forecast": {
+          "probability": 0.0,
+          "delay_seconds": 0.0
+        },
+        "retired": false
+      }
+    ]
+  },
+  "legal_actions": [
+    {
+      "mode": "Conserve"
+    },
+    {
+      "mode": "Normal"
+    },
+    {
+      "mode": "Push"
+    }
+  ],
+  "context": {
+    "team_identity": {
+      "id": "1",
+      "name": "Car 1"
+    },
+    "personality": {
+      "id": "neutral",
+      "name": "Neutral",
+      "description": "Evaluate evidence without a prescribed risk preference.",
+      "objective": "Fictional experimental profile, not a historical claim. Minimize expected finishing position, then race time. Follow identical rules and information limits. Do not force risky or bad actions; identical decisions across profiles are valid. The private plan is advisory, not an execution command."
+    },
+    "private_plan": {
+      "team_id": "1",
+      "tire_sequence": [
+        "M1",
+        "H1",
+        "S1"
+      ],
+      "pit_windows": [
+        {
+          "earliest_lap": 20,
+          "latest_lap": 25
+        },
+        {
+          "earliest_lap": 42,
+          "latest_lap": 47
+        }
+      ],
+      "pace_approach": "Normal",
+      "contingencies": {
+        "sc": "Consider pitting under SC if the stop enables a viable stint and compound requirement.",
+        "vsc": "Consider pitting under VSC when the stop fits a viable stint.",
+        "traffic": "Avoid sacrificing track position for a marginal tyre advantage."
+      }
+    },
+    "memory_summary": null,
+    "payoff_forecasts": null,
+    "public_model": {
+      "version": "public-physics-v1",
+      "scope": "Public nominal parameters only; sampled deviations, rival wear and future outcomes are unknown.",
+      "equations": {
+        "wear_age": "w = effective_wear_units / 100",
+        "degradation": "degradation_seconds = (alpha*w + beta*w*w) * own_nominal_car.degradation_multiplier",
+        "fuel": "fuel_seconds = lap_1_fuel_time_loss * (race_laps - lap + 1) / race_laps",
+        "green_clean_lap": "track_base_time + fuel + compound.pace_offset + own_nominal_car.clean_air_pace_offset + mode.lap_time_adjustment + degradation + warmup",
+        "warmup": "warmup_profile[warmup_step] * own_nominal_car.warmup_multiplier; zero once the profile ends; grid tyres are prepared.",
+        "green_wear": "next_wear_units = current_wear_units + mode.wear_increment_units + following_added_wear",
+        "controlled_wear": "VSC/SC: base increment=max(1,round(100*tire_wear_multiplier)), independent of pace; then following added wear.",
+        "neutralized_lap": "VSC/SC time before interactions = max(green_clean_lap, track_base_time + fuel + lap_time_delta).",
+        "pit": "Add pit_loss * current_control.pit_loss_multiplier; GREEN multiplier=1. Pit lap uses OLD tyre; selected tyre starts NEXT lap.",
+        "reset": "After pitting, wear_units=selected_set.initial_age*100; warmup_step=0.",
+        "interactions": "Dirty air, close-range gains, sampled background traffic and pass/battle timing can modify time and wear; clean-lap formulas are not a whole-race forecast."
+      },
+      "compound_models": [
+        {
+          "compound": "Soft",
+          "pace_offset": 0.0,
+          "alpha": 0.08,
+          "beta": 0.003,
+          "warmup_profile": [
+            0.5
+          ]
+        },
+        {
+          "compound": "Medium",
+          "pace_offset": 0.3,
+          "alpha": 0.045,
+          "beta": 0.0008,
+          "warmup_profile": [
+            0.8,
+            0.3
+          ]
+        },
+        {
+          "compound": "Hard",
+          "pace_offset": 0.6,
+          "alpha": 0.025,
+          "beta": 0.00035,
+          "warmup_profile": [
+            1.2,
+            0.5
+          ]
+        }
+      ],
+      "pace_modes": [
+        {
+          "mode": "Conserve",
+          "lap_time_adjustment": 0.25,
+          "wear_increment_units": 80
+        },
+        {
+          "mode": "Normal",
+          "lap_time_adjustment": 0.0,
+          "wear_increment_units": 100
+        },
+        {
+          "mode": "Push",
+          "lap_time_adjustment": -0.2,
+          "wear_increment_units": 130
+        }
+      ],
+      "own_nominal_car": {
+        "clean_air_pace_offset": 0.0,
+        "degradation_multiplier": 1.0,
+        "warmup_multiplier": 1.0
+      },
+      "track_base_time": 103.0,
+      "lap_1_fuel_time_loss": 6.0,
+      "pit_loss": 22.0,
+      "vsc": {
+        "lap_time_delta": 30.0,
+        "tire_wear_multiplier": 0.5,
+        "pit_loss_multiplier": 0.6
+      },
+      "sc": {
+        "lap_time_delta": 45.0,
+        "tire_wear_multiplier": 0.25,
+        "pit_loss_multiplier": 0.5,
+        "compression_remaining_fraction": 0.35,
+        "queue_gap": 0.5
+      },
+      "rules": {
+        "minimum_distinct_dry_compounds": 2,
+        "maximum_stops": 2
+      },
+      "examples": [
+        {
+          "compound": "Soft",
+          "wear_units": 2000,
+          "normal_equivalent_age": 20.0,
+          "degradation_seconds": 2.8
+        },
+        {
+          "compound": "Medium",
+          "wear_units": 2000,
+          "normal_equivalent_age": 20.0,
+          "degradation_seconds": 1.22
+        },
+        {
+          "compound": "Hard",
+          "wear_units": 2000,
+          "normal_equivalent_age": 20.0,
+          "degradation_seconds": 0.64
+        }
+      ],
+      "stop_rule": "At least two distinct compounds does NOT mean two stops. One stop is allowed; maximum_stops is an upper bound. Do not use every set merely because it is available. Stay out after meeting the compound rule if that is better."
+    },
+    "own_progress": {
+      "stops_completed": 0,
+      "stops_remaining": 2,
+      "compound_requirement_satisfied": false,
+      "compounds_already_used": [
+        "Medium"
+      ],
+      "remaining_laps_including_current": 61,
+      "current_nominal_pit_loss_seconds": 22.0,
+      "pit_history": [],
+      "next_advisory_window": {
+        "earliest_lap": 20,
+        "latest_lap": 25
+      }
+    }
+  },
+  "response_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "mode",
+      "reason"
+    ],
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": [
+          "Conserve",
+          "Normal",
+          "Push"
+        ]
+      },
+      "reason": {
+        "type": "string",
+        "maxLength": 240
+      },
+      "memory_update": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "team_id",
+              "intention",
+              "uncertainties",
+              "lessons",
+              "reconsider_when"
+            ],
+            "properties": {
+              "team_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "intention": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "uncertainties": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              },
+              "lessons": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              },
+              "reconsider_when": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "recent_decisions": [
+    {
+      "stage": "START",
+      "lap": null,
+      "action": {
+        "set_id": "M1",
+        "private_plan": {
+          "team_id": "1",
+          "tire_sequence": [
+            "M1",
+            "H1",
+            "S1"
+          ],
+          "pit_windows": [
+            {
+              "earliest_lap": 20,
+              "latest_lap": 25
+            },
+            {
+              "earliest_lap": 42,
+              "latest_lap": 47
+            }
+          ],
+          "pace_approach": "Normal",
+          "contingencies": {
+            "sc": "Consider pitting under SC if the stop enables a viable stint and compound requirement.",
+            "vsc": "Consider pitting under VSC when the stop fits a viable stint.",
+            "traffic": "Avoid sacrificing track position for a marginal tyre advantage."
+          }
+        }
+      }
+    }
+  ]
+}

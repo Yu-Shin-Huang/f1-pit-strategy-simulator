@@ -206,6 +206,7 @@ def batch_statistics(batch, repetitions=2000):
                 if len(races)==len(batch.experiment.assignments) and all(not race.error for race in races)}
     output = {}
     kinds = CONTROLLERS + (('baseline',) if any('baseline' in race.assignment for race in batch.races) else ())
+    if any('pi_fake' in race.assignment for race in batch.races): kinds += ('pi_fake',)
     seed_positions = {kind: {} for kind in kinds}
     for kind in kinds:
         positions, times, gaps, wins, dnfs = [], [], [], [], []
@@ -319,7 +320,7 @@ def load_batch_evidence(path):
     """Reconstruct only a fixed registry of project dataclasses/enums; no pickle."""
     import importlib
     modules=('models','physics','interactions','background_traffic','passing','seeding','retirement',
-             'uncertainty','environment','multi_car_environment','controllers','game_team','game_evaluation','monte_carlo','starting_game')
+             'uncertainty','environment','multi_car_environment','controllers','game_team','game_evaluation','monte_carlo','starting_game','agent_contract')
     registry={}
     enums={}
     for name in modules:
@@ -335,13 +336,15 @@ def load_batch_evidence(path):
         if isinstance(value,list):
             return tuple(decode(item) for item in value)
         if isinstance(value,dict):
-            if 'nonfinite' in value:
+            if set(value)=={'nonfinite'}:
                 return float(value['nonfinite'])
-            if 'enum' in value:
+            if set(value)=={'enum','value'} and isinstance(value['enum'],str):
                 return enums[value['enum']](value['value'])
-            if 'type' in value:
+            if set(value)=={'type','fields'} and isinstance(value['type'],str) and isinstance(value['fields'],dict):
                 cls=registry[value['type']]
-                kwargs={name:decode(item) for name,item in value['fields'].items()}
+                kwargs={name:(tuple((car,tuple(records)) for car,records in item)
+                              if cls.__name__=='BatchRace' and name in ('agent_histories','sdk_histories')
+                              else decode(item)) for name,item in value['fields'].items()}
                 # Set semantics matter for equality/hash and model validation.
                 if 'compounds_used' in kwargs:
                     kwargs['compounds_used']=frozenset(kwargs['compounds_used'])

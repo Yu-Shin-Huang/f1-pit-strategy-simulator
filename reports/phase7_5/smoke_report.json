@@ -1,0 +1,57 @@
+{
+  "status": "PASS_OFFLINE_UNSOLVED_PAYOFF_ASSISTANCE",
+  "protocol": "pi-agent-v4",
+  "cases": [
+    {
+      "case": "unassisted",
+      "laps": 6,
+      "teams": 3,
+      "decisions": 39,
+      "tables_sent": 0,
+      "budget_omissions": 0,
+      "fallback_actions": 0,
+      "maximum_request_bytes": 4974,
+      "maximum_table_bytes": 0,
+      "legal_finish": true,
+      "exact_action_replay": true,
+      "fresh_controller_replay": true,
+      "saved_coverage_and_memory_audit": true
+    },
+    {
+      "case": "assisted",
+      "laps": 6,
+      "teams": 3,
+      "decisions": 39,
+      "tables_sent": 36,
+      "budget_omissions": 0,
+      "fallback_actions": 0,
+      "maximum_request_bytes": 14246,
+      "maximum_table_bytes": 9465,
+      "legal_finish": true,
+      "exact_action_replay": true,
+      "fresh_controller_replay": true,
+      "saved_coverage_and_memory_audit": true
+    },
+    {
+      "case": "table_budget",
+      "laps": 6,
+      "teams": 3,
+      "decisions": 39,
+      "tables_sent": 0,
+      "budget_omissions": 36,
+      "fallback_actions": 0,
+      "maximum_request_bytes": 5052,
+      "maximum_table_bytes": 9465,
+      "legal_finish": true,
+      "exact_action_replay": true,
+      "fresh_controller_replay": true,
+      "saved_coverage_and_memory_audit": true
+    }
+  ],
+  "api_requests": 0,
+  "network_attempts": 0,
+  "api_cost_usd": 0,
+  "paid_backend_enabled": false,
+  "sdk_provider": "fake",
+  "note": "Forecast provision is tested; no live-model performance or benefit claim."
+}

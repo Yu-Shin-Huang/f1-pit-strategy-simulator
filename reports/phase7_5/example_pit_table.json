@@ -1,0 +1,214 @@
+{
+  "stage": "PIT",
+  "lap": 1,
+  "team_id": "3",
+  "cars": [
+    "1",
+    "2",
+    "3"
+  ],
+  "own_pace": "Conserve",
+  "conditioned_on": [
+    {
+      "car_id": "1",
+      "position": 1,
+      "pits": false,
+      "destination_compound": null
+    }
+  ],
+  "columns": [
+    "joint_actions",
+    "expected_position",
+    "expected_total_race_seconds",
+    "legal_finish_possible"
+  ],
+  "assumptions": [
+    "Approximate forecasts, not guaranteed outcomes or recommendations.",
+    "Own wear exact; rival wear estimated as 100 units per public stint lap; rivals assumed Normal now.",
+    "One physical set per compound; rival inventory estimated from observed compounds.",
+    "Current interactions plus limited next-lap correction and individual optimized continuations; not a full future battle rollout.",
+    "Future DNF and hidden sampled performance are not forecast.",
+    "All current legal combinations shown; infeasible terminal continuations have null forecasts.",
+    "Rows ordered by actions only; PIT conditions only on visible commitments."
+  ],
+  "action_options": [
+    [
+      "Stay/Normal"
+    ],
+    [
+      "Pit:Medium/Normal",
+      "Pit:Soft/Normal",
+      "Stay/Normal"
+    ],
+    [
+      "Pit:Medium/Conserve",
+      "Pit:Soft/Conserve",
+      "Stay/Conserve"
+    ]
+  ],
+  "row_count": 9,
+  "rows": [
+    [
+      [
+        "Stay/Normal",
+        "Pit:Medium/Normal",
+        "Pit:Medium/Conserve"
+      ],
+      [
+        1.0,
+        2.21,
+        2.79
+      ],
+      [
+        607.582,
+        611.454,
+        612.071
+      ],
+      true
+    ],
+    [
+      [
+        "Stay/Normal",
+        "Pit:Medium/Normal",
+        "Pit:Soft/Conserve"
+      ],
+      [
+        1.0,
+        2.79,
+        2.21
+      ],
+      [
+        607.582,
+        611.454,
+        611.238
+      ],
+      true
+    ],
+    [
+      [
+        "Stay/Normal",
+        "Pit:Medium/Normal",
+        "Stay/Conserve"
+      ],
+      [
+        1.0,
+        3.0,
+        2.0
+      ],
+      [
+        607.582,
+        611.512,
+        609.856
+      ],
+      true
+    ],
+    [
+      [
+        "Stay/Normal",
+        "Pit:Soft/Normal",
+        "Pit:Medium/Conserve"
+      ],
+      [
+        1.0,
+        2.0,
+        3.0
+      ],
+      [
+        607.582,
+        610.621,
+        612.071
+      ],
+      true
+    ],
+    [
+      [
+        "Stay/Normal",
+        "Pit:Soft/Normal",
+        "Pit:Soft/Conserve"
+      ],
+      [
+        1.0,
+        2.21,
+        2.79
+      ],
+      [
+        607.582,
+        610.621,
+        611.238
+      ],
+      true
+    ],
+    [
+      [
+        "Stay/Normal",
+        "Pit:Soft/Normal",
+        "Stay/Conserve"
+      ],
+      [
+        1.0,
+        3.0,
+        2.0
+      ],
+      [
+        607.582,
+        610.679,
+        609.856
+      ],
+      true
+    ],
+    [
+      [
+        "Stay/Normal",
+        "Stay/Normal",
+        "Pit:Medium/Conserve"
+      ],
+      [
+        1.0,
+        2.0,
+        3.0
+      ],
+      [
+        607.582,
+        609.509,
+        611.874
+      ],
+      true
+    ],
+    [
+      [
+        "Stay/Normal",
+        "Stay/Normal",
+        "Pit:Soft/Conserve"
+      ],
+      [
+        1.0,
+        2.0,
+        3.0
+      ],
+      [
+        607.582,
+        609.509,
+        611.041
+      ],
+      true
+    ],
+    [
+      [
+        "Stay/Normal",
+        "Stay/Normal",
+        "Stay/Conserve"
+      ],
+      [
+        1.0,
+        2.069677,
+        2.930323
+      ],
+      [
+        607.582,
+        609.629,
+        610.203
+      ],
+      true
+    ]
+  ]
+}

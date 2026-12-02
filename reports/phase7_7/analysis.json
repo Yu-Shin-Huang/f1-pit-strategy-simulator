@@ -1,0 +1,1384 @@
+{
+  "status": "PASS_SEED0_DESCRIPTIVE_AUDIT",
+  "seeds": [
+    0
+  ],
+  "races": 12,
+  "independent_seed_groups": 1,
+  "api_requests_during_analysis": 0,
+  "api_cost_during_analysis_usd": 0,
+  "historical_api_token_cost_usd": 0.3193875,
+  "source_hashes": {
+    "reports/phase7_6_live/unassisted/rotation_1/races.json.gz": "01cdbf381e19cb192e6de5facd185ed74cb91235628b9121774d24befb6738ed",
+    "reports/phase7_6_live/unassisted/rotation_2/races.json.gz": "5a5193f03711beec2cd490cda43f65000163951e863291babc2722e02185b5dc",
+    "reports/phase7_6_live/unassisted/rotation_3/races.json.gz": "4bbf0d6f441f1fc52bd74f0d3a17935a4542407c064c9dbe461b3bf5965e05a4",
+    "reports/phase7_6_live/unassisted/rotation_4/races.json.gz": "e399434d1a77cdba9d12df217cf0497f4e724da62a6e30f5d7d9d5e616b77bf5",
+    "reports/phase7_6_live/unassisted/rotation_5/races.json.gz": "b90b08f41b3cde53a7120a72dcd1fdb0f3293a50025dc767ce1ba658cad790ee",
+    "reports/phase7_6_live/unassisted/rotation_6/races.json.gz": "f78a7a573751b7f24b20251c3db3393746ead213963f7af36816ac2c38bc55c6",
+    "reports/phase7_6_live/assisted/rotation_1/races.json.gz": "5a75b14dbe99c2de28d1eb915839c200f63ce1ac99945d104decfe0cc5c55b28",
+    "reports/phase7_6_live/assisted/rotation_2/races.json.gz": "383fc90ac8bf217920398f18ec654491764ae72594fcc61026a52da21e674a9d",
+    "reports/phase7_6_live/assisted/rotation_3/races.json.gz": "de04a2e890463e19445c81b73dfb56b6d29572da3ca9fa572feb44f123f49603",
+    "reports/phase7_6_live/assisted/rotation_4/races.json.gz": "e5a0dfd8f862368c564e9f1e11dc5a0bf062a7cfd7751314ef757814f3542f42",
+    "reports/phase7_6_live/assisted/rotation_5/races.json.gz": "15fc481721b5347f4a748f671fa384ed93bdae02419d6bdb7a7e8629e8040512",
+    "reports/phase7_6_live/assisted/rotation_6/races.json.gz": "4dcd8967a417badea4f7839098a5962cd3ac473f875d5068273c86cb2f2b8f17"
+  },
+  "performance": [
+    {
+      "condition": "assisted",
+      "matchup": "Pi/game/fixed",
+      "controller": "fixed",
+      "races": 6,
+      "p1_n": 2,
+      "p2_n": 2,
+      "p3_n": 2,
+      "p1_mean_finish": 2,
+      "p2_mean_finish": 2,
+      "p3_mean_finish": 2,
+      "overall_grid_balanced_mean": 2,
+      "pooled_mean_finish": 2,
+      "wins": 0,
+      "dnfs": 0,
+      "mean_gap_seconds": 9.443982453106855,
+      "mean_elapsed_seconds": 6588.675708242032
+    },
+    {
+      "condition": "assisted",
+      "matchup": "Pi/game/fixed",
+      "controller": "game",
+      "races": 6,
+      "p1_n": 2,
+      "p2_n": 2,
+      "p3_n": 2,
+      "p1_mean_finish": 1,
+      "p2_mean_finish": 1,
+      "p3_mean_finish": 1,
+      "overall_grid_balanced_mean": 1,
+      "pooled_mean_finish": 1,
+      "wins": 6,
+      "dnfs": 0,
+      "mean_gap_seconds": 0.0,
+      "mean_elapsed_seconds": 6579.231725788924
+    },
+    {
+      "condition": "assisted",
+      "matchup": "Pi/game/fixed",
+      "controller": "pi",
+      "races": 6,
+      "p1_n": 2,
+      "p2_n": 2,
+      "p3_n": 2,
+      "p1_mean_finish": 3,
+      "p2_mean_finish": 3,
+      "p3_mean_finish": 3,
+      "overall_grid_balanced_mean": 3,
+      "pooled_mean_finish": 3,
+      "wins": 0,
+      "dnfs": 0,
+      "mean_gap_seconds": 81.46956571329565,
+      "mean_elapsed_seconds": 6660.701291502221
+    },
+    {
+      "condition": "unassisted",
+      "matchup": "Pi/game/fixed",
+      "controller": "fixed",
+      "races": 6,
+      "p1_n": 2,
+      "p2_n": 2,
+      "p3_n": 2,
+      "p1_mean_finish": 2,
+      "p2_mean_finish": 2,
+      "p3_mean_finish": 2,
+      "overall_grid_balanced_mean": 2,
+      "pooled_mean_finish": 2,
+      "wins": 0,
+      "dnfs": 0,
+      "mean_gap_seconds": 9.902994690070349,
+      "mean_elapsed_seconds": 6589.156671904061
+    },
+    {
+      "condition": "unassisted",
+      "matchup": "Pi/game/fixed",
+      "controller": "game",
+      "races": 6,
+      "p1_n": 2,
+      "p2_n": 2,
+      "p3_n": 2,
+      "p1_mean_finish": 1,
+      "p2_mean_finish": 1,
+      "p3_mean_finish": 1,
+      "overall_grid_balanced_mean": 1,
+      "pooled_mean_finish": 1,
+      "wins": 6,
+      "dnfs": 0,
+      "mean_gap_seconds": 0.0,
+      "mean_elapsed_seconds": 6579.25367721399
+    },
+    {
+      "condition": "unassisted",
+      "matchup": "Pi/game/fixed",
+      "controller": "pi",
+      "races": 6,
+      "p1_n": 2,
+      "p2_n": 2,
+      "p3_n": 2,
+      "p1_mean_finish": 3,
+      "p2_mean_finish": 3,
+      "p3_mean_finish": 3,
+      "overall_grid_balanced_mean": 3,
+      "pooled_mean_finish": 3,
+      "wins": 0,
+      "dnfs": 0,
+      "mean_gap_seconds": 124.92197919707935,
+      "mean_elapsed_seconds": 6704.17565641107
+    }
+  ],
+  "controller_races": [
+    {
+      "condition": "unassisted",
+      "rotation": 1,
+      "matchup": "Pi/game/fixed",
+      "controller": "pi",
+      "grid": 1,
+      "car_id": "1",
+      "position": 3,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 134.45340625674362,
+      "elapsed_seconds": 6713.248909999999,
+      "starting_set": "M1",
+      "pit_laps": [
+        20,
+        22
+      ],
+      "stops": [
+        {
+          "lap": 20,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        },
+        {
+          "lap": 22,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Normal": 25,
+        "Push": 36
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 1,
+      "matchup": "Pi/game/fixed",
+      "controller": "game",
+      "grid": 2,
+      "car_id": "2",
+      "position": 1,
+      "win": true,
+      "retired": false,
+      "gap_seconds": 0.0,
+      "elapsed_seconds": 6578.795503743256,
+      "starting_set": "H1",
+      "pit_laps": [
+        31
+      ],
+      "stops": [
+        {
+          "lap": 31,
+          "race_control": "VSC",
+          "pit_loss": 13.2
+        }
+      ],
+      "pace_counts": {
+        "Conserve": 16,
+        "Normal": 26,
+        "Push": 19
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 1,
+      "matchup": "Pi/game/fixed",
+      "controller": "fixed",
+      "grid": 3,
+      "car_id": "3",
+      "position": 2,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 11.135613944957186,
+      "elapsed_seconds": 6589.931117688213,
+      "starting_set": "H1",
+      "pit_laps": [
+        35
+      ],
+      "stops": [
+        {
+          "lap": 35,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Conserve": 10,
+        "Normal": 27,
+        "Push": 24
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 2,
+      "matchup": "Pi/game/fixed",
+      "controller": "pi",
+      "grid": 1,
+      "car_id": "1",
+      "position": 3,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 102.77623863519602,
+      "elapsed_seconds": 6681.526922499999,
+      "starting_set": "M1",
+      "pit_laps": [
+        17,
+        26
+      ],
+      "stops": [
+        {
+          "lap": 17,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        },
+        {
+          "lap": 26,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Normal": 20,
+        "Push": 41
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 2,
+      "matchup": "Pi/game/fixed",
+      "controller": "fixed",
+      "grid": 2,
+      "car_id": "2",
+      "position": 2,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 10.539148083096734,
+      "elapsed_seconds": 6589.2898319479,
+      "starting_set": "H1",
+      "pit_laps": [
+        35
+      ],
+      "stops": [
+        {
+          "lap": 35,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Conserve": 10,
+        "Normal": 27,
+        "Push": 24
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 2,
+      "matchup": "Pi/game/fixed",
+      "controller": "game",
+      "grid": 3,
+      "car_id": "3",
+      "position": 1,
+      "win": true,
+      "retired": false,
+      "gap_seconds": 0.0,
+      "elapsed_seconds": 6578.750683864803,
+      "starting_set": "H1",
+      "pit_laps": [
+        31
+      ],
+      "stops": [
+        {
+          "lap": 31,
+          "race_control": "VSC",
+          "pit_loss": 13.2
+        }
+      ],
+      "pace_counts": {
+        "Normal": 27,
+        "Push": 21,
+        "Conserve": 13
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 3,
+      "matchup": "Pi/game/fixed",
+      "controller": "game",
+      "grid": 1,
+      "car_id": "1",
+      "position": 1,
+      "win": true,
+      "retired": false,
+      "gap_seconds": 0.0,
+      "elapsed_seconds": 6578.658676573802,
+      "starting_set": "H1",
+      "pit_laps": [
+        31
+      ],
+      "stops": [
+        {
+          "lap": 31,
+          "race_control": "VSC",
+          "pit_loss": 13.2
+        }
+      ],
+      "pace_counts": {
+        "Normal": 26,
+        "Conserve": 15,
+        "Push": 20
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 3,
+      "matchup": "Pi/game/fixed",
+      "controller": "pi",
+      "grid": 2,
+      "car_id": "2",
+      "position": 3,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 121.40917215819627,
+      "elapsed_seconds": 6700.067848731998,
+      "starting_set": "M1",
+      "pit_laps": [
+        20,
+        23
+      ],
+      "stops": [
+        {
+          "lap": 20,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        },
+        {
+          "lap": 23,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Normal": 27,
+        "Push": 34
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 3,
+      "matchup": "Pi/game/fixed",
+      "controller": "fixed",
+      "grid": 3,
+      "car_id": "3",
+      "position": 2,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 10.695198644026277,
+      "elapsed_seconds": 6589.353875217828,
+      "starting_set": "H1",
+      "pit_laps": [
+        35
+      ],
+      "stops": [
+        {
+          "lap": 35,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Conserve": 10,
+        "Normal": 27,
+        "Push": 24
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 4,
+      "matchup": "Pi/game/fixed",
+      "controller": "game",
+      "grid": 1,
+      "car_id": "1",
+      "position": 1,
+      "win": true,
+      "retired": false,
+      "gap_seconds": 0.0,
+      "elapsed_seconds": 6577.421582,
+      "starting_set": "H1",
+      "pit_laps": [
+        31
+      ],
+      "stops": [
+        {
+          "lap": 31,
+          "race_control": "VSC",
+          "pit_loss": 13.2
+        }
+      ],
+      "pace_counts": {
+        "Push": 21,
+        "Normal": 27,
+        "Conserve": 13
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 4,
+      "matchup": "Pi/game/fixed",
+      "controller": "fixed",
+      "grid": 2,
+      "car_id": "2",
+      "position": 2,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 12.069260026318261,
+      "elapsed_seconds": 6589.490842026318,
+      "starting_set": "H1",
+      "pit_laps": [
+        35
+      ],
+      "stops": [
+        {
+          "lap": 35,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Conserve": 10,
+        "Normal": 27,
+        "Push": 24
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 4,
+      "matchup": "Pi/game/fixed",
+      "controller": "pi",
+      "grid": 3,
+      "car_id": "3",
+      "position": 3,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 155.42814699129667,
+      "elapsed_seconds": 6732.849728991297,
+      "starting_set": "M1",
+      "pit_laps": [
+        18,
+        20
+      ],
+      "stops": [
+        {
+          "lap": 18,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        },
+        {
+          "lap": 20,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Normal": 22,
+        "Push": 39
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 5,
+      "matchup": "Pi/game/fixed",
+      "controller": "fixed",
+      "grid": 1,
+      "car_id": "1",
+      "position": 2,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 10.615710979375763,
+      "elapsed_seconds": 6590.492840044107,
+      "starting_set": "H1",
+      "pit_laps": [
+        35
+      ],
+      "stops": [
+        {
+          "lap": 35,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Conserve": 10,
+        "Normal": 27,
+        "Push": 24
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 5,
+      "matchup": "Pi/game/fixed",
+      "controller": "pi",
+      "grid": 2,
+      "car_id": "2",
+      "position": 3,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 89.32304352726806,
+      "elapsed_seconds": 6669.200172591999,
+      "starting_set": "M1",
+      "pit_laps": [
+        23,
+        28
+      ],
+      "stops": [
+        {
+          "lap": 23,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        },
+        {
+          "lap": 28,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Normal": 30,
+        "Push": 31
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 5,
+      "matchup": "Pi/game/fixed",
+      "controller": "game",
+      "grid": 3,
+      "car_id": "3",
+      "position": 1,
+      "win": true,
+      "retired": false,
+      "gap_seconds": 0.0,
+      "elapsed_seconds": 6579.877129064731,
+      "starting_set": "H1",
+      "pit_laps": [
+        31
+      ],
+      "stops": [
+        {
+          "lap": 31,
+          "race_control": "VSC",
+          "pit_loss": 13.2
+        }
+      ],
+      "pace_counts": {
+        "Normal": 27,
+        "Conserve": 16,
+        "Push": 18
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 6,
+      "matchup": "Pi/game/fixed",
+      "controller": "fixed",
+      "grid": 1,
+      "car_id": "1",
+      "position": 2,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 4.3630364626478695,
+      "elapsed_seconds": 6586.3815245,
+      "starting_set": "H1",
+      "pit_laps": [
+        35
+      ],
+      "stops": [
+        {
+          "lap": 35,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Conserve": 10,
+        "Normal": 27,
+        "Push": 24
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 6,
+      "matchup": "Pi/game/fixed",
+      "controller": "game",
+      "grid": 2,
+      "car_id": "2",
+      "position": 1,
+      "win": true,
+      "retired": false,
+      "gap_seconds": 0.0,
+      "elapsed_seconds": 6582.018488037352,
+      "starting_set": "H1",
+      "pit_laps": [
+        31
+      ],
+      "stops": [
+        {
+          "lap": 31,
+          "race_control": "VSC",
+          "pit_loss": 13.2
+        }
+      ],
+      "pace_counts": {
+        "Push": 21,
+        "Normal": 23,
+        "Conserve": 17
+      }
+    },
+    {
+      "condition": "unassisted",
+      "rotation": 6,
+      "matchup": "Pi/game/fixed",
+      "controller": "pi",
+      "grid": 3,
+      "car_id": "3",
+      "position": 3,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 146.1418676137755,
+      "elapsed_seconds": 6728.160355651127,
+      "starting_set": "M1",
+      "pit_laps": [
+        18,
+        21
+      ],
+      "stops": [
+        {
+          "lap": 18,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        },
+        {
+          "lap": 21,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Normal": 19,
+        "Push": 42
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 1,
+      "matchup": "Pi/game/fixed",
+      "controller": "pi",
+      "grid": 1,
+      "car_id": "1",
+      "position": 3,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 55.26978574842997,
+      "elapsed_seconds": 6633.912193999998,
+      "starting_set": "M1",
+      "pit_laps": [
+        17,
+        29
+      ],
+      "stops": [
+        {
+          "lap": 17,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        },
+        {
+          "lap": 29,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Push": 21,
+        "Normal": 26,
+        "Conserve": 14
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 1,
+      "matchup": "Pi/game/fixed",
+      "controller": "game",
+      "grid": 2,
+      "car_id": "2",
+      "position": 1,
+      "win": true,
+      "retired": false,
+      "gap_seconds": 0.0,
+      "elapsed_seconds": 6578.642408251568,
+      "starting_set": "H1",
+      "pit_laps": [
+        31
+      ],
+      "stops": [
+        {
+          "lap": 31,
+          "race_control": "VSC",
+          "pit_loss": 13.2
+        }
+      ],
+      "pace_counts": {
+        "Conserve": 16,
+        "Normal": 26,
+        "Push": 19
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 1,
+      "matchup": "Pi/game/fixed",
+      "controller": "fixed",
+      "grid": 3,
+      "car_id": "3",
+      "position": 2,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 11.12422747276105,
+      "elapsed_seconds": 6589.766635724329,
+      "starting_set": "H1",
+      "pit_laps": [
+        35
+      ],
+      "stops": [
+        {
+          "lap": 35,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Conserve": 10,
+        "Normal": 27,
+        "Push": 24
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 2,
+      "matchup": "Pi/game/fixed",
+      "controller": "pi",
+      "grid": 1,
+      "car_id": "1",
+      "position": 3,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 94.26869980520951,
+      "elapsed_seconds": 6672.970241499999,
+      "starting_set": "M1",
+      "pit_laps": [
+        7,
+        21
+      ],
+      "stops": [
+        {
+          "lap": 7,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        },
+        {
+          "lap": 21,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Normal": 25,
+        "Push": 17,
+        "Conserve": 19
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 2,
+      "matchup": "Pi/game/fixed",
+      "controller": "fixed",
+      "grid": 2,
+      "car_id": "2",
+      "position": 2,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 10.54076411459937,
+      "elapsed_seconds": 6589.242305809389,
+      "starting_set": "H1",
+      "pit_laps": [
+        35
+      ],
+      "stops": [
+        {
+          "lap": 35,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Conserve": 10,
+        "Normal": 27,
+        "Push": 24
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 2,
+      "matchup": "Pi/game/fixed",
+      "controller": "game",
+      "grid": 3,
+      "car_id": "3",
+      "position": 1,
+      "win": true,
+      "retired": false,
+      "gap_seconds": 0.0,
+      "elapsed_seconds": 6578.70154169479,
+      "starting_set": "H1",
+      "pit_laps": [
+        31
+      ],
+      "stops": [
+        {
+          "lap": 31,
+          "race_control": "VSC",
+          "pit_loss": 13.2
+        }
+      ],
+      "pace_counts": {
+        "Normal": 27,
+        "Push": 21,
+        "Conserve": 13
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 3,
+      "matchup": "Pi/game/fixed",
+      "controller": "game",
+      "grid": 1,
+      "car_id": "1",
+      "position": 1,
+      "win": true,
+      "retired": false,
+      "gap_seconds": 0.0,
+      "elapsed_seconds": 6579.3133302166325,
+      "starting_set": "H1",
+      "pit_laps": [
+        31
+      ],
+      "stops": [
+        {
+          "lap": 31,
+          "race_control": "VSC",
+          "pit_loss": 13.2
+        }
+      ],
+      "pace_counts": {
+        "Normal": 25,
+        "Conserve": 16,
+        "Push": 20
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 3,
+      "matchup": "Pi/game/fixed",
+      "controller": "pi",
+      "grid": 2,
+      "car_id": "2",
+      "position": 3,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 115.85088906336568,
+      "elapsed_seconds": 6695.164219279998,
+      "starting_set": "M1",
+      "pit_laps": [
+        17,
+        19
+      ],
+      "stops": [
+        {
+          "lap": 17,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        },
+        {
+          "lap": 19,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Normal": 28,
+        "Push": 19,
+        "Conserve": 14
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 3,
+      "matchup": "Pi/game/fixed",
+      "controller": "fixed",
+      "grid": 3,
+      "car_id": "3",
+      "position": 2,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 10.864925340190894,
+      "elapsed_seconds": 6590.178255556823,
+      "starting_set": "H1",
+      "pit_laps": [
+        35
+      ],
+      "stops": [
+        {
+          "lap": 35,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Conserve": 10,
+        "Normal": 27,
+        "Push": 24
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 4,
+      "matchup": "Pi/game/fixed",
+      "controller": "game",
+      "grid": 1,
+      "car_id": "1",
+      "position": 1,
+      "win": true,
+      "retired": false,
+      "gap_seconds": 0.0,
+      "elapsed_seconds": 6577.421582,
+      "starting_set": "H1",
+      "pit_laps": [
+        31
+      ],
+      "stops": [
+        {
+          "lap": 31,
+          "race_control": "VSC",
+          "pit_loss": 13.2
+        }
+      ],
+      "pace_counts": {
+        "Push": 21,
+        "Normal": 27,
+        "Conserve": 13
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 4,
+      "matchup": "Pi/game/fixed",
+      "controller": "fixed",
+      "grid": 2,
+      "car_id": "2",
+      "position": 2,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 10.44241578164565,
+      "elapsed_seconds": 6587.863997781646,
+      "starting_set": "H1",
+      "pit_laps": [
+        35
+      ],
+      "stops": [
+        {
+          "lap": 35,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Conserve": 10,
+        "Normal": 27,
+        "Push": 24
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 4,
+      "matchup": "Pi/game/fixed",
+      "controller": "pi",
+      "grid": 3,
+      "car_id": "3",
+      "position": 3,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 88.32515731382136,
+      "elapsed_seconds": 6665.746739313821,
+      "starting_set": "M1",
+      "pit_laps": [
+        5,
+        23
+      ],
+      "stops": [
+        {
+          "lap": 5,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        },
+        {
+          "lap": 23,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Push": 26,
+        "Normal": 17,
+        "Conserve": 18
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 5,
+      "matchup": "Pi/game/fixed",
+      "controller": "fixed",
+      "grid": 1,
+      "car_id": "1",
+      "position": 2,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 7.554884264057364,
+      "elapsed_seconds": 6588.621530080001,
+      "starting_set": "H1",
+      "pit_laps": [
+        35
+      ],
+      "stops": [
+        {
+          "lap": 35,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Conserve": 10,
+        "Normal": 27,
+        "Push": 24
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 5,
+      "matchup": "Pi/game/fixed",
+      "controller": "pi",
+      "grid": 2,
+      "car_id": "2",
+      "position": 3,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 45.335265609621274,
+      "elapsed_seconds": 6626.401911425565,
+      "starting_set": "M1",
+      "pit_laps": [
+        17,
+        31
+      ],
+      "stops": [
+        {
+          "lap": 17,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        },
+        {
+          "lap": 31,
+          "race_control": "VSC",
+          "pit_loss": 13.2
+        }
+      ],
+      "pace_counts": {
+        "Normal": 36,
+        "Push": 22,
+        "Conserve": 3
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 5,
+      "matchup": "Pi/game/fixed",
+      "controller": "game",
+      "grid": 3,
+      "car_id": "3",
+      "position": 1,
+      "win": true,
+      "retired": false,
+      "gap_seconds": 0.0,
+      "elapsed_seconds": 6581.066645815944,
+      "starting_set": "H1",
+      "pit_laps": [
+        31
+      ],
+      "stops": [
+        {
+          "lap": 31,
+          "race_control": "VSC",
+          "pit_loss": 13.2
+        }
+      ],
+      "pace_counts": {
+        "Normal": 23,
+        "Conserve": 19,
+        "Push": 19
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 6,
+      "matchup": "Pi/game/fixed",
+      "controller": "fixed",
+      "grid": 1,
+      "car_id": "1",
+      "position": 2,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 6.136677745386805,
+      "elapsed_seconds": 6586.3815245,
+      "starting_set": "H1",
+      "pit_laps": [
+        35
+      ],
+      "stops": [
+        {
+          "lap": 35,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Conserve": 10,
+        "Normal": 27,
+        "Push": 24
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 6,
+      "matchup": "Pi/game/fixed",
+      "controller": "game",
+      "grid": 2,
+      "car_id": "2",
+      "position": 1,
+      "win": true,
+      "retired": false,
+      "gap_seconds": 0.0,
+      "elapsed_seconds": 6580.244846754613,
+      "starting_set": "H1",
+      "pit_laps": [
+        31
+      ],
+      "stops": [
+        {
+          "lap": 31,
+          "race_control": "VSC",
+          "pit_loss": 13.2
+        }
+      ],
+      "pace_counts": {
+        "Push": 20,
+        "Normal": 24,
+        "Conserve": 17
+      }
+    },
+    {
+      "condition": "assisted",
+      "rotation": 6,
+      "matchup": "Pi/game/fixed",
+      "controller": "pi",
+      "grid": 3,
+      "car_id": "3",
+      "position": 3,
+      "win": false,
+      "retired": false,
+      "gap_seconds": 89.76759673932611,
+      "elapsed_seconds": 6670.012443493939,
+      "starting_set": "M1",
+      "pit_laps": [
+        4,
+        22
+      ],
+      "stops": [
+        {
+          "lap": 4,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        },
+        {
+          "lap": 22,
+          "race_control": "GREEN",
+          "pit_loss": 22.0
+        }
+      ],
+      "pace_counts": {
+        "Normal": 27,
+        "Push": 18,
+        "Conserve": 16
+      }
+    }
+  ],
+  "paired_pi_conditions": [
+    {
+      "rotation": 1,
+      "pi_grid": 1,
+      "unassisted_gap": 134.45340625674362,
+      "assisted_gap": 55.26978574842997,
+      "assisted_minus_unassisted_gap": -79.18362050831365,
+      "unassisted_pits": [
+        20,
+        22
+      ],
+      "assisted_pits": [
+        17,
+        29
+      ]
+    },
+    {
+      "rotation": 2,
+      "pi_grid": 1,
+      "unassisted_gap": 102.77623863519602,
+      "assisted_gap": 94.26869980520951,
+      "assisted_minus_unassisted_gap": -8.507538829986515,
+      "unassisted_pits": [
+        17,
+        26
+      ],
+      "assisted_pits": [
+        7,
+        21
+      ]
+    },
+    {
+      "rotation": 3,
+      "pi_grid": 2,
+      "unassisted_gap": 121.40917215819627,
+      "assisted_gap": 115.85088906336568,
+      "assisted_minus_unassisted_gap": -5.5582830948305855,
+      "unassisted_pits": [
+        20,
+        23
+      ],
+      "assisted_pits": [
+        17,
+        19
+      ]
+    },
+    {
+      "rotation": 4,
+      "pi_grid": 3,
+      "unassisted_gap": 155.42814699129667,
+      "assisted_gap": 88.32515731382136,
+      "assisted_minus_unassisted_gap": -67.1029896774753,
+      "unassisted_pits": [
+        18,
+        20
+      ],
+      "assisted_pits": [
+        5,
+        23
+      ]
+    },
+    {
+      "rotation": 5,
+      "pi_grid": 2,
+      "unassisted_gap": 89.32304352726806,
+      "assisted_gap": 45.335265609621274,
+      "assisted_minus_unassisted_gap": -43.98777791764678,
+      "unassisted_pits": [
+        23,
+        28
+      ],
+      "assisted_pits": [
+        17,
+        31
+      ]
+    },
+    {
+      "rotation": 6,
+      "pi_grid": 3,
+      "unassisted_gap": 146.1418676137755,
+      "assisted_gap": 89.76759673932611,
+      "assisted_minus_unassisted_gap": -56.374270874449394,
+      "unassisted_pits": [
+        18,
+        21
+      ],
+      "assisted_pits": [
+        4,
+        22
+      ]
+    }
+  ],
+  "information_audit": {
+    "decisions": 1476,
+    "fallbacks": 1,
+    "memory_accepted": 0,
+    "lap_requests": 1464,
+    "compound_models_repeated": 0,
+    "race_parameters_repeated": 0,
+    "car_performance_repeated": 0
+  },
+  "visibility_audit": {
+    "pit_requests": 732,
+    "visible_commitments": 1089
+  },
+  "race_control_shared_laps": {
+    "GREEN": 720,
+    "VSC": 12
+  },
+  "usage": {
+    "input": 2915235,
+    "output": 55728,
+    "cacheRead": 0,
+    "cacheWrite": 0
+  },
+  "sdk_latency_seconds": {
+    "n": 1476,
+    "mean": 0.9440687903729779,
+    "median": 0.854020645521814,
+    "p95": 1.4139115840080194
+  },
+  "payoff_diagnostics": {
+    "decisions_with_table": 732,
+    "flags": 122,
+    "explanation_conflicts": 4,
+    "note": "Conditional robust dominance under rounded approximate forecasts, not Nash, policy optimality or hindsight proof."
+  },
+  "next_experiment": {
+    "status": "NOT_SELECTED_NOT_AUTHORIZED",
+    "seed_count": null,
+    "prerequisites": [
+      "Review public static-model retention, compact memory and response formatting.",
+      "Make only agreed fixes; validate with free fixtures and replay checks.",
+      "Freeze prompts, controller version, matchup and metrics before final collection.",
+      "Select seed count after this audit; re-estimate cost and obtain fresh paid permission."
+    ]
+  }
+}

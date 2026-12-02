@@ -1,0 +1,7 @@
+condition,matchup,controller,races,p1_n,p2_n,p3_n,p1_mean_finish,p2_mean_finish,p3_mean_finish,overall_grid_balanced_mean,pooled_mean_finish,wins,dnfs,mean_gap_seconds,mean_elapsed_seconds
+assisted,Pi/game/fixed,fixed,6,2,2,2,2,2,2,2,2,0,0,9.443982453106855,6588.675708242032
+assisted,Pi/game/fixed,game,6,2,2,2,1,1,1,1,1,6,0,0.0,6579.231725788924
+assisted,Pi/game/fixed,pi,6,2,2,2,3,3,3,3,3,0,0,81.46956571329565,6660.701291502221
+unassisted,Pi/game/fixed,fixed,6,2,2,2,2,2,2,2,2,0,0,9.902994690070349,6589.156671904061
+unassisted,Pi/game/fixed,game,6,2,2,2,1,1,1,1,1,6,0,0.0,6579.25367721399
+unassisted,Pi/game/fixed,pi,6,2,2,2,3,3,3,3,3,0,0,124.92197919707935,6704.17565641107

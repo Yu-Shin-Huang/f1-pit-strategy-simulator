@@ -1,0 +1,24 @@
+{
+  "status": "STOPPED_PROVIDER_POLICY_REJECTION_INCOMPLETE",
+  "completed_laps": 26,
+  "planned_laps": 61,
+  "manual_retries_authorized": 1,
+  "reused_responses_without_charging": 31,
+  "confirmed_api_responses": 57,
+  "cumulative_transport_attempts": 59,
+  "new_live_attempts": 27,
+  "confirmed_token_charge_usd": 0.031109000000000005,
+  "unresolved_allowance_usd": 0.017152,
+  "maximum_accounted_amount_usd": 0.048261000000000005,
+  "cap_usd": 0.15,
+  "provider_error": "RuntimeError: Provider did not complete; cost uncertain; error: Invalid prompt: your prompt was flagged as potentially violating our usage policy. Please try again with a different prompt: https://pla",
+  "failed_decision": {
+    "stage": "PIT",
+    "lap": 26
+  },
+  "partial_action_replay_verified_laps": 26,
+  "full_race_result_available": false,
+  "no_further_paid_requests": true,
+  "first_attempt_preserved": "attempt1/",
+  "note": "First failed-call exact cause unknown; second failure explicitly reported a potential usage-policy flag. No exact trigger or full-race performance conclusion is available."
+}

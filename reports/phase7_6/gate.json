@@ -1,0 +1,183 @@
+{
+  "status": "PASS_OFFLINE_PIPELINE",
+  "design": {
+    "races": 114,
+    "shared_race_laps": 1069,
+    "maximum_fake_decision_calls": 2779,
+    "integration_races": 107,
+    "integration_laps_per_race": 6,
+    "feasibility_races": 7,
+    "feasibility_laps_per_race": 61,
+    "api_requests": 0,
+    "api_cost_usd": 0
+  },
+  "groups": [
+    {
+      "name": "integration/pi_fixed_reactive_off",
+      "races": 12,
+      "failures": 0
+    },
+    {
+      "name": "integration/pi_fixed_reactive_on",
+      "races": 12,
+      "failures": 0
+    },
+    {
+      "name": "integration/pi_game_baseline_off",
+      "races": 12,
+      "failures": 0
+    },
+    {
+      "name": "integration/pi_game_baseline_on",
+      "races": 12,
+      "failures": 0
+    },
+    {
+      "name": "integration/pi_game_fixed_off",
+      "races": 12,
+      "failures": 0
+    },
+    {
+      "name": "integration/pi_game_fixed_on",
+      "races": 12,
+      "failures": 0
+    },
+    {
+      "name": "integration/all_pi_off",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "integration/all_pi_on",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "integration/all_baseline_off",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "integration/all_game_off",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "integration/all_fixed_off",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "personalities/redbull_mercedes_ferrari_off",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "personalities/redbull_mercedes_ferrari_on",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "personalities/redbull_ferrari_mercedes_off",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "personalities/redbull_ferrari_mercedes_on",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "personalities/mercedes_redbull_ferrari_off",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "personalities/mercedes_redbull_ferrari_on",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "personalities/mercedes_ferrari_redbull_off",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "personalities/mercedes_ferrari_redbull_on",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "personalities/ferrari_redbull_mercedes_off",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "personalities/ferrari_redbull_mercedes_on",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "personalities/ferrari_mercedes_redbull_off",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "personalities/ferrari_mercedes_redbull_on",
+      "races": 2,
+      "failures": 0
+    },
+    {
+      "name": "feasibility/pi_fixed_reactive",
+      "races": 1,
+      "failures": 0
+    },
+    {
+      "name": "feasibility/pi_game_baseline",
+      "races": 1,
+      "failures": 0
+    },
+    {
+      "name": "feasibility/pi_game_fixed",
+      "races": 1,
+      "failures": 0
+    },
+    {
+      "name": "feasibility/all_pi",
+      "races": 1,
+      "failures": 0
+    },
+    {
+      "name": "feasibility/all_baseline",
+      "races": 1,
+      "failures": 0
+    },
+    {
+      "name": "feasibility/all_game",
+      "races": 1,
+      "failures": 0
+    },
+    {
+      "name": "feasibility/all_fixed",
+      "races": 1,
+      "failures": 0
+    },
+    {
+      "name": "fault_probe/pi_fixed_reactive",
+      "races": 1,
+      "failures": 0
+    }
+  ],
+  "failures": [],
+  "completed_races": 114,
+  "completed_shared_laps": 1069,
+  "action_replay": true,
+  "response_replay": true,
+  "saved_agent_memory_and_physics_audits": true,
+  "matched_event_timelines": true,
+  "network_attempts": 0,
+  "api_requests": 0,
+  "api_cost_usd": 0,
+  "verification_reruns_not_independent_observations": true,
+  "note": "Fake-provider outcomes test machinery only. Homogeneous overall mean position is not a strategy ranking."
+}
