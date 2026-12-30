@@ -1,5 +1,16 @@
 # Next Steps: Expanding the F1 Strategy Simulator
 
+## Deadline baseline: previous v5 prompt restored (December 4, 2026)
+
+Use `baseline_agent_settings()` from `full_race.agent_baseline` for future
+informed-Pi jobs. It restores pre-guidance instructions while retaining payoff
+tables/public tyre physics and free local response repair; no paid corrections.
+46 focused tests and offline prompt comparisons pass. No live calls were made.
+See `reports/previous_prompt_restored/summary.md`. The six completed historical
+assisted seed0 rotations are already available for deadline analysis; disclose
+their34 format fallbacks and keep the newer explicit-reading condition separate.
+Do not restart the stopped paid batch or mix prompts within its checkpoints.
+
 ## Provider recovery safeguards (implemented offline, December 2, 2026)
 
 Future live runners now checkpoint every agent request/response/validated action

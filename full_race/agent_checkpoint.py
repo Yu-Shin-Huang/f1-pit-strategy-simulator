@@ -38,6 +38,13 @@ def canonical(value):
     return [f'{type(value).__module__}.{type(value).__qualname__}',canonical(state)]
 
 
+def checkpoint_identity(experiment, seed, assignment):
+    root=Path(__file__).resolve().parent
+    sources=sorted(root.glob('*.py'))+sorted((root.parent/'scripts').glob('*.mjs'))
+    return hashlib.sha256(json.dumps(canonical((experiment,seed,assignment)),sort_keys=True).encode()
+                          + b''.join(path.read_bytes() for path in sources)).hexdigest()
+
+
 class RecoveryPaused(RuntimeError):
     """Stop before applying a fallback or advancing the physical lap."""
 

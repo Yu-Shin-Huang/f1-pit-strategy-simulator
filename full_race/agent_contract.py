@@ -27,6 +27,7 @@ class AgentConfig:
     response_recovery: bool = False
     payoff_guidance: bool = False
     max_correction_attempts: int = 1
+    response_recovery_instruction: bool = True
 
     def __post_init__(self):
         if not math.isfinite(self.timeout_seconds) or self.timeout_seconds <= 0:
@@ -53,6 +54,8 @@ class AgentConfig:
 
         if type(self.response_recovery) is not bool or type(self.max_correction_attempts) is not int or self.max_correction_attempts not in (0,1):
             raise ValueError('response recovery permits zero or one correction')
+        if type(self.response_recovery_instruction) is not bool:
+            raise ValueError('response recovery instruction flag must be boolean')
 
         if type(self.informed_context) is not bool or self.informed_context and not self.memory_enabled:
             raise ValueError('informed context requires planning and memory')

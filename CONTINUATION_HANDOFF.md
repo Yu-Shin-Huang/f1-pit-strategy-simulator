@@ -1,5 +1,419 @@
 # F1 Pit Strategy Simulator — Continuation Handoff
 
+## Latest: Complete offline error/formatting register prepared for final report
+
+User requested recording ALL encountered errors including formatting. Built
+scripts/build_experiment_error_register.py plus render_experiment_error_report.py.
+Read-only audit covers all seven canonical live ledgers:4413unique attempts,
+4406returned responses,7provider/transport failures. Categories:4policyflags
+(3historical message-only,1rawinvalid_prompt),1HTTP503,1streaminterruption,
+1olderunclassified. Formatting/validation:167affected returnedresponses (3.79%),
+148overlongreasons,6overlongpitbenefitfields,12JSONsyntax/wrapping/incomplete/
+multiobject cases,2missingrequiredpitjustification. Categoriesoverlap (168field
+occurrences in167responses). Every settled receipt matches a retained history.
+
+Artifacts reports/experiment_error_register/summary.md, final_report_excerpt.md,
+events.json, provider_failures.csv, formatting_and_validation_errors.csv,
+all_live_calls_index.csv, experiment_totals.csv, retained_decision_handling.csv,
+superseded_fallback_records.csv, decision_quality_cases.json, offline_evidence_index.json.
+Stable eventIDs runID+callID avoid counting replays/archives as newcalls. Retained
+histories:106free-repairdecisions,7correctiondecisions (6successful/1fallback),
+54fallbackdecisions. Two earlier provider-error fallbacks were superseded on
+resume and keptseparate. Four selected strategy-quality case studies are NOT
+API/formaterrors and NOT an exhaustive strategy audit. Injected offline faults
+indexed separately, excluded fromlivecounts. Prompt/recovery versions keptdistinct.
+
+Six new classification tests PASS; validation.json reconciles4413calls/174unique
+error events and55originalsourcehashes. No APIcalls/spending/installation/source
+recordchanges. Calculated charges across canonicalledgers$1.4874220; unknown
+allowances$0.060032 retained, notconfirmedlosses. No cause/false-positive claim
+forpolicyflags; no inflated errorrate frominjectedtests or failedpartialoutputs.
+
+## Latest: Seed0 all-Pi profiles stopped on confirmed raw invalid_prompt flag
+
+User approved six all-Pi seed0 profile rotations under $1.50, requested minimal
+analysis while running and automatic recovery until policy/unknown flag. Ran
+scripts/run_seed0_all_pi_profiles.py. Rotation1 had HTTP200 stream interruption
+at PIT52 (call314, request req_6c10a278fa3d44e88867d8e9d1cf3b69). Automatically
+resumed using scripts/resume_seed0_all_pi_stream.py, retaining full unknown
+allowance, replaying cached decisions. Stream interruptions/timeouts now have
+bounded2-retry handling in that transport subclass; no model/prompt change.
+
+Rotation1 RedBullP1/MercedesP2/FerrariP3 completed61laps, audits/replaysPASS:
+RedBull won,Mercedes+1.669s,Ferrari+4.960s; pits24/24/24,44 respectively.
+One format correction/one marked legal fallback. Rotation2 grid RedBull/
+Ferrari/Mercedes completed25laps then RedBull PIT26 (call528) got policy flag.
+STOPPED immediately, no retry; rotations3–6 not started. No active paidprocess.
+
+Boundary logger captured UNTRUNCATED top-level error AND response.failed:
+code invalid_prompt, type invalid_request_error, policy-flag message. Request
+req_7d0a8bab513a496594e84d439ed28c02; response
+resp_0b7925cf83b4e252016b139e6ec30c87d1bb78620b6b8e771c. HTTP200; UTCclientstart
+2026-12-05T05:17:34.603Z; rawerrorobserved05:17:35.928Z. SDKexception original
+code/type/requestID retained beforePi. APIcategory nowconfirmed; internal
+trigger/false-positive status still unknown. No validated action at failedcall.
+
+See reports/seed0_all_pi_profiles/summary.md, failure_528.json, failure_314.json,
+stream_resume/completion.json and rotation1/2 race/checkpoints. Originalpartial
+evidence preserved. Budget528attempts/526successes/2uncertain, calculated
+$0.2311360, unknownallowances$0.017152, maximumaccounted$0.2482880 <$1.50.
+Ledger STOPPED_UNCERTAIN. Other ledgers untouched. Do not continue or retry
+flag automatically; user specifically requested stopping on this category.
+
+## Latest: Seed0 all-Pi team-profile rotations prepared; $1.50 cap approval pending
+
+User steered next experiment to seed0 Pi/Pi/Pi with different team positions.
+They explicitly selected RedBull/Mercedes/Ferrari profiles (not neutral). Prepared
+scripts/prepare_seed0_all_pi_profiles.py and
+reports/seed0_all_pi_profiles_proposal/proposal.json: six permutations,61laps
+each,366sharedlaps,2214primarycalls max. Team names/profile preferences follow
+each team through the grid; every profile starts twice fromP1/P2/P3. Equal
+nominal car physics and information/payoff access; isolatedcontexts; restored
+prompt with competent fictional profiles, not historicperformanceclaims.
+
+Six six-lap offline fixtures (234mock decisions) pass physics/agent/action/
+response audits and explicit name/personality alignment. No API calls or live
+budgets created. Estimate$0.80–$1.30 (central$0.95633), proposed sharedcap$1.50.
+With current2.5s call pacing, roughly1.5–2h for all six if uninterrupted.
+Bounded recovery stays2transientHTTP retries/1formatcorrection/markedfallback;
+policyflags and cap/unrecoverable failures stop. Await approval of new cap
+before paid execution. This supersedes the prior proposed seed1 seven-race
+Pi-involving batch, which was not started. Do not run that older proposal.
+
+## Latest: New Pi-involving matchups prepared; spending-cap approval pending
+
+User requested prioritizing Pi-involving games; they will run non-Pi games.
+Prepared scripts/prepare_pi_matchup_batch.py and
+reports/pi_matchup_batch_proposal/proposal.json. Proposed seed1 only: one
+Pi/Pi/Pi61-lap race (369primarycalls), plus six grid rotations of Pi/game/
+baseline-adaptive (738calls). Reuse existing six Pi/game/fixed results. Total
+7newraces/427sharedlaps/1107primarycalls, estimate$0.40–$0.70 (central$0.4782),
+proposedsharedcap$0.80 ($0.30allPi+$0.50mixed). Same restored prompt/model,
+payoffassistance, equal nominal cars, neutralprofiles and isolated teamcontexts.
+Bounded automatic recovery retained:2transientHTTP retries,1format correction,
+marked legal fallback; policy/cap/unrecoverable errors stop.
+
+Seven six-lap offline fixtures pass physics/agent/action/response audits
+(117mock decisions), no API calls or spending. No live budgets created. Await
+approval of displayed new batch cost/cap under user's standing spending rule.
+Do not infer authorization for additional seeds/lineups or change team profiles.
+
+## Latest: All six seed1 rotations COMPLETE with bounded automatic recovery
+
+User explicitly authorized automatic recovery for handleable stops, keeping
+the existing$0.50 cap. Added opt-in checkpoint validation fallback after one
+failed correction in full_race/agent_controller.py (strict behavior remains
+default); policy/transport/budget failures never silently become that fallback.
+AutomaticTransport in scripts/finish_seed1_with_automatic_recovery.py permits
+one paid correction and up to2 confirmed temporaryHTTP retries; policy flags
+stop immediately, as do cap/auth/persistent unknown failures. 41 focusedtests
+PASS, including3 new fallback/policy-isolation tests. Old controller snapshot
+and explicit CP identity migration preserved under reports/seed1_automatic_recovery/.
+
+Live run reused cached malformed PIT31, corrected it once, and completed
+rotations5 and6. No subsequent provider error, automatic backend retry or
+fallback. Both races passed physics/agent/action/response audits. Results
+Pi/game/fixed for rot5=1/3/2, rot6=3/2/1. Existing rotations1–4 untouched.
+All six seed1 races now61laps (366sharedlaps,738 primarydecisions). Source
+hashes, balanced-grid statistics and pit justifications are saved under
+reports/seed1_all_rotations/summary.md, completion.json, car_results.csv,
+grid_statistics.csv and pi_pit_decisions.json. Overall finishes Pi2.167,
+game2.500,fixed1.333; wins Pi2/6,game0/6,fixed4/6. Each starts twice at each
+grid spot against the same opponents. One seed only; no broad superiorityclaim.
+Recovery-policy switch in rotations5–6 disclosed; primary prompt unchanged.
+
+This continuation added$0.0744129; five-race batchcharges$0.2657399,
+historical uncertainallowances$0.017152 retained, maxaccounted$0.2828919 <$0.50.
+Batch618 attempts/616settled/2historical uncertain (615 primary successes plus
+one correction). Ledger COMPLETE_WITH_HISTORICAL_UNCERTAINTY; no paidprocess.
+Includingpilot calculated seed1cost$0.3187767, maxwithuncertain$0.3359287.
+See reports/seed1_automatic_recovery/summary.md for execution policy and evidence.
+No new races or seeds are authorized by the completed continuation.
+
+## Latest: Manual503 retry recovered; rotation5 now30laps, stopped on invalidJSON
+
+User said "please retry". scripts/retry_seed1_after503.py --execute-approved
+replayed5 saved responses, retried PACE3 successfully, then made58 successful
+calls through PIT31. No new provider error/flag. PIT31 raw output contains
+destination_set_id:null and an unterminated reason string/no object closure.
+SDK stop_reason stop, HTTP200; parser refuses ambiguous incomplete JSON,
+so no action applied/lap31 advanced. No paid correction/retry. Rotation6 not
+started. Four of six seed1 races complete; rot5 has30complete laps. No paid
+process remains. Pilot ledger hash unchanged.
+
+Evidence reports/seed1_retry_after503/summary.md, completion.json and rotation_5/
+race/. CP remains stream_boundary_logging/remaining_seed1_rotations/rotation_5/
+checkpoints/. Invalid raw response durable as call434 but NOT validated; replay
+as-is would stop again. Do not silently infer a missing JSON ending or repurchase
+it without deliberate authorization. Native Structured Outputs is not enabled.
+
+New requestID req_dce92bb3d6b7460cb1a9c6aa0b2c1a97; UTC2026-12-05T00:34:13.507Z
+start, streamended00:34:14.311Z (Dec4CST). HTTP200, stop, 3054input/46output,
+calculated$0.0003284. New issue is malformed model JSON, not503/policy/max tokens.
+Continuation$0.0275005; batchcharges$0.1913270, olduncertain$0.017152 retained,
+maxaccounted$0.2084790 under$0.50. Attempts434/settled432/uncertain2. Ledger
+STOPPED_DECISION_OR_AUDIT_ERROR. Maxcalls616->617 records explicitly approved
+replacement of503; shared cap unchanged. Seed1includingpilot max$0.2615158.
+
+## Latest: Logged seed1 resume + rotations3/4 complete; rotation5 stopped on503
+
+User approved rotation2 resume under extra$0.10, then completion of remaining
+rotations if no error under existing$0.50 shared cap. scripts/resume_seed1_logged_race.py
+completed61laps with120new primarycalls, $0.052619 calculated, all physics/
+agent/action/response audits PASS. Then scripts/finish_seed1_logged_rotations.py
+completed rotations3 and4 with all audits, zero fallbacks/paid corrections.
+Rotation5 fixedP1/PiP2/gameP3 stopped before PACE3 after two laps. Rotation6
+not started. No automatic retry or active paid process. First pilot ledger intact.
+
+Current failure is NOT a policy flag: HTTP503, type service_unavailable_error,
+code null, "Unable to verify model access right now. Please retry."
+RequestID req_6136c9c25e8143ed9d1f02ce1c6820bd; exact captured UTC client
+request start 2026-12-04T22:40:51.995Z and headers22:40:52.263Z; server Date
+22:40:52GMT, processing178ms, one network attempt. Raw JSONbody/HTTP fields
+captured in reports/seed1_remaining_rotations/failure_376.json. No SSE on this
+HTTP failure; earlier policy flags remain unexplained.
+
+Four of six seed1 races complete (pilot+rotations2/3/4); three of requestedfive
+new races completed. Finishes Pi/game/fixed: rot1=3/2/1, rot2=2/3/1,
+rot3=1/3/2, rot4=3/2/1. Do not claim full balanced-grid statistics yet.
+See reports/stream_boundary_logging/seed1_progress_summary.md and
+seed1_combined_progress.json; resumed race under live_resume/race/ and rotations
+3–5 under remaining_seed1_rotations/. Cached5 calls +2laps preserved for rot5.
+
+Batchledger376 attempts/374 successes/2uncertain: calculated$0.1638265,
+uncertainallowances$0.017152, maximumaccounted$0.1809785 below$0.50. Addedthis
+continuation$0.1624111; pilotseparate$0.0530368 => seed1maxaccounted$0.2340153.
+maxcalls raised615->616 with explicit conditional authorization for the already
+approved replacement of the one earlier failed call; cap unchanged. Batch
+STOPPED_UNCERTAIN; any next manual retry must preserve all charges and allowances.
+
+## Latest: Raw HTTP/SSE diagnostics implemented offline; paid resume pending
+
+User requested offline logging plus a race rerun. Implemented passive bounded
+SSE observer before SDK parsing in scripts/provider_diagnostics.mjs and live
+bridge integration. Captures failed.code/message, incomplete.reason,
+top-level errors, UTC request/header/event times, request/response IDs, redacted
+raw events, SDK exceptions BEFORE Pi normalization (same exception rethrown).
+No installed SDK files edited, prompt/model/wire sampling options unchanged.
+Seven synthetic installed-SDK cases and bounds/redaction/UTF8/byte-preservation
+checks pass; HTTP fixture, bridge syntax and41 Python tests pass. No API calls.
+
+See reports/stream_boundary_logging/summary.md and completion.json. Explicit
+logging-only checkpoint migration verifies original identity using pre-change
+git-index blobs for just two modified.mjs files, preserves originalCP/ledger,
+and replays3 successful calls + one physical lap to exact failed seed1 rotation2
+PACE2. Migrated checkpoint under stream_boundary_logging/seed1_rotation2_resume/.
+Remaining single race: max120 new calls, estimated$0.04–$0.07, proposed$0.10
+additional accounted allowance within existing$0.50 batch cap. Zero retries/
+paid corrections, stop on error, no other rotations. Paid execution entry
+scripts/resume_seed1_logged_race.py is ready but NOT invoked; approval of this
+displayed resume cost/cap is pending per user standing rule. No blind retry.
+
+## Latest: Seed-1 remaining batch STOPPED — restored prompt also flagged
+
+User approved $0.50 additional cap for five remaining seed1 rotations. Executed
+scripts/run_seed1_remaining_rotations.py --execute-approved. Offline five6-lap
+fixtures/audits passed. Rotation2 PiP1/fixedP2/gameP3 completed ONE lap, then
+PACE2 (call4) received the same policy-flag error. Restored instruction has NO
+READ paragraph or added length sentence. Batch stopped immediately, no retries,
+paid corrections or fallback. Rotations3–6 not started; zero new races finished.
+No live process running; prior completed pilot and ledger hash unchanged.
+
+RequestID req_5f9f13cfded04870ae5caeecdc3e5dc0, HTTP200 then model error,
+/v1/responses, gpt-6-luna, one networkattempt, processing331ms. Raw SSE code/event
+not available in current logger. Evidence under reports/seed1_remaining_rotations/
+summary.md, completion.json, failure_4.json, rotation_2/race/ and checkpoints/.
+Three successful calls cost $0.0014154; failed allowance $0.008576 retained;
+new-batch maximum accounted $0.0099914 (<$0.50). Seed1 including pilot maximum
+accounted $0.0630282. Ledger STOPPED_UNCERTAIN. Rollback demonstrably does not
+prevent all flags; cause still unknown. Do not automatically retry or blame the
+READ paragraph as sole cause. Follow agreed stop policy; await user direction.
+
+## Latest: Remaining five seed-1 rotations prepared — new cap approval pending
+
+User requested the remaining five seed1 races. Prepared runnable entry point
+scripts/run_seed1_remaining_rotations.py and proposal under
+reports/seed1_remaining_rotations/proposal.json. Same restored prompt/model/
+physics, rotations2–6, five61-lap races (305laps, max615primary calls). All five
+six-lap offline fixtures pass physics/agent/action/response audits. No API call
+or live budget created. Pilot ledger hash unchanged. Estimated extra $0.25–$0.40
+(central $0.265184 from pilot usage); proposed shared additional cap $0.50,
+maximum seed1 accounted including pilot $0.5530368. Zero retries/paid corrections;
+checkpoint and stop entire batch on provider/unrepairable response error.
+Per the user's standing requirement to approve a displayed cost/cap before
+paid tasks, execution waits for approval of this new five-race batch's $0.50 cap.
+
+## Latest: Seed-1 restored-prompt pilot COMPLETE — December 4, 2026
+
+User approved one61-lap seed1 Pi/game/fixed race after $0.04–$0.07 estimate and
+$0.10 cap. `scripts/run_seed1_previous_prompt.py --execute-approved` completed
+all61laps with baseline_agent_settings(), profile previous-v5-prompt-local-
+repair-v1. All123 primary calls succeeded; zero provider flags/errors, retries,
+paid corrections or fallbacks. Ten decisions repaired locally for free.
+Calculated cost $0.0530368; no uncertain new charges. Ledger COMPLETE; no paid
+process running. Earlier seed0 ledgers preserve hashes. Runtime ~320seconds
+including final offline physics/agent audits and action/response replay, all PASS.
+
+Results: fixed fromP3 won (pit35); game fromP2 P2 +0.860s (pit39); Pi fromP1
+P3 +18.599s (pits24,39). See reports/seed1_previous_prompt_pilot/summary.md,
+completion.json, requests.jsonl, race/races.json.gz and checkpoints/. This is
+one development race, not evidence of general strategy superiority or proof
+that rollback cured the intermittent flags. No additional race is authorized.
+
+## Latest: Previous v5 prompt restored offline — December 4, 2026
+
+User requested returning to the earlier prompt for the Sunday deadline.
+`full_race.agent_baseline.baseline_agent_settings()` is the standard informed
+live-run configuration, profile previous-v5-prompt-local-repair-v1. No READ
+paragraph or newer appended length sentence; payoff tables, tyre equations,
+observations/plans/memory and gpt-6-luna retained. Free local response repair
+remains enabled via separate response_recovery_instruction=False, with zero
+paid corrections. Default True preserves historical config/replay behavior.
+
+46 focused tests pass. All738 recorded old assisted instructions match restored
+wording;39 complete valid mock request envelopes match the old strict profile
+byte-for-byte. Long explanations repair locally with no extra calls. See
+reports/previous_prompt_restored/summary.md and completion.json. No paid call,
+installation, environment write or ledger/race modification. Existing old six
+assisted seed0 rotations can be used for deadline analysis, disclosing34 format
+fallbacks/738 decisions. They remain strict-parser historical results; the new
+local-repair execution profile is separate. Do not merge prompt conditions or
+resume stopped flagged checkpoints with changed code/configuration. No new
+live work is authorized by this rollback; support diagnosis remains unresolved.
+
+## Latest: Support email draft and sanitized attachment bundle prepared offline
+
+User requested affected IDs/timestamps/payloads/logs to contact support.
+`reports/provider_support_bundle/support_email.txt` is ready to edit; fill in
+account email/org/project/name. `provider_support_attachments.zip` (~34KB)
+contains16files including sanitized application/wire payloads, diagnostics,
+historical logs, timestamp provenance, client configuration and SHA256manifest.
+No credentials were read, API calls made, original evidence changed or email sent.
+
+Latest failedID req_3d28a1c4650545f0a5747aaada341f68, approximate client artifact
+time 2026-12-02 22:01:27UTC /16:01:27CST. Earlier PIT26 failure has NO captured
+providerID; approximate run-log completion 2026-12-01 23:01:47UTC /17:01:47CST.
+Successful unchangedPIT26 comparisonID req_98399845b7c246fca1db77cc62953dd2,
+approximate artifacttime 2026-12-02 20:33:14UTC /14:33:14CST. Exact request
+send/receive times were not instrumented; all supplied times are explicitly
+approximate with provenance. Earlier PIT14 generic failure is separate and
+not called a confirmed policy flag. Local32/59 are not provider requestIDs.
+ZIP integrity, JSON validity, redaction and original-source hashes checked.
+
+## Latest: Repeated-policy offline comparison — no live action or prompt change
+
+See `reports/repeated_policy_investigation/summary.md`, comparison.json and
+sdk_stream_probe.json. Priorv5:1476/1476 provider successes; current explicit-
+reading ledgers:192attempts/189successes/2explicitpolicyflags/1unclassifiedold
+failure. Not a causal A/B: response recovery/length instructions/actions/time
+also differ. FailedPACE31 shares instructions/schema/model/publicphysics with
+successful first-rotationPACE31 and developer text with successfulPACE30.
+Input15943bytes vsprevious16034;54rowsboth. Exact rejection reason unproven.
+
+Offline synthetic SSE probe confirms OpenAI SDK legacy parser can throw on
+event:error/top-leveldata.error BEFORE Pi's diagnostic hook, explaining missing
+raw stream error fields. Production hook/SDK unchanged; not a rejection fix.
+Both helper scripts are under scripts/ (.py/.cjs), preserving checkpoint source
+identity. All protected ledgers/prompts/artifacts retain hashes; no paid calls.
+
+Recommendation: keep current batch stopped; earlier v5 already has ALL SIX
+assisted seed0 rotations complete under reports/phase7_7_context_revision_live/
+assisted/. These used public tyre formulas and payoff tables, without the added
+READ paragraph, and had34 formatfallbacks/738 decisions but no provider failures.
+Reuse that baseline rather than pay to repeat it; keep new prompt condition
+separate. Any future rollback is a versioned experiment, not a proven remedy.
+Official support guidance linked in report; no message sent. No prompt/model
+change, API call, budget reset or race continuation was made in this analysis.
+
+## Latest: Remaining seed-0 rotations STOPPED at rotation2 PACE31 policy flag
+
+User approved five remaining rotations after a $0.25–$0.40 estimate and shared
+additional $0.50 cap, zero retries/paid corrections. New entry point
+`scripts/run_seed0_remaining_rotations.py` has a separate RotationBudget scope,
+preserving the original rotation1 ledger. Five six-lap offline mock fixtures
+and physics/agent/response audits passed. Live rotation2 (PiP1/fixedP2/gameP3)
+completed30laps, then PACE31 returned the policy-flag message. Batch stopped
+immediately before advancing lap31. No retry, fallback or correction. Rotations
+3–6 not started; none of the five new races finished. No live process running.
+
+Evidence: `reports/seed0_remaining_rotations/summary.md`, completion.json,
+failure_62.json, rotation_2/race/races.json.gz and rotation_2/checkpoints/.
+62attempts/61successes; calculated charges $0.0313276, retained failed allowance
+$0.008576, maximum accounted new batch $0.0399036 under $0.50. With earlier
+rotation1 maximum $0.0750222, total seed0 maximum accounted $0.1149258.
+New ledger STOPPED_UNCERTAIN. HTTP200 despite failed model operation;
+requestID req_3d28a1c4650545f0a5747aaada341f68, /v1/responses, gpt-6-luna,
+one network attempt. SDK diagnostic says prompt flagged; exact triggering text
+and raw carrying stream event remain unknown. No rate-limit evidence. Do not
+automatically retry or alter prompts to evade safeguards; inspect offline and
+await deliberate user direction. The original completed rotation is preserved.
+
+## Latest: Seed-0 assisted Pi/game/fixed race COMPLETED
+
+User approved resuming under the $0.08 additional / $0.128621 cumulative cap.
+`scripts/resume_seed0_finish.py --execute-approved` restored58 cached responses
+and completed laps27–61 with70 new primary calls, no errors/retries/new paid
+corrections. All61 laps complete; physics/agent audits and action/response replay
+pass. All123 Pi decisions are present without fallback. Results: game fromP2
+won (pit31); fixed fromP3 finishedP2 +13.031s (pit35); assistedPi fromP1
+finishedP3 +42.953s (pits22,31). This is one development race, not broad evidence.
+
+Additional calculated cost $0.0264012; cumulative calculated charges $0.0578702;
+earlier unknown allowances $0.017152 retained; maximum accounted $0.0750222,
+below cap. Ledger130 attempts/128successes/2historical unknowns, marked
+COMPLETE_WITH_UNRESOLVED_CHARGES. No paid process remains. Runtime ~193seconds
+including final offline audits. Historical rejected request/partial race intact.
+See `reports/seed0_finish_run/summary.md`, completion.json and race/races.json.gz.
+The successful continuation does not establish why earlier policy flags occurred.
+
+## Latest: Remaining-race estimate and cap set — execution approval pending
+
+User requested an estimate and cap, not execution. See
+`reports/seed0_finish_budget/summary.md` and proposal.json. Cached PIT26 is free;
+laps27–61 need at most70 new primary calls. Estimated extra cost $0.03–$0.05
+(central $0.036662 from recent primary request costs at historical rates).
+Hard additional accounted allowance $0.08; existing ledger cumulative limit
+lowered from $0.15 to $0.128621, including $0.031469 calculated prior charges
+and $0.017152 unresolved allowances. Stopped status and all60 attempts unchanged.
+No API calls made. Proposed continuation stops on provider errors or invalid
+output after free repair; zero new paid corrections or automatic retries.
+Execution approval is pending. Earlier sections' $0.15 ceiling is historical.
+
+## Latest: One approved PIT26 diagnostic succeeded — stopped after one call
+
+User approved the concrete one-call proposal (expected ~$0.00046; maximum extra
+allowance $0.008576). `scripts/run_seed0_single_diagnostic.py` executed exactly
+one unchanged PIT26 request with no retry or correction. HTTP 200; model
+gpt-6-luna; accepted action stay out, comparing matched rival stay forecasts.
+3,260 input/68 output tokens; calculated additional cost $0.000360. Original
+ledger call60 settled; cumulative calculated charges $0.031469, unresolved
+allowances $0.017152, maximum accounted $0.048621 under original $0.15 ceiling.
+Ledger status STOPPED_AFTER_SINGLE_DIAGNOSTIC. No API process running.
+
+See `reports/seed0_single_diagnostic/summary.md`, completion.json, response.json
+and validated_response.json. Its response is durably cached in the migrated
+checkpoint. No race action/memory update was applied, no lap advanced, and the
+historical failed request/race evidence remain unchanged. Another paid call or
+full-race continuation requires separate user direction/approval. Success of
+this unchanged request does not establish the cause of previous policy flags.
+
+## Latest: Seed-0 checkpoint migration verified offline — live approval pending
+
+`reports/seed0_recovery_preflight/summary.md` documents successful migration of
+57 paid historical responses and 52 validated decisions. Twenty-five completed
+laps, exact requests/actions/private memory and reconstructed RNG/environment
+state pass replay, including a second process with a different hash seed.
+The checkpoint stops before PIT26; PACE26 is retained and the old failed fallback
+lap is excluded. All four protected historical files, including the existing
+budget ledger, retain their original hashes. No paid call or credential read.
+
+The proposed next action is exactly one unchanged PIT26 live diagnostic, no
+retry/correction/full-race resume. Estimated cost ~$0.00046 from recent recorded
+PIT charges; conservative extra allowance $0.008576 at configured rates. Preserve
+the original cumulative ledger and $0.15 ceiling: maximum accounted including
+that reservation would be $0.056837. User approval of this concrete spending
+proposal is still pending. See completion.json and pending_request.json.
+
 ## Latest: Recovery safeguards implemented offline — December 2, 2026
 
 See `reports/provider_recovery/summary.md`. Future live entry points now enable
@@ -1247,3 +1661,55 @@ git status --short
 
 Do not discard unrelated or uncommitted user work. Use targeted edits and keep
 tests deterministic.
+
+## All-Pi continuation: 2026-12-05
+
+Three seed-0 profile races are complete and audited; rotation 4 is saved after lap 21, stopped by new policy flag at Red Bull PIT22 call1251 (request req_1b010870e9f54e6a909d1273a7a235ca). Do not automatically retry the policy flag. Rotations5–6 unstarted. Latest checkpoint: reports/seed0_all_pi_profiles/tls_resume_authorized/rotation_4/checkpoints. Canonical budget retains all historical allowances, $0.5142176 calculated plus $0.085888 uncertain, $1.50 cap. Results and costs: reports/seed0_all_pi_profiles/resume_summary.md. Error register regenerated with latest histories; 5136 attempts, 15 provider/transport failures,192 returned-response format issues. No active runner.
+
+## All-Pi explicit retry1251: 2026-12-05
+
+User authorized another continuation. Saved PIT22 succeeded; race4 advanced to completed lap37, then Mercedes PIT38 call1347 returned a new raw invalid_prompt policy flag, request req_e6e3555baabf46299460b568929af834. Stopped without retrying the new flag. Three races complete; races5–6 unstarted. Latest partial evidence reports/seed0_all_pi_profiles/policy_resume_1251_authorized/rotation_4/race; checkpoint remains reports/seed0_all_pi_profiles/network_resume_authorized/rotation_4/checkpoints. Budget1251→1347 attempts, calculated charges $0.5490344 plus retained uncertain $0.094464, accounted $0.6434984 of $1.50 cap. Latest continuation added $0.0348168 calculated charge. No active runner.
+
+## All-Pi batch COMPLETE: 2026-12-05
+
+All six seed0 profile rotations completed61 laps each and passed physics, agent, action replay and response replay audits. Latest results/summary: reports/seed0_all_pi_profiles/bounded_policy_resume_1347/results.json and summary.md; consolidated entry reports/seed0_all_pi_profiles/resume_summary.md. Charged $0.8910049 plus uncertain allowances $0.163072, accounted $1.0540769 under $1.50 cap;2235 attempts2216 returned19 failures. User authorized retry of isolated policy flags, stop at2consecutive; saved1347 retry succeeded and isolated2224 policy retry succeeded. No active runner. Grid-balanced average finish: Red Bull2.000(3wins),Mercedes1.833(1win),Ferrari2.167(2wins); one environment seed only. Rotations1/5 each1formatcorrection endingfallback. Project error register refreshed:6120attempts,24providerfailures,240returned formatissues. Six classification tests and4retry-reset mockchecks passed.
+
+## Free matched-seed batch COMPLETE: 2026-12-05
+
+Executed224×61lap races in existing research environment with socket.connect/subprocess blocked, no installs/API/spending. Main seeds0–11 (192races), supplementary selected seeds19/23 (32races);16assignments per seed:6game/fixed/reactive,6baseline/fixed/reactive,4homogeneous fixed/reactive/game/baseline. All224physics audits/action replays and catalog timeline checks passed. Reports: reports/free_seed_comparison/plan.md,summary.md,seed_shortlist.md,seed_catalog.json and metrics.csv; source and validation manifests retained. Scoped future Pi cases: earlyVSCseed5lap12,earlySCseed11lap11,middleVSCseed0lap31,middleSCseed8lap32,lateVSCseed19lap50,lateSCseed23lap50. Seeds0–199scouted privately with original Markov parameters, DNF disabled matchingPi. Never give hidden timelines orseed to teams; futurePi requires separate cost approval. No active runner.
+
+## Solo hindsight benchmark COMPLETE: 2026-12-05
+
+User requested solo perfect-event-knowledge analysis before deciding whether to include it. Implemented exact clean-air scalar Bellman timeline solver only in scripts/analyze_solo_hindsight.py (normal controllers unchanged). Executed research environment, no installations/network/API/cost,14seeds0–11/19/23,42grid cases. Exhaustive5lap authoritative transition comparison and allGREEN equivalence tests passed; all14optimal and fixed plans replayed with existing transition; timelines matched catalog. Main average hindsight gain vsfixed solo3.862s (0–10.952s);selected19gain6.579s,23gain13.193s. Same optimal driving plan/time at everygrid dueequalphysics;P2clock+0.25s/P3+0.40s initialoffsetonly;no competitive finishing position. Excludes passing/dirtyair/backgroundtraffic/DNF/physicsuncertainty/SCfieldcompression. Not necessarilylowerboundon3carclockwithfieldcompression. Reports/solo_hindsight/summary.md and by_starting_position.csv,results.json,perseedlapplans. Normal fixed comparison replays fastest GREEN plan under actualtimeline. Gain includes benefits of reoptimization and foreknowledge, not pure information value. No active runner.
+
+## Frozen-opponent benchmark COMPLETE: 2026-12-05
+
+User requested all game/baseline targets in14seed free batch. Completed252target cases (126game126baseline) across196source races:12mixed targets+6homogeneous targets per seed0–11/19/23. Original opponent start/pace/pit schedules frozen; fullenvironment rerun per candidate. 125369candidate simulations. Restricted search: original+solo schedule;allone-stop laps Normal;two-stop10lap grid;top3 pit +/-3refinement;top3stintpacecombos. Best tested, not unrestricted global optimum. Validation: original252exactreplays,best252exactreplays,opponentactionsunchanged,allsimulationslegal,originalinsearchandbestnotworse,allCSVminimareconciled,sourcehashesunchanged. Gains: {'position_improvements': 132, 'same_position_faster': 92, 'effectively_unchanged': 28}. Reports/frozen_opponent_benchmark/summary.md,results.csv/results.json,plan.json,validation.json,case-specificcandidates.csv andbest_race.json.gz. Script scripts/frozen_opponent_benchmark.py --run resumable. research only,zeroAPI/spending/installations;3focusedtests passed;noactiverunner. No cross-race/controller ranking implied.
+
+## Recorded Pi frozen-opponent benchmark COMPLETE: 2026-12-05
+
+User explicitly selected free analysis first. Completed24targets across12recorded live races:6seed1mixed Pi/game/fixed +18Pi targets from6seed0all-Pi profile races. Used same restricted candidate search as free-controller benchmark with original schedule and solo reference, allone-stop Normal,coarse2stop,localpitrefine,stintpace. 11224candidate races,24sourceexactreplays24bestexactreplays,opponentstarts/pace/pits frozen,originalincludedbestnotworse,allcandidateCSVminimareconciled,sourcehashesunchanged. Within-casecounts [{'group': 'seed1_mixed', 'target_cases': 6, 'position_improvements': 4, 'same_position_faster': 2}, {'group': 'seed0_all_pi', 'target_cases': 18, 'position_improvements': 11, 'same_position_faster': 7}]; no cross-group ranking. Reports/pi_frozen_opponent_benchmark/summary.md,results.csv/results.json,validation.json,percasecandidateCSVs andbestwitnesses. Script scripts/benchmark_recorded_pi.py uses base search with isolated output root and live recordings only, no agent invocations. research,zeroAPI/spending/installations;no active runner.
+
+## Seed0 new Pi matchups COMPLETE: 2026-12-05
+
+User approved12rotations seed0, two consecutive policy flags stop, invalid formats retryuntilvalid, capannounced$1.20. Completed6Pi/baseline/fixed +6Pi/fixed/reactive,61laps each,732laps. Restoredv5 withtables,neutralPi. All12physics/agent/action/responseauditspassed,zero fallback.1476primaryresponses+3malformedresendresponses+14providerfailures=1493attempts.4isolatedpolicyflagsallretriedsucceeded,10transientretries,novalidationfallback. Charged$0.6307168 plusuncertain$0.120064=accounted$0.7507808under$1.20. Pi vsbaseline/fixed:5P3+1P2,0wins;baselinewon6. Pi vsfixed/reactive:4P3+2P1,2wins;reactivewon4. Reports/seed0_pi_new_matchups/summary.md,results.csv,grid_statistics.csv,validation.json,perrace/checkpoints/receipts/failures retained. Script scripts/run_seed0_pi_new_matchups.py --execute-approved (alreadycomplete,doNOTrestart);--resume refuses2policyflagswithoutnewauthorization. Transport-only formatretryvalidation uses sameprompt andlogs3intermediatereceipts,privateplanvalidatedbeforeacceptance. Longcontrollerretrywindow86400s,perproviderattempt75s,allspendinghardcapped.4retrytests+12fixturepreflights passed. No active process. Errorregisterupdatedtoinclude8thledger.
+
+## Five-seed Pi proposal READY, NOT STARTED: 2026-12-05
+
+User selectedseeds2,5,8,11,23. PreparedbothPi/baseline/fixed andPi/fixed/reactive,6rotations each perseed:60races61laps,3660race-laps,7380primaryPi decisions. Offlinepreflight60sixlapfixture races passedphysics/agent/action/responseaudits andgridbalance. Reports/selected_pi_seeds_proposal/proposal.md andproposal.json. Estimatedadditional$2.40–$4.80,central$3.153584fromseed0recordedcost; proposednewsharedcap$6.00 includingunknownallowances. Prioruserrequirescostestimateandapprovalbefore newpaidbatch;budgetapprovalpending. No livecalls/newspending;noactiveprocess. Same restoredv5withtables,neutralprofile,formatretryuntilvalid,two-consecutive-policy-stop,checkpoints. Source script scripts/prepare_selected_pi_seeds.py is offlineonly.
+
+## Seeds2/8 Pi/baseline/fixed COMPLETE: 2026-12-05
+
+User narrowed five-seed proposal to Pi/baseline-adaptive/fixed only atseeds2and8. Completed6rotations each,12races61laps,732laps,withannounced$1.20cap. BothseedsverifiedinactualconfigandallSC/VSCtimelinesmatchedcatalog. All12physics/agent/action/responseauditspassed,zerofallback. Seed2 fixedwonall6,baseline2nd/Pi3rdall6;seed8 baselinewonall6,fixed2nd/Pi3rdall6. Pi2stopsall12.1476primary+3malformedresponses+14providerfailures=1493attempts;13transientretries,1isolatedpolicyretriedsuccessfully,no2consecutiveflagstop. Charged$0.6157932 plusuncertain$0.120064=accounted$0.7358572under$1.20;runtime71min. Reports/seed2_seed8_pi_baseline_fixed/summary.md,results.csv,grid_statistics.csv,validation.json andper-raceevidenceretained. Source scripts/run_seed2_seed8_pi_baseline_fixed.py;retryclassASTidenticaltopreviousfour-testedtransport;12offlinefixturespassed. Noactiverunner. Original60raceproposalnotexecuted: seeds5/11/23 andPi/fixed/reactive at2/8 remainunrunandrequirefuturescopeapproval. Errorregisterextendedtoninthcanonicalledger.
+
+## Seeds2/8 all-Pi PREPARED, NOT STARTED
+
+User requested3Pi atseeds2/8 aftercompletedmixedbatch. Preparedscripts/run_seed2_seed8_all_pi.py,12races(6profilepermutations perseed),61laps4428primarycalls. RedBull/Mercedes/FerrariprofilesfrompreviousallPi,balanced2starts/grid/profile/seed.12shortofflinefixturespassedphysics/agent/action/responseaudits;scope/balanceverified,retryASTidenticaltopriortestedtransport. Reports/seed2_seed8_all_pi/proposal.json/md andpreflight.json. Estimated$1.44–$2.40,central$1.782,proposednewcap$3.00 includingunknownallowances;runtime3.5–4.5h. Earlieruserrequiresestimateandpermissionbeforenewspending;awaitbudgetapprovalbecausecapgreaterthanpriormixed$1.20. No paidcalls,budgetfileoractiverunner. Preserveallpriorledgers.
+
+## Seeds2/8 all-Pi COMPLETE: 2026-12-05
+
+User approvedyesrun$3cap,thenexplicitlycontinuedafterCodexlimit. All12racescomplete,6RedBull/Mercedes/Ferrariprofilerotations perseed2/8,61laps,732race-laps. Everyprofile2starts pergrid perseed. All12physics/agent/action/responseauditspassed,seed/timelinechecks independentlyverified,zerofallback. Seed2wins:Mercedes4,RedBull1,Ferrari1. Seed8wins:Ferrari4,RedBull1,Mercedes1.4477attempts=4428primary+9malformedreturns+40providerfailures.4isolatedpolicyflagsretriedsucceeded,no2consecutiveflags.35transientautoretries+1checkpointresume ECONNRESETcall3643(stagePACE47seed8rotation4). AddedECONNRESETrecognitiononly;noexperimentalprompt/model/physicschanges;5offlinerecoverychecks passed. Allpriorvaliddecisionsreusedfromcheckpointswithoutrepurchase. Charged$1.7422225plusuncertain$0.343040=accounted$2.0852625under$3.00cap. Reports/seed2_seed8_all_pi/summary.md,results.csv,grid_statistics.csv,validation.json,source_manifest.json,perraceevidence/CPs,rawreceipts/failures. Script scripts/run_seed2_seed8_all_pi.py (alreadycomplete;doNOTrestart). Noactiveprocess. Projecterrorregisterextendedtenthledgerandconnection_resetcategory.
+
+## Recent Pi hindsight/decision benchmark COMPLETE: 2026-12-05
+
+User requested benchmarking recentPi decisions. Completed60newtargetcases across36recordedraces:12seed0mixed(Pi/baseline/fixed,Pi/fixed/reactive),12mixedseeds2/8Pi/baseline/fixed,36allPi targets seeds2/8. Older24alreadybenchmarkedPi cases notduplicated.28,248candidate simulations,7380START/PACE/PITdecisionalignments.46positionimprovements,14samepositionfaster;allbesttested1stop vs51original2stop,45startingtyrechanges. LargestFerrari seed2allPirot1P3:originalM→H@16→S@18,P3;bestH→M@34SC,P1,114.738s gain. Fullschedulehindsight,notindependentper-lapregret:statesdifferafterearlierchanges,donotattributewholegain toonepitdecision. Originalsourceandbestexactreplays60,opponentsschedulesunchanged,allsimulationslegal,CSVminimareconciled,sourcehashesunchanged. reports/recent_pi_frozen_opponent_benchmark/analysis.md,summary.md,results.csv,all_decision_comparisons.csv,percase traces/candidates/witnesses. Scripts/benchmark_recent_pi.py andpi_decision_trace.py;research,zeroAPI/spending/installations,noactiverunner.

@@ -4,7 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import readline from 'node:readline';
 import assert from 'node:assert/strict';
-import {inspectHttp,redact} from './provider_diagnostics.mjs';
+import {inspectHttp,redact,observeHttpStream,captureException,installSdkExceptionCapture} from './provider_diagnostics.mjs';
 import {pathToFileURL} from 'node:url';
 const envRoot=process.env.PI_ENV_ROOT??path.join(os.homedir(),'miniforge3/envs/pi_agent');
 const pkg=path.join(envRoot,'lib/node_modules/@earendil-works/pi-coding-agent');
@@ -25,6 +25,8 @@ const model=runtime.getModel('openai','gpt-6-luna');
 assert(model?.api==='openai-responses');
 const nativeFetch=globalThis.fetch;
 let networkAttempts=0, cap=0, team, diagnostic={};
+const {Stream}=await import(pathToFileURL(path.join(pkg,'node_modules/openai/core/streaming.mjs')));
+installSdkExceptionCapture(Stream,()=>diagnostic,credential.key);
 globalThis.fetch=async(input,options)=>{
   const url=new URL(typeof input==='string'||input instanceof URL?input:input.url);
   assert(url.origin==='https://api.openai.com' && url.pathname==='/v1/responses','Forbidden endpoint');
@@ -38,15 +40,19 @@ globalThis.fetch=async(input,options)=>{
   assert(!payload.reasoning || payload.reasoning.effort==='none','Reasoning must be disabled');
   diagnostic.endpoint=url.href;diagnostic.resolved_model=payload.model;
   diagnostic.outgoing_request=JSON.parse(redact(body,credential.key));
+  diagnostic.request_started_at_utc=new Date().toISOString();
   networkAttempts++;
-  const response=await nativeFetch(input,options);
-  await inspectHttp(response,diagnostic,credential.key);
-  return response;
+  try{
+    const response=await nativeFetch(input,options);
+    diagnostic.response_headers_at_utc=new Date().toISOString();
+    await inspectHttp(response,diagnostic,credential.key);
+    return observeHttpStream(response,diagnostic,credential.key);
+  }catch(error){captureException(error,diagnostic,credential.key,'fetch');throw error;}
 };
 for await(const line of readline.createInterface({input:process.stdin,crlfDelay:Infinity})){
   let envelope,session;
   networkAttempts=0;
-  diagnostic={};
+  diagnostic={logging_version:'http-sse-boundary-v1',decision_started_at_utc:new Date().toISOString()};
   try{
     assert(Buffer.byteLength(line)<65536);
     envelope=JSON.parse(line); const request=envelope.request; cap=envelope.max_output_tokens;
@@ -81,6 +87,7 @@ for await(const line of readline.createInterface({input:process.stdin,crlfDelay:
     const timer=setTimeout(()=>void session.abort(),50000);
     try{await session.prompt(JSON.stringify(request));}finally{clearTimeout(timer);}
     const last=session.messages.filter(m=>m.role==='assistant').at(-1);
+    if(last?.errorMessage)diagnostic.pi_error_message=redact(last.errorMessage,credential.key).slice(0,2048);
     assert(last && !['error','aborted'].includes(last.stopReason),
       `Provider did not complete; cost uncertain; ${last?.stopReason??'missing response'}: ${last?.errorMessage??'no provider diagnostic'}`);
     assert(networkAttempts===1);
@@ -90,6 +97,7 @@ for await(const line of readline.createInterface({input:process.stdin,crlfDelay:
         usage:last.usage,stop_reason:last.stopReason,max_output_tokens:cap,fresh_context:true},
       diagnostics:diagnostic})+'\n');
   }catch(error){
+    captureException(error,diagnostic,credential.key,'pi-bridge');
     process.stdout.write(JSON.stringify({id:envelope?.id,team_id:team,
       error:redact(error?.message??error,credential.key).slice(0,2048),
       diagnostics:{...diagnostic,network_attempts:networkAttempts}})+'\n');

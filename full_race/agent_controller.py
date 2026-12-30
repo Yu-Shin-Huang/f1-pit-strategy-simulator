@@ -93,7 +93,7 @@ class OfflineAgentController(RaceControlAdaptiveController):
             payload['context']['public_model'] = deepcopy(self._public_model)
             payload['context']['own_progress'] = own_progress(observation,stage,lap,self.records,self._public_model,self.private_plan)
             payload['instruction'] += instruction(stage)
-        if settings.response_recovery:
+        if settings.response_recovery and settings.response_recovery_instruction:
             payload['instruction'] += ' Keep reason at most 240 characters and pit justification fields at most 140 characters; return one JSON object without prose.'
         guidance=''
         if settings.payoff_guidance and payload['context']['payoff_forecasts'] is not None:
@@ -266,7 +266,10 @@ class OfflineAgentController(RaceControlAdaptiveController):
                         memory_error=str(exception);memory_status='rejected'
                 break
         except Exception as exception:
-            if getattr(self.transport, 'recovery', None) is not None:
+            validation_fallback=(bool(attempts) and bool(attempts[-1].get('validation_error'))
+                and skipped=='correction_limit_reached'
+                and getattr(self.transport,'validation_fallback_authorized',False))
+            if getattr(self.transport, 'recovery', None) is not None and not validation_fallback:
                 from full_race.agent_checkpoint import RecoveryPaused
                 raise RecoveryPaused('decision failed; recovery run paused') from exception
             action=fallback;reason='Deterministic legal planner fallback'

@@ -4,6 +4,19 @@ Moving to a new machine or chat session? Read `CONTINUATION_HANDOFF.md` first;
 it records the current Git state, setup commands, completed phases, modeling
 decisions, and the exact next task.
 
+The [experiment error register](reports/experiment_error_register/summary.md)
+records live provider/transport failures and response-format problems, with
+deduplicated CSV/JSON evidence and draft final-report prose. It separates
+observed repairs/corrections/fallbacks, superseded records, synthetic tests and
+selected strategic-quality cases. Rebuild it offline with
+`python -B -m scripts.build_experiment_error_register` (no API calls).
+
+The current Pi baseline uses `full_race.agent_baseline.baseline_agent_settings()`:
+the earlier v5 prompt with payoff tables and public tyre physics, plus free local
+format repair and no paid corrections. The explicit table-reading experiment
+is retained separately. See [rollback validation](reports/previous_prompt_restored/summary.md).
+No new live run is authorized by selecting this configuration.
+
 Agent recovery safeguards are documented in
 [the offline recovery report](reports/provider_recovery/summary.md). Future live
 runs checkpoint requests, responses, validated actions/memory and environment/RNG

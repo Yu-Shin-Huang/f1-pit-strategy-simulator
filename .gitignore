@@ -9,3 +9,26 @@ venv/
 htmlcov/
 .idea/
 .vscode/
+
+# Final report and submission artifacts
+final_report.pdf
+final_report.tex
+submission/
+
+# Large / local experiment outputs and checkpoints
+reports/experiment_error_register/
+reports/final_report/
+reports/free_seed_comparison/
+reports/frozen_opponent_benchmark/
+reports/pi_frozen_opponent_benchmark/
+reports/pi_matchup_batch_proposal/
+reports/previous_prompt_restored/
+reports/provider_support_bundle/
+reports/recent_pi_frozen_opponent_benchmark/
+reports/repeated_policy_investigation/
+reports/seed*/
+reports/selected_pi_seeds_proposal/
+reports/solo_hindsight/
+reports/stream_boundary_logging/
+**/checkpoints/
+**/requests.jsonl

@@ -6,6 +6,7 @@ import hashlib
 from pathlib import Path
 from time import monotonic
 from full_race.agent_contract import AgentConfig
+from full_race.agent_baseline import baseline_agent_settings,PROMPT_PROFILE
 from full_race.agent_comparison import rotations,audit_agents,replay_responses,grid_statistics
 from full_race.phase_six_evaluation import full_distance_experiment
 from full_race.monte_carlo import run_batch
@@ -32,6 +33,7 @@ def main():
         pricing=budget.data['pricing'],pricing_source='https://developers.openai.com/api/docs/models/gpt-6-luna',
         pricing_checked_on='2026-12-01',reasoning='none',service_tier='default',tools=[],automatic_retries=0,
         public_model_brief=informed,pit_justifications=informed,
+        prompt_profile=PROMPT_PROFILE if informed else 'legacy-v3-v4',
         bridge_sha256=hashlib.sha256(Path('scripts/pi_live_bridge.mjs').read_bytes()).hexdigest())
     (root/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     def checkpoint():
@@ -46,9 +48,10 @@ def main():
             for index,assignment in enumerate(rotations(('pi_fake','game','fixed')),1):
                 name=f'{"assisted" if assisted else "unassisted"}/rotation_{index}'
                 print(f'START {name} {assignment}',flush=True)
-                settings=AgentConfig(pre_race_planning=True,memory_enabled=True,payoff_assistance=assisted,informed_context=informed,response_recovery=informed,
+                settings=(baseline_agent_settings(payoff_assistance=assisted) if informed else
+                    AgentConfig(pre_race_planning=True,memory_enabled=True,payoff_assistance=assisted,informed_context=False,
                     timeout_seconds=75,max_calls=123,max_output_tokens=768,start_max_output_tokens=1024,
-                    memory_max_output_tokens=768,max_request_bytes=32000,payoff_max_bytes=24000)
+                    memory_max_output_tokens=768,max_request_bytes=32000,payoff_max_bytes=24000))
                 experiment=replace(base,assignments=(assignment,),pi_settings=settings)
                 def progress(seed,order,lap):
                     if budget.data['status']!='RUNNING': raise RuntimeError('Spending guard stopped live work')

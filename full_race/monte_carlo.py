@@ -168,13 +168,9 @@ def run_batch(experiment, progress=None, lap_progress=None, pi_transport_factory
         for assignment in experiment.assignments:
             checkpoint = None
             if checkpoint_dir is not None:
-                import hashlib
-                import json
                 from pathlib import Path
-                from full_race.agent_checkpoint import RaceCheckpoint, canonical
-                sources = sorted(Path(__file__).parent.glob('*.py')) + sorted((Path(__file__).parent.parent/'scripts').glob('*.mjs'))
-                identity = hashlib.sha256(json.dumps(canonical((experiment, seed, assignment)),sort_keys=True).encode()
-                    + b''.join(path.read_bytes() for path in sources)).hexdigest()
+                from full_race.agent_checkpoint import RaceCheckpoint, checkpoint_identity
+                identity = checkpoint_identity(experiment,seed,assignment)
                 checkpoint = RaceCheckpoint(Path(checkpoint_dir)/f'{seed}_{"_".join(assignment)}', identity, resume=resume)
             start = perf_counter()
             environment = MultiCarRaceEnvironment(config, experiment.entries)
