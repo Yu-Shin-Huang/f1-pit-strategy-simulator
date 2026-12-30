@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>F1 Pit Strategy Simulator</title>
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js" defer></script>
-  <script src="app.js?v=12" defer></script>
+  <script src="app.js?v=13" defer></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="confetti-canvas hidden" aria-hidden="true"></canvas>
@@ -55,11 +55,11 @@
         </label>
 
         <label class="field">
-          <span>Your Starting Tyre</span>
-          <select id="setup-start-tyre">
-            <option value="S1" selected>Soft (S1) — Fast, high wear</option>
-            <option value="M1">Medium (M1) — Balanced</option>
-            <option value="H1">Hard (H1) — Durable, slower</option>
+          <span>Your Starting Position</span>
+          <select id="setup-start-pos">
+            <option value="1" selected>P1 — Pole Position (0.00s)</option>
+            <option value="2">P2 — Front Row (+0.25s)</option>
+            <option value="3">P3 — Second Row (+0.40s)</option>
           </select>
         </label>
 
@@ -100,6 +100,21 @@
       <div class="setup-footer">
         <button id="btn-start" class="btn btn-primary" type="button" disabled>Start Race</button>
         <span id="setup-status" class="muted">Waiting for Python runtime…</span>
+      </div>
+    </section>
+
+    <!-- Pre-Race Starting Tyre Selection (shown after clicking Start Race) -->
+    <section id="starting-tyre-panel" class="card starting-tyre-panel hidden">
+      <div class="section-header">
+        <h2>Choose Your Starting Tyre</h2>
+        <span id="grid-pos-badge" class="grid-pos-badge">Starting P1</span>
+      </div>
+      <p id="fixed-tyre-hint" class="muted"></p>
+      <div id="starting-tyre-options" class="starting-tyre-grid"></div>
+      <div class="setup-footer">
+        <button id="btn-launch" class="btn btn-primary" type="button">Lights Out &amp; Away We Go! &rarr;</button>
+        <button id="btn-back-setup" class="btn btn-secondary" type="button">Back</button>
+        <span id="launch-status" class="muted"></span>
       </div>
     </section>
 

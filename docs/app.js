@@ -1,6 +1,8 @@
 (() => {
   let pyodide = null;
   let currentState = null;
+  let pendingGrid = null;
+  let selectedStartingSet = "S1";
   let selectedPitSet = null; // null = STAY OUT
   let selectedPace = "NORMAL";
   let confettiAnimId = null;
@@ -92,7 +94,7 @@
       pyodide = await loadPyodide();
 
       $("loading-detail").textContent = "Loading F1 race simulator modules…";
-      const resp = await fetch("./py_bundle.zip?v=9", { cache: "no-store" });
+      const resp = await fetch("./py_bundle.zip?v=13", { cache: "no-store" });
       if (!resp.ok) throw new Error(`Failed to fetch py_bundle.zip (${resp.status})`);
       const buf = await resp.arrayBuffer();
       pyodide.unpackArchive(buf, "zip", { extractDir: "/sim" });
@@ -116,37 +118,97 @@ _session = WebRaceSession()
     }
   }
 
-  async function startRace() {
+  async function prepareGrid() {
     setError("");
     const laps = parseInt($("setup-laps").value, 10);
-    const startingSet = $("setup-start-tyre").value;
+    const startPos = parseInt($("setup-start-pos").value, 10) || 1;
     const opp2 = $("setup-opp2").value;
     const opp3 = $("setup-opp3").value;
     const rcMode = $("setup-rc").value;
     const seed = parseInt($("setup-seed").value, 10) || 0;
 
     $("btn-start").disabled = true;
-    $("setup-status").textContent = "Setting up race & initial lap suggestions…";
+    $("setup-status").textContent = "Calculating pre-race Fixed Plan tyre suggestions…";
     await new Promise((r) => setTimeout(r, 16));
 
     try {
       const t0 = performance.now();
       const jsonText = await pyodide.runPythonAsync(`
-json.dumps(_session.start(
+json.dumps(_session.prepare_grid(
     laps=${laps},
-    starting_set_id=${JSON.stringify(startingSet)},
+    starting_position=${startPos},
     opponent2_strategy=${JSON.stringify(opp2)},
     opponent3_strategy=${JSON.stringify(opp3)},
     race_control_mode=${JSON.stringify(rcMode)},
     seed=${seed},
 ))
       `);
+      pendingGrid = JSON.parse(jsonText);
+      const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+      console.log(`Grid prepared in ${elapsed}s`);
+      selectedStartingSet = pendingGrid.fixed_suggestion.set_id;
+      renderStartingTyrePicker(pendingGrid);
+      $("setup-panel").classList.add("hidden");
+      $("starting-tyre-panel").classList.remove("hidden");
+      $("launch-status").textContent = "";
+    } catch (err) {
+      console.error(err);
+      setError(`Could not prepare grid: ${err.message || err}`);
+      $("setup-status").textContent = "Setup failed — see console.";
+    } finally {
+      $("btn-start").disabled = false;
+    }
+  }
+
+  function renderStartingTyrePicker(grid) {
+    $("grid-pos-badge").textContent = `Starting P${grid.starting_position}`;
+    const fs = grid.fixed_suggestion;
+    $("fixed-tyre-hint").innerHTML =
+      `Fixed Plan suggests starting on <strong>${fs.compound.toUpperCase()} (${fs.set_id})</strong> — ` +
+      `${fs.sequence} (${fs.stops} stop${fs.stops === 1 ? "" : "s"}, predicted ${fs.predicted_total_time.toFixed(2)}s). ` +
+      `Pick any compound below to start the race.`;
+
+    const box = $("starting-tyre-options");
+    box.innerHTML = "";
+    for (const opt of grid.tyre_options) {
+      const compUpper = String(opt.compound).toUpperCase();
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `start-tyre-card ${opt.is_fixed_pick ? "fixed-pick" : ""} ${selectedStartingSet === opt.set_id ? "selected" : ""}`;
+      card.innerHTML = `
+        <div class="start-tyre-top">
+          <span class="tyre-chip ${compUpper}">${compoundLetter(opt.compound)} ${compUpper} (${opt.set_id})</span>
+          ${opt.is_fixed_pick ? `<span class="fixed-pick-badge">FIXED PLAN PICK</span>` : ""}
+        </div>
+        <div class="start-tyre-seq">${opt.sequence}</div>
+        <div class="start-tyre-meta">${opt.stops} stop${opt.stops === 1 ? "" : "s"} &bull; Est. ${opt.predicted_total_time.toFixed(2)}s</div>
+      `;
+      card.addEventListener("click", () => {
+        selectedStartingSet = opt.set_id;
+        renderStartingTyrePicker(pendingGrid);
+      });
+      box.appendChild(card);
+    }
+  }
+
+  async function launchRace() {
+    if (!pendingGrid) return;
+    setError("");
+    $("btn-launch").disabled = true;
+    $("launch-status").textContent = "Launching Lap 1 & initial strategy suggestions…";
+    await new Promise((r) => setTimeout(r, 16));
+
+    try {
+      const t0 = performance.now();
+      const jsonText = await pyodide.runPythonAsync(`
+json.dumps(_session.launch(starting_set_id=${JSON.stringify(selectedStartingSet)}))
+      `);
       currentState = JSON.parse(jsonText);
       const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
-      console.log(`Race started in ${elapsed}s`);
+      console.log(`Race launched in ${elapsed}s`);
       selectedPitSet = null;
       selectedPace = "NORMAL";
-      $("setup-panel").classList.add("hidden");
+      $("starting-tyre-panel").classList.add("hidden");
       $("race-view").classList.remove("hidden");
       $("btn-new-race").classList.remove("hidden");
       $("lap-badge").classList.remove("hidden");
@@ -154,10 +216,10 @@ json.dumps(_session.start(
       renderState(currentState);
     } catch (err) {
       console.error(err);
-      setError(`Could not start race: ${err.message || err}`);
-      $("setup-status").textContent = "Start failed — see console.";
+      setError(`Could not launch race: ${err.message || err}`);
+      $("launch-status").textContent = "Launch failed — see console.";
     } finally {
-      $("btn-start").disabled = false;
+      $("btn-launch").disabled = false;
     }
   }
 
@@ -193,6 +255,7 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
     stopConfetti();
     setError("");
     $("race-view").classList.add("hidden");
+    $("starting-tyre-panel").classList.add("hidden");
     $("setup-panel").classList.remove("hidden");
     $("btn-new-race").classList.add("hidden");
     $("lap-badge").classList.add("hidden");
@@ -469,7 +532,9 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    $("btn-start").addEventListener("click", startRace);
+    $("btn-start").addEventListener("click", prepareGrid);
+    $("btn-launch").addEventListener("click", launchRace);
+    $("btn-back-setup").addEventListener("click", showSetup);
     $("btn-next-lap").addEventListener("click", advanceLap);
     $("btn-new-race").addEventListener("click", showSetup);
     $("btn-restart").addEventListener("click", showSetup);

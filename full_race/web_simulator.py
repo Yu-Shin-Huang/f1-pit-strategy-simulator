@@ -194,6 +194,8 @@ class WebRaceSession:
         self.history: list[dict[str, Any]] = []
         self._last_suggestions: list[dict[str, Any]] = []
         self._shared_rc_solver: RaceControlContinuationSolver | None = None
+        self._pending_starting_position: int = 1
+        self._pending_pre_obs: dict[str, PreRaceTeamObservation] = {}
 
     def _attach_shared_cache(self, ctrl: Any) -> None:
         shared = self._shared_rc_solver
@@ -212,17 +214,19 @@ class WebRaceSession:
 
         ctrl._prepare = _wrapped_prepare
 
-    def start(
+    def prepare_grid(
         self,
         laps: int = 8,
-        starting_set_id: str = "S1",
+        starting_position: int = 1,
         opponent2_strategy: str = "game",
         opponent3_strategy: str = "baseline_adaptive",
         race_control_mode: str = "scripted",
         seed: int = 0,
         reaction_time: float = 2.0,
     ) -> dict[str, Any]:
+        """Compute optimal pre-race Bellman plans and return grid + tyre suggestions."""
         laps = max(4, min(20, int(laps)))
+        starting_position = max(1, min(3, int(starting_position)))
         seed = int(seed)
         reaction_time = max(0.0, float(reaction_time))
         if opponent2_strategy not in STRATEGY_LABELS:
@@ -235,8 +239,6 @@ class WebRaceSession:
         config = _make_config(laps, race_control_mode, seed, reaction_time)
         optimizer = FullRaceOptimizer(config, CarPerformanceParameters())
         all_plans = recover_all_plans(optimizer).plans
-        # Share a single DP continuation cache across all equal-car controllers so the
-        # browser solves the Bellman table once instead of ~24 times.
         self._shared_rc_solver = RaceControlContinuationSolver(config, CarPerformanceParameters())
         self._shared_rc_solver.green_solver._cache = optimizer.solver._cache
         self._shared_rc_solver.green_solver._compact = getattr(optimizer.solver, "_compact", None)
@@ -247,31 +249,72 @@ class WebRaceSession:
         }
         self.fastest_plan = min(all_plans, key=lambda p: p.predicted_total_time)
 
-        if starting_set_id not in self.plans_by_set:
-            starting_set_id = self.fastest_plan.starting_tire_set_id
-
+        # Assign grid offsets (0.00s / 0.25s / 0.40s) placing the user at starting_position
+        offsets = [0.0, 0.25, 0.40]
+        user_idx = starting_position - 1
+        user_offset = offsets.pop(user_idx)
         entries = (
-            CarEntry("1", "You (Car 1)", CarPerformanceParameters(), 0.0),
-            CarEntry("2", f"Car 2 ({STRATEGY_LABELS[opponent2_strategy]})", CarPerformanceParameters(), 0.25),
-            CarEntry("3", f"Car 3 ({STRATEGY_LABELS[opponent3_strategy]})", CarPerformanceParameters(), 0.40),
+            CarEntry("1", "You (Car 1)", CarPerformanceParameters(), user_offset),
+            CarEntry("2", f"Car 2 ({STRATEGY_LABELS[opponent2_strategy]})", CarPerformanceParameters(), offsets[0]),
+            CarEntry("3", f"Car 3 ({STRATEGY_LABELS[opponent3_strategy]})", CarPerformanceParameters(), offsets[1]),
         )
         self.config = config
         self.entries = entries
-        self.user_starting_set_id = starting_set_id
         self.opponent_kinds = {"2": opponent2_strategy, "3": opponent3_strategy}
         self.history = []
+        self._pending_starting_position = starting_position
+        self._pending_pre_obs = _pre_race_observations(config, entries)
 
-        pre_obs = _pre_race_observations(config, entries)
+        tyre_options = []
+        for set_id in ("S1", "M1", "H1"):
+            if set_id not in self.plans_by_set:
+                continue
+            p = self.plans_by_set[set_id]
+            tyre_options.append({
+                "set_id": set_id,
+                "compound": p.starting_compound.value,
+                "sequence": " → ".join(c.value for c in p.compound_sequence),
+                "stops": len(p.pit_stops),
+                "predicted_total_time": round(p.predicted_total_time, 2),
+                "is_fixed_pick": set_id == self.fastest_plan.starting_tire_set_id,
+            })
 
-        # Initialize opponents (start from fastest optimal plan so browser startup stays snappy;
-        # game-theory opponents still run full joint payoff evaluations on every lap)
+        return {
+            "laps": laps,
+            "starting_position": starting_position,
+            "race_control_mode": race_control_mode,
+            "pit_loss": {
+                "green": round(config.pit_loss, 2),
+                "vsc": round(config.pit_loss * config.vsc_parameters.pit_loss_multiplier, 2),
+                "sc": round(config.pit_loss * config.safety_car_parameters.pit_loss_multiplier, 2),
+            },
+            "fixed_suggestion": {
+                "set_id": self.fastest_plan.starting_tire_set_id,
+                "compound": self.fastest_plan.starting_compound.value,
+                "sequence": " → ".join(c.value for c in self.fastest_plan.compound_sequence),
+                "predicted_total_time": round(self.fastest_plan.predicted_total_time, 2),
+                "stops": len(self.fastest_plan.pit_stops),
+            },
+            "tyre_options": tyre_options,
+        }
+
+    def launch(self, starting_set_id: str = "S1") -> dict[str, Any]:
+        """Start Lap 1 after the user selects their starting tyre."""
+        if self.config is None or self.fastest_plan is None or not self._pending_pre_obs:
+            raise RuntimeError("Grid has not been prepared. Call prepare_grid() first.")
+        if starting_set_id not in self.plans_by_set:
+            starting_set_id = self.fastest_plan.starting_tire_set_id
+
+        self.user_starting_set_id = starting_set_id
+        pre_obs = self._pending_pre_obs
+
         self.opponents = {}
         starting_actions: dict[str, SelectStartingTire] = {
             self.user_car_id: SelectStartingTire(starting_set_id)
         }
         for cid, kind in self.opponent_kinds.items():
             plan = self.fastest_plan
-            ctrl = _build_controller(kind, cid, config, plan, self.windows_by_set[plan.starting_tire_set_id])
+            ctrl = _build_controller(kind, cid, self.config, plan, self.windows_by_set[plan.starting_tire_set_id])
             if kind == "game":
                 ctrl.plan = plan
                 starting_actions[cid] = SelectStartingTire(plan.starting_tire_set_id)
@@ -283,13 +326,11 @@ class WebRaceSession:
                     self._attach_shared_cache(ctrl)
             self.opponents[cid] = ctrl
 
-        # Initialize advisory controllers for the user's car using the user's chosen starting tyre
-        # (no need to re-run the expensive pre-race starting-tyre game for the advisor)
         user_plan = self.plans_by_set[starting_set_id]
         user_windows = self.windows_by_set[starting_set_id]
         self.advisors = {}
         for kind in ("fixed", "reactive", "game", "baseline_adaptive"):
-            ctrl = _build_controller(kind, self.user_car_id, config, user_plan, user_windows)
+            ctrl = _build_controller(kind, self.user_car_id, self.config, user_plan, user_windows)
             if kind == "game":
                 ctrl.plan = user_plan
                 self._attach_shared_cache(ctrl)
@@ -302,12 +343,32 @@ class WebRaceSession:
                     self._attach_shared_cache(ctrl)
             self.advisors[kind] = ctrl
 
-        # Start environment
-        self.environment = MultiCarRaceEnvironment(config, entries)
+        self.environment = MultiCarRaceEnvironment(self.config, self.entries)
         obs = self.environment.reset(starting_actions)
-
         self._last_suggestions = self._compute_suggestions(obs)
         return self._serialize_state(obs)
+
+    def start(
+        self,
+        laps: int = 8,
+        starting_set_id: str = "S1",
+        opponent2_strategy: str = "game",
+        opponent3_strategy: str = "baseline_adaptive",
+        race_control_mode: str = "scripted",
+        seed: int = 0,
+        reaction_time: float = 2.0,
+        starting_position: int = 1,
+    ) -> dict[str, Any]:
+        self.prepare_grid(
+            laps=laps,
+            starting_position=starting_position,
+            opponent2_strategy=opponent2_strategy,
+            opponent3_strategy=opponent3_strategy,
+            race_control_mode=race_control_mode,
+            seed=seed,
+            reaction_time=reaction_time,
+        )
+        return self.launch(starting_set_id=starting_set_id)
 
     def _compute_suggestions(self, snapshot: MultiCarRaceObservation) -> list[dict[str, Any]]:
         if snapshot.shared.finished:
