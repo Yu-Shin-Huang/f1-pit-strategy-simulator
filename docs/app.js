@@ -31,7 +31,7 @@
       pyodide = await loadPyodide();
 
       $("loading-detail").textContent = "Loading F1 race simulator modules…";
-      const resp = await fetch("./py_bundle.zip?v=4", { cache: "no-store" });
+      const resp = await fetch("./py_bundle.zip?v=7", { cache: "no-store" });
       if (!resp.ok) throw new Error(`Failed to fetch py_bundle.zip (${resp.status})`);
       const buf = await resp.arrayBuffer();
       pyodide.unpackArchive(buf, "zip", { extractDir: "/sim" });
@@ -272,7 +272,7 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
       item.innerHTML = `
         <div class="history-head">
           <span>Lap ${entry.lap}</span>
-          <span class="rc-badge ${entry.race_control.toLowerCase()}">${entry.race_control}</span>
+          <span class="rc-badge ${rcKeyOf(entry.race_control)}">${rcKeyOf(entry.race_control) === "sc" ? "SC" : entry.race_control}</span>
         </div>
         <div class="history-cars">${carsHtml}</div>
         ${eventsHtml}
@@ -281,16 +281,23 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
     }
   }
 
-  function rcLabel(rcState) {
+  function rcKeyOf(rcState) {
     const s = String(rcState || "GREEN").toUpperCase();
-    if (s === "VSC") return "VIRTUAL SAFETY CAR (VSC)";
-    if (s === "SC") return "SAFETY CAR (SC)";
+    if (s === "VSC") return "vsc";
+    if (s === "SC" || s === "SAFETY_CAR") return "sc";
+    return "green";
+  }
+
+  function rcLabel(rcState) {
+    const key = rcKeyOf(rcState);
+    if (key === "vsc") return "VIRTUAL SAFETY CAR (VSC)";
+    if (key === "sc") return "SAFETY CAR (SC)";
     return "GREEN FLAG";
   }
 
   function renderState(state) {
     const shownLap = state.finished ? state.race_laps : state.lap;
-    const rcKey = String(state.race_control || "GREEN").toLowerCase();
+    const rcKey = rcKeyOf(state.race_control);
 
     $("lap-num").textContent = shownLap;
     $("lap-total").textContent = state.race_laps;
@@ -298,7 +305,7 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
     $("tower-lap-total").textContent = state.race_laps;
 
     const rc = $("rc-badge");
-    rc.textContent = state.race_control;
+    rc.textContent = rcKey === "sc" ? "SC" : state.race_control;
     rc.className = `rc-badge ${rcKey}`;
 
     const banner = $("tower-rc-banner");

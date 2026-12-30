@@ -491,7 +491,11 @@ class WebRaceSession:
             })
 
         events = []
-        rc_state = lap_result.observation.shared.race_control.state
+        rc_state = (
+            lap_result.car_results[0].record.race_control_state
+            if lap_result.car_results
+            else lap_result.observation.shared.race_control.state
+        )
         if rc_state != RaceControlState.GREEN:
             events.append(f"Race Control: {rc_state.value}")
         for pass_event in lap_result.passing_outcomes:
