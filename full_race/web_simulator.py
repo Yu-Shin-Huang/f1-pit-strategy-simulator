@@ -31,8 +31,10 @@ from full_race.models import (
     RaceControlEvent,
     RaceControlMode,
     RaceControlState,
+    SafetyCarParameters,
     SelectStartingTire,
     StayOut,
+    VSCParameters,
     WEAR_UNITS_PER_NORMAL_LAP,
     legal_race_actions,
 )
@@ -62,6 +64,17 @@ STRATEGY_DESCRIPTIONS = {
 }
 
 
+def _scaled_pit_loss(laps: int) -> float:
+    """Short-race scaled green-flag pit loss (keeps 1-stop vs 2-stop meaningful)."""
+    if laps <= 6:
+        return 4.0
+    if laps <= 8:
+        return 5.5
+    if laps <= 12:
+        return 8.0
+    return 10.0
+
+
 def _make_config(
     laps: int,
     race_control_mode: str,
@@ -69,9 +82,15 @@ def _make_config(
     reaction_time: float,
 ) -> FullRaceConfig:
     base = game_team_config(laps=laps, reaction_time=reaction_time)
+    pit_loss = _scaled_pit_loss(laps)
+    vsc_params = replace(base.vsc_parameters, pit_loss_multiplier=0.60)
+    sc_params = replace(base.safety_car_parameters, pit_loss_multiplier=0.45)
     if race_control_mode == "markov":
         return replace(
             base,
+            pit_loss=pit_loss,
+            vsc_parameters=vsc_params,
+            safety_car_parameters=sc_params,
             race_control_mode=RaceControlMode.MARKOV,
             race_control_events=(),
             race_control_seed=seed,
@@ -83,6 +102,9 @@ def _make_config(
     events = (RaceControlEvent(vsc_lap, RaceControlState.VSC, 1),) if laps >= 4 else ()
     return replace(
         base,
+        pit_loss=pit_loss,
+        vsc_parameters=vsc_params,
+        safety_car_parameters=sc_params,
         race_control_mode=RaceControlMode.SCRIPTED,
         race_control_events=events,
         passing=replace(base.passing, seed=seed + 4),
@@ -592,6 +614,11 @@ class WebRaceSession:
             "race_laps": shared.race_laps,
             "finished": shared.finished,
             "race_control": shared.race_control.state.value,
+            "pit_loss": {
+                "green": round(self.config.pit_loss, 2),
+                "vsc": round(self.config.pit_loss * self.config.vsc_parameters.pit_loss_multiplier, 2),
+                "sc": round(self.config.pit_loss * self.config.safety_car_parameters.pit_loss_multiplier, 2),
+            },
             "cars": cars,
             "own_controls": {
                 "current_set_id": current_set_id,

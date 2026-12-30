@@ -92,7 +92,7 @@
       pyodide = await loadPyodide();
 
       $("loading-detail").textContent = "Loading F1 race simulator modules…";
-      const resp = await fetch("./py_bundle.zip?v=7", { cache: "no-store" });
+      const resp = await fetch("./py_bundle.zip?v=9", { cache: "no-store" });
       if (!resp.ok) throw new Error(`Failed to fetch py_bundle.zip (${resp.status})`);
       const buf = await resp.arrayBuffer();
       pyodide.unpackArchive(buf, "zip", { extractDir: "/sim" });
@@ -373,6 +373,11 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
     const banner = $("tower-rc-banner");
     banner.className = `tower-rc-banner ${rcKey}`;
     $("tower-rc-text").textContent = state.finished ? "CHECKERED FLAG" : rcLabel(state.race_control);
+
+    if (state.pit_loss) {
+      $("pit-loss-hint").textContent =
+        `Pit loss: Green ${state.pit_loss.green.toFixed(1)}s • VSC ${state.pit_loss.vsc.toFixed(1)}s • SC ${state.pit_loss.sc.toFixed(1)}s`;
+    }
 
     renderTiming(state);
     renderHistory(state);

@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>F1 Pit Strategy Simulator</title>
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js" defer></script>
-  <script src="app.js?v=8" defer></script>
+  <script src="app.js?v=9" defer></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="confetti-canvas hidden" aria-hidden="true"></canvas>
@@ -121,7 +121,7 @@
         </div>
         <div class="section-header">
           <h2>Timing Tower</h2>
-          <span class="muted">Opponent tyre wear stays private, matching the real simulator</span>
+          <span id="pit-loss-hint" class="muted">Opponent tyre wear stays private</span>
         </div>
         <div class="table-wrap">
           <table class="timing-table">
