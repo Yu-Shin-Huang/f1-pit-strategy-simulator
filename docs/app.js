@@ -31,7 +31,7 @@
       pyodide = await loadPyodide();
 
       $("loading-detail").textContent = "Loading F1 race simulator modules…";
-      const resp = await fetch("./py_bundle.zip?v=3", { cache: "no-store" });
+      const resp = await fetch("./py_bundle.zip?v=4", { cache: "no-store" });
       if (!resp.ok) throw new Error(`Failed to fetch py_bundle.zip (${resp.status})`);
       const buf = await resp.arrayBuffer();
       pyodide.unpackArchive(buf, "zip", { extractDir: "/sim" });

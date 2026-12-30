@@ -177,7 +177,7 @@ class WebRaceSession:
         shared = self._shared_rc_solver
         if shared is None:
             return
-        ctrl._solver = shared
+        ctrl._solver = shared.green_solver
         original_prepare = ctrl._prepare
 
         def _wrapped_prepare(observation: Any) -> Any:
