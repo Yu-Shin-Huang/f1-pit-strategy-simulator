@@ -40,9 +40,27 @@
       rot: Math.random() * Math.PI * 2,
       vrot: (Math.random() - 0.5) * 0.22,
       color: colors[Math.floor(Math.random() * colors.length)],
+      kind: "confetti",
     }));
 
-    const endAt = performance.now() + 4500;
+    // Champagne foam spray erupting from bottom-left and bottom-right corners
+    const bubbles = [];
+    for (let i = 0; i < 95; i++) {
+      const fromLeft = i % 2 === 0;
+      bubbles.push({
+        x: fromLeft ? 24 : w - 24,
+        y: h - 24,
+        vx: (fromLeft ? 1 : -1) * (4.5 + Math.random() * 7.5),
+        vy: -(8 + Math.random() * 8.5),
+        size: 3 + Math.random() * 5,
+        color: Math.random() < 0.6 ? "#fef9c3" : "#fde68a",
+        delay: Math.random() * 1400,
+        kind: "bubble",
+      });
+    }
+
+    const startAt = performance.now();
+    const endAt = startAt + 5000;
     function frame(now) {
       ctx.clearRect(0, 0, w, h);
       const fade = now > endAt - 1000 ? Math.max(0, (endAt - now) / 1000) : 1;
@@ -58,6 +76,58 @@
         ctx.fillStyle = p.color;
         ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
         ctx.restore();
+      }
+      for (const b of bubbles) {
+        if (now - startAt < b.delay) continue;
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vy += 0.22;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
+        ctx.fillStyle = b.color;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (now < endAt) {
+        confettiAnimId = requestAnimationFrame(frame);
+      } else {
+        stopConfetti();
+      }
+    }
+    confettiAnimId = requestAnimationFrame(frame);
+  }
+
+  function launchRain() {
+    stopConfetti();
+    const canvas = $("confetti-canvas");
+    if (!canvas) return;
+    canvas.classList.remove("hidden");
+    const ctx = canvas.getContext("2d");
+    const w = (canvas.width = window.innerWidth);
+    const h = (canvas.height = window.innerHeight);
+    const drops = Array.from({ length: 85 }, () => ({
+      x: Math.random() * w,
+      y: -Math.random() * h,
+      vy: 6 + Math.random() * 5,
+      len: 12 + Math.random() * 14,
+    }));
+    const endAt = performance.now() + 3800;
+    function frame(now) {
+      ctx.clearRect(0, 0, w, h);
+      const fade = now > endAt - 900 ? Math.max(0, (endAt - now) / 900) : 0.7;
+      ctx.globalAlpha = fade;
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 2;
+      for (const d of drops) {
+        d.y += d.vy;
+        if (d.y > h) {
+          d.y = -20;
+          d.x = Math.random() * w;
+        }
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - 2, d.y + d.len);
+        ctx.stroke();
       }
       ctx.globalAlpha = 1;
       if (now < endAt) {
@@ -518,19 +588,50 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
     if (state.finished) {
       $("decision-grid").classList.add("hidden");
       const panel = $("finished-panel");
-      panel.classList.remove("hidden");
+      panel.classList.remove("hidden", "p1-victory", "gained-pos", "lost-pos");
       const userCar = state.cars.find((c) => c.is_user);
-      const wonP1 = Boolean(userCar && userCar.position === 1 && userCar.legal_finish);
-      panel.classList.toggle("p1-victory", wonP1);
-      $("winner-trophy").classList.toggle("hidden", !wonP1);
-      $("finished-title").textContent = wonP1 ? "P1 VICTORY! Congratulations!" : "Checkered Flag!";
+      const startPos = pendingGrid ? pendingGrid.starting_position : userCar ? userCar.position : 1;
+      const finishPos = userCar ? userCar.position : 1;
+      const delta = startPos - finishPos; // positive = gained positions
+      const wonP1 = Boolean(userCar && finishPos === 1 && userCar.legal_finish);
+      const gained = !wonP1 && delta > 0;
+      const lost = delta < 0;
+      const emojiEl = $("winner-trophy");
       const legalText = userCar && userCar.legal_finish ? "Legal finish ✓" : "Rule violation (2 compounds / stops)";
-      $("finished-summary").textContent = userCar
-        ? wonP1
-          ? `You won the race in ${userCar.total_time.toFixed(3)}s with ${userCar.stops} stop(s)! (${legalText})`
-          : `You finished P${userCar.position} in ${userCar.total_time.toFixed(3)}s with ${userCar.stops} stop(s). (${legalText})`
-        : "Race complete.";
-      if (wonP1) launchConfetti();
+      const posMove = `Started P${startPos} → Finished P${finishPos}`;
+
+      if (wonP1) {
+        panel.classList.add("p1-victory");
+        emojiEl.textContent = "🏆🍾";
+        emojiEl.classList.remove("hidden");
+        $("finished-title").textContent = "P1 VICTORY! Champagne Time!";
+        $("finished-summary").textContent = `${posMove} • Won in ${userCar.total_time.toFixed(3)}s with ${userCar.stops} stop(s)! (${legalText})`;
+        launchConfetti();
+      } else if (gained) {
+        panel.classList.add("gained-pos");
+        emojiEl.textContent = "👏👏";
+        emojiEl.classList.remove("hidden");
+        $("finished-title").textContent = `Great Drive! (+${delta} Position${delta === 1 ? "" : "s"})`;
+        $("finished-summary").textContent = userCar
+          ? `${posMove} • ${userCar.total_time.toFixed(3)}s with ${userCar.stops} stop(s). (${legalText})`
+          : "Race complete.";
+      } else if (lost) {
+        panel.classList.add("lost-pos");
+        emojiEl.textContent = "😩📉";
+        emojiEl.classList.remove("hidden");
+        $("finished-title").textContent = `Tough Finish (${delta} Position${delta === -1 ? "" : "s"})`;
+        $("finished-summary").textContent = userCar
+          ? `${posMove} • ${userCar.total_time.toFixed(3)}s with ${userCar.stops} stop(s). (${legalText})`
+          : "Race complete.";
+        launchRain();
+      } else {
+        emojiEl.textContent = "🏁";
+        emojiEl.classList.remove("hidden");
+        $("finished-title").textContent = "Checkered Flag!";
+        $("finished-summary").textContent = userCar
+          ? `${posMove} • ${userCar.total_time.toFixed(3)}s with ${userCar.stops} stop(s). (${legalText})`
+          : "Race complete.";
+      }
     } else {
       stopConfetti();
       $("decision-grid").classList.remove("hidden");
