@@ -65,7 +65,7 @@ _session = WebRaceSession()
     const seed = parseInt($("setup-seed").value, 10) || 0;
 
     $("btn-start").disabled = true;
-    $("setup-status").textContent = "Pre-computing optimal Bellman plans…";
+    $("setup-status").textContent = "Setting up race & initial lap suggestions…";
 
     try {
       const jsonText = await pyodide.runPythonAsync(`

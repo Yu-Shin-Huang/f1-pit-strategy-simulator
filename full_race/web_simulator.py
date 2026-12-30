@@ -44,6 +44,7 @@ from full_race.multi_car_environment import (
 from full_race.optimizer import FullRaceOptimizer
 from full_race.pit_windows import calculate_plan_pit_windows
 from full_race.plan import FullRacePlan, recover_all_plans
+from full_race.race_control_strategy import RaceControlContinuationSolver
 from models import TireCompound
 
 STRATEGY_LABELS = {
@@ -169,6 +170,24 @@ class WebRaceSession:
         self.user_starting_set_id = "S1"
         self.history: list[dict[str, Any]] = []
         self._last_suggestions: list[dict[str, Any]] = []
+        self._shared_rc_solver: RaceControlContinuationSolver | None = None
+
+    def _attach_shared_cache(self, ctrl: Any) -> None:
+        shared = self._shared_rc_solver
+        if shared is None:
+            return
+        ctrl._solver = shared
+        original_prepare = ctrl._prepare
+
+        def _wrapped_prepare(observation: Any) -> Any:
+            result = original_prepare(observation)
+            for ev in (getattr(ctrl, "_evaluator", None), getattr(ctrl, "_public_evaluator", None)):
+                if ev is not None:
+                    for cid in list(ev.solvers.keys()):
+                        ev.solvers[cid] = shared
+            return result
+
+        ctrl._prepare = _wrapped_prepare
 
     def start(
         self,
@@ -193,6 +212,11 @@ class WebRaceSession:
         config = _make_config(laps, race_control_mode, seed, reaction_time)
         optimizer = FullRaceOptimizer(config, CarPerformanceParameters())
         all_plans = recover_all_plans(optimizer).plans
+        # Share a single DP continuation cache across all equal-car controllers so the
+        # browser solves the Bellman table once instead of ~24 times.
+        self._shared_rc_solver = RaceControlContinuationSolver(config, CarPerformanceParameters())
+        self._shared_rc_solver.green_solver._cache = optimizer.solver._cache
+        self._shared_rc_solver.green_solver._compact = getattr(optimizer.solver, "_compact", None)
         self.plans_by_set = {plan.starting_tire_set_id: plan for plan in all_plans}
         self.windows_by_set = {
             plan.starting_tire_set_id: calculate_plan_pit_windows(config, plan)
@@ -216,7 +240,8 @@ class WebRaceSession:
 
         pre_obs = _pre_race_observations(config, entries)
 
-        # Initialize opponents
+        # Initialize opponents (start from fastest optimal plan so browser startup stays snappy;
+        # game-theory opponents still run full joint payoff evaluations on every lap)
         self.opponents = {}
         starting_actions: dict[str, SelectStartingTire] = {
             self.user_car_id: SelectStartingTire(starting_set_id)
@@ -224,20 +249,34 @@ class WebRaceSession:
         for cid, kind in self.opponent_kinds.items():
             plan = self.fastest_plan
             ctrl = _build_controller(kind, cid, config, plan, self.windows_by_set[plan.starting_tire_set_id])
-            decision = ctrl.choose_starting_tire(pre_obs[cid])
-            starting_actions[cid] = decision.action
+            if kind == "game":
+                ctrl.plan = plan
+                starting_actions[cid] = SelectStartingTire(plan.starting_tire_set_id)
+                self._attach_shared_cache(ctrl)
+            else:
+                decision = ctrl.choose_starting_tire(pre_obs[cid])
+                starting_actions[cid] = decision.action
+                if kind == "baseline_adaptive":
+                    self._attach_shared_cache(ctrl)
             self.opponents[cid] = ctrl
 
-        # Initialize advisory controllers for the user's car using the user's starting tyre
+        # Initialize advisory controllers for the user's car using the user's chosen starting tyre
+        # (no need to re-run the expensive pre-race starting-tyre game for the advisor)
         user_plan = self.plans_by_set[starting_set_id]
         user_windows = self.windows_by_set[starting_set_id]
         self.advisors = {}
         for kind in ("fixed", "reactive", "game", "baseline_adaptive"):
             ctrl = _build_controller(kind, self.user_car_id, config, user_plan, user_windows)
-            try:
-                ctrl.choose_starting_tire(pre_obs[self.user_car_id])
-            except Exception:
-                pass
+            if kind == "game":
+                ctrl.plan = user_plan
+                self._attach_shared_cache(ctrl)
+            else:
+                try:
+                    ctrl.choose_starting_tire(pre_obs[self.user_car_id])
+                except Exception:
+                    pass
+                if kind == "baseline_adaptive":
+                    self._attach_shared_cache(ctrl)
             self.advisors[kind] = ctrl
 
         # Start environment
