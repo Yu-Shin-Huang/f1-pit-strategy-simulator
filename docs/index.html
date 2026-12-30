@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>F1 Pit Strategy Simulator</title>
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js" defer></script>
-  <script src="app.js?v=11" defer></script>
+  <script src="app.js?v=12" defer></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="confetti-canvas hidden" aria-hidden="true"></canvas>
@@ -155,6 +155,11 @@
             <div id="track-cars-layer" class="track-cars-layer"></div>
           </div>
           <div id="track-gap-legend" class="track-gap-legend"></div>
+          <div class="track-tyre-key">
+            <span><i class="key-dot SOFT"></i>Soft</span>
+            <span><i class="key-dot MEDIUM"></i>Medium</span>
+            <span><i class="key-dot HARD"></i>Hard</span>
+          </div>
           <div id="drs-note" class="muted drs-note">DRS / Overtake mode activates when within 1.0s under GREEN flag.</div>
         </section>
       </div>

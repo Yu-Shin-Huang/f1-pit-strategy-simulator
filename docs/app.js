@@ -396,22 +396,21 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
       el.style.top = `${topPct}%`;
       el.title = `P${car.position} ${car.display_name} • ${car.position === 1 ? "LEADER" : `+${car.gap_to_leader.toFixed(3)}s`} • ${compUpper}${hasDrs ? " • DRS / OVERTAKE" : ""}`;
       el.innerHTML = `
-        <span class="track-car-dot">P${car.position}</span>
-        <span class="track-car-label">${shortName} <span class="track-car-tyre ${compUpper}">${compoundLetter(car.compound)}</span>${hasDrs ? `<span class="drs-badge">DRS</span>` : ""}</span>
+        <span class="track-car-dot ${compUpper}">P${car.position}</span>
+        <span class="track-car-label">${shortName}${hasDrs ? `<span class="drs-badge">DRS</span>` : ""}</span>
       `;
       layer.appendChild(el);
     });
 
     legend.innerHTML = "";
     for (const car of state.cars) {
-      const ratio = car.retired ? 100 : Math.min(100, (car.gap_to_leader / maxGap) * 100);
+      const compUpper = String(car.compound).toUpperCase();
       const hasDrs = isGreen && !car.retired && car.gap_to_ahead !== null && car.gap_to_ahead <= 1.0;
       const row = document.createElement("div");
       row.className = "track-gap-row";
       const gapText = car.retired ? "DNF" : car.position === 1 ? "LEADER" : `+${car.gap_to_leader.toFixed(3)}s`;
       row.innerHTML = `
-        <span><strong>P${car.position} ${car.is_user ? "YOU" : `Car ${car.car_id}`}</strong>${hasDrs ? `<span class="drs-badge">DRS</span>` : ""}</span>
-        <span class="track-gap-bar-wrap"><span class="track-gap-bar ${car.is_user ? "user" : ""}" style="width:${Math.max(car.position === 1 ? 3 : 5, ratio).toFixed(1)}%"></span></span>
+        <span class="track-gap-left"><i class="key-dot ${compUpper}"></i><strong>P${car.position} ${car.is_user ? "YOU" : `Car ${car.car_id}`}</strong>${hasDrs ? `<span class="drs-badge">DRS</span>` : ""}</span>
         <span>${gapText}</span>
       `;
       legend.appendChild(row);
