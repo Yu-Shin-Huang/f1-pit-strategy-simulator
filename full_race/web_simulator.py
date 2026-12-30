@@ -1,0 +1,563 @@
+"""Pure-Python, zero-Pi interactive race session API for the browser simulator.
+
+Wraps MultiCarRaceEnvironment and the built-in programmed controllers
+(Fixed Plan, Reactive, Game Theory, Baseline-Adaptive) with a JSON-friendly
+lap-by-lap API designed for Pyodide on GitHub Pages.
+"""
+
+from __future__ import annotations
+
+from dataclasses import replace
+import math
+from typing import Any
+
+from full_race.baseline_adaptive import BaselineAdaptiveController
+from full_race.controllers import (
+    FixedPlanRaceController,
+    PlanAwareReactiveController,
+    PlanDeviationError,
+    PreRaceTeamObservation,
+    PublicCommittedPitDecision,
+    SequentialPitObservation,
+)
+from full_race.game_team import GameTheoryTeamController
+from full_race.game_team_examples import game_team_config
+from full_race.models import (
+    CarPerformanceParameters,
+    DriverPaceMode,
+    FullRaceConfig,
+    Pit,
+    RaceAction,
+    RaceControlEvent,
+    RaceControlMode,
+    RaceControlState,
+    SelectStartingTire,
+    StayOut,
+    WEAR_UNITS_PER_NORMAL_LAP,
+    legal_race_actions,
+)
+from full_race.multi_car_environment import (
+    CarEntry,
+    MultiCarRaceEnvironment,
+    MultiCarRaceObservation,
+)
+from full_race.optimizer import FullRaceOptimizer
+from full_race.pit_windows import calculate_plan_pit_windows
+from full_race.plan import FullRacePlan, recover_all_plans
+from models import TireCompound
+
+STRATEGY_LABELS = {
+    "fixed": "Fixed Plan",
+    "reactive": "Reactive",
+    "game": "Game Theory",
+    "baseline_adaptive": "Baseline-Adaptive",
+}
+
+STRATEGY_DESCRIPTIONS = {
+    "fixed": "Follows the pre-race optimal Bellman plan without adapting.",
+    "reactive": "Starts from the optimal plan, then reacts to rivals and SC/VSC using pit windows.",
+    "game": "Re-evaluates joint 3-car payoff forecasts every lap before choosing pace and pit.",
+    "baseline_adaptive": "Keeps the fixed plan unless a game-theory deviation beats it past a threshold.",
+}
+
+
+def _make_config(
+    laps: int,
+    race_control_mode: str,
+    seed: int,
+    reaction_time: float,
+) -> FullRaceConfig:
+    base = game_team_config(laps=laps, reaction_time=reaction_time)
+    if race_control_mode == "markov":
+        return replace(
+            base,
+            race_control_mode=RaceControlMode.MARKOV,
+            race_control_events=(),
+            race_control_seed=seed,
+            passing=replace(base.passing, seed=seed + 4),
+            background_traffic=replace(base.background_traffic, seed=seed + 17),
+        )
+    vsc_lap = max(2, min(laps - 1, 4 if laps <= 10 else laps // 2))
+    events = (RaceControlEvent(vsc_lap, RaceControlState.VSC, 1),) if laps >= 4 else ()
+    return replace(
+        base,
+        race_control_mode=RaceControlMode.SCRIPTED,
+        race_control_events=events,
+        passing=replace(base.passing, seed=seed + 4),
+        background_traffic=replace(base.background_traffic, seed=seed + 17),
+    )
+
+
+def _build_controller(
+    kind: str,
+    car_id: str,
+    config: FullRaceConfig,
+    plan: FullRacePlan,
+    windows: Any,
+) -> Any:
+    if kind == "fixed":
+        return FixedPlanRaceController(car_id, plan, strict_wear=False)
+    if kind == "reactive":
+        return PlanAwareReactiveController(car_id, config, windows)
+    if kind == "game":
+        return GameTheoryTeamController(car_id, config, plan)
+    if kind == "baseline_adaptive":
+        return BaselineAdaptiveController(car_id, config, plan)
+    raise ValueError(f"Unknown strategy kind: {kind}")
+
+
+def _pre_race_observations(
+    config: FullRaceConfig,
+    entries: tuple[CarEntry, ...],
+) -> dict[str, PreRaceTeamObservation]:
+    indexed = tuple(enumerate(entries))
+    grid_order = sorted(indexed, key=lambda item: (item[1].initial_time_offset, item[0]))
+    grid_pos = {entry.car_id: pos for pos, (_, entry) in enumerate(grid_order, start=1)}
+    public_grid = tuple((item.car_id, item.initial_time_offset) for _, item in grid_order)
+    return {
+        entry.car_id: PreRaceTeamObservation(
+            car_id=entry.car_id,
+            display_name=entry.display_name,
+            race_name=config.race_name,
+            race_laps=config.race_laps,
+            available_tire_sets=config.available_inventory.sets,
+            compound_models=config.compound_models,
+            car_performance=entry.performance,
+            track_interactions=config.track_interactions,
+            configured_grid_position=grid_pos[entry.car_id],
+            initial_time_offset=entry.initial_time_offset,
+            public_grid=public_grid,
+        )
+        for entry in entries
+    }
+
+
+def _pit_visible(
+    observation: MultiCarRaceObservation,
+    car_id: str,
+    reaction_time: float,
+) -> tuple[str, ...]:
+    """Return car IDs ahead whose pit call is visible to car_id."""
+    if not math.isfinite(reaction_time):
+        return ()
+    ordered = observation.shared.classification.ordered_cars
+    own_cls = observation.shared.classification.for_car(car_id)
+    visible: list[str] = []
+    for rival in ordered:
+        if rival.position >= own_cls.position:
+            break
+        gap = own_cls.cumulative_elapsed_time - rival.cumulative_elapsed_time
+        if gap >= reaction_time - 1e-12:
+            visible.append(rival.car_id)
+    return tuple(visible)
+
+
+class WebRaceSession:
+    """Interactive 3-car F1 strategy race where the user drives Car 1."""
+
+    def __init__(self) -> None:
+        self.config: FullRaceConfig | None = None
+        self.entries: tuple[CarEntry, ...] = ()
+        self.environment: MultiCarRaceEnvironment | None = None
+        self.plans_by_set: dict[str, FullRacePlan] = {}
+        self.windows_by_set: dict[str, Any] = {}
+        self.fastest_plan: FullRacePlan | None = None
+        self.opponent_kinds: dict[str, str] = {}
+        self.opponents: dict[str, Any] = {}
+        self.advisors: dict[str, Any] = {}
+        self.user_car_id = "1"
+        self.user_starting_set_id = "S1"
+        self.history: list[dict[str, Any]] = []
+        self._last_suggestions: list[dict[str, Any]] = []
+
+    def start(
+        self,
+        laps: int = 8,
+        starting_set_id: str = "S1",
+        opponent2_strategy: str = "game",
+        opponent3_strategy: str = "baseline_adaptive",
+        race_control_mode: str = "scripted",
+        seed: int = 0,
+        reaction_time: float = 2.0,
+    ) -> dict[str, Any]:
+        laps = max(4, min(20, int(laps)))
+        seed = int(seed)
+        reaction_time = max(0.0, float(reaction_time))
+        if opponent2_strategy not in STRATEGY_LABELS:
+            opponent2_strategy = "game"
+        if opponent3_strategy not in STRATEGY_LABELS:
+            opponent3_strategy = "baseline_adaptive"
+        if race_control_mode not in ("scripted", "markov"):
+            race_control_mode = "scripted"
+
+        config = _make_config(laps, race_control_mode, seed, reaction_time)
+        optimizer = FullRaceOptimizer(config, CarPerformanceParameters())
+        all_plans = recover_all_plans(optimizer).plans
+        self.plans_by_set = {plan.starting_tire_set_id: plan for plan in all_plans}
+        self.windows_by_set = {
+            plan.starting_tire_set_id: calculate_plan_pit_windows(config, plan)
+            for plan in all_plans
+        }
+        self.fastest_plan = min(all_plans, key=lambda p: p.predicted_total_time)
+
+        if starting_set_id not in self.plans_by_set:
+            starting_set_id = self.fastest_plan.starting_tire_set_id
+
+        entries = (
+            CarEntry("1", "You (Car 1)", CarPerformanceParameters(), 0.0),
+            CarEntry("2", f"Car 2 ({STRATEGY_LABELS[opponent2_strategy]})", CarPerformanceParameters(), 0.25),
+            CarEntry("3", f"Car 3 ({STRATEGY_LABELS[opponent3_strategy]})", CarPerformanceParameters(), 0.40),
+        )
+        self.config = config
+        self.entries = entries
+        self.user_starting_set_id = starting_set_id
+        self.opponent_kinds = {"2": opponent2_strategy, "3": opponent3_strategy}
+        self.history = []
+
+        pre_obs = _pre_race_observations(config, entries)
+
+        # Initialize opponents
+        self.opponents = {}
+        starting_actions: dict[str, SelectStartingTire] = {
+            self.user_car_id: SelectStartingTire(starting_set_id)
+        }
+        for cid, kind in self.opponent_kinds.items():
+            plan = self.fastest_plan
+            ctrl = _build_controller(kind, cid, config, plan, self.windows_by_set[plan.starting_tire_set_id])
+            decision = ctrl.choose_starting_tire(pre_obs[cid])
+            starting_actions[cid] = decision.action
+            self.opponents[cid] = ctrl
+
+        # Initialize advisory controllers for the user's car using the user's starting tyre
+        user_plan = self.plans_by_set[starting_set_id]
+        user_windows = self.windows_by_set[starting_set_id]
+        self.advisors = {}
+        for kind in ("fixed", "reactive", "game", "baseline_adaptive"):
+            ctrl = _build_controller(kind, self.user_car_id, config, user_plan, user_windows)
+            try:
+                ctrl.choose_starting_tire(pre_obs[self.user_car_id])
+            except Exception:
+                pass
+            self.advisors[kind] = ctrl
+
+        # Start environment
+        self.environment = MultiCarRaceEnvironment(config, entries)
+        obs = self.environment.reset(starting_actions)
+
+        self._last_suggestions = self._compute_suggestions(obs)
+        return self._serialize_state(obs)
+
+    def _compute_suggestions(self, snapshot: MultiCarRaceObservation) -> list[dict[str, Any]]:
+        if snapshot.shared.finished:
+            return []
+        own_obs = snapshot.for_car(self.user_car_id)
+        lap = snapshot.shared.lap
+        seq_obs = SequentialPitObservation(own_obs, ())
+
+        available_sets = {s.set_id: s.compound.value for s in self.config.available_inventory.sets} if self.config else {}
+        suggestions: list[dict[str, Any]] = []
+
+        for kind in ("fixed", "reactive", "game", "baseline_adaptive"):
+            ctrl = self.advisors[kind]
+            label = STRATEGY_LABELS[kind]
+            desc = STRATEGY_DESCRIPTIONS[kind]
+            action_kind = "STAY_OUT"
+            suggested_pace = "NORMAL"
+            suggested_set = None
+            reason = ""
+            expected_pos = None
+            expected_time = None
+            note = None
+
+            try:
+                if kind == "fixed":
+                    plan_lap = ctrl.plan.laps[lap - 1]
+                    act = plan_lap.action
+                    suggested_pace = act.mode.value
+                    if isinstance(act, Pit):
+                        action_kind = "PIT"
+                        suggested_set = act.set_id
+                        reason = f"Pre-race optimal plan pits on lap {lap}."
+                    else:
+                        action_kind = "STAY_OUT"
+                        reason = f"Pre-race optimal plan stays out on lap {lap}."
+                    if own_obs.own.public.current_compound != plan_lap.compound:
+                        note = "You have deviated from the pre-race fixed plan."
+                elif kind == "reactive":
+                    pace_dec = ctrl.choose_pace(own_obs)
+                    suggested_pace = pace_dec.mode.value
+                    pit_dec = ctrl.choose_pit(seq_obs)
+                    if pit_dec.destination_set_id is not None:
+                        action_kind = "PIT"
+                        suggested_set = pit_dec.destination_set_id
+                    else:
+                        action_kind = "STAY_OUT"
+                    reason = pit_dec.reason
+                elif kind in ("game", "baseline_adaptive"):
+                    pace_dec = ctrl.choose_pace(own_obs)
+                    suggested_pace = pace_dec.mode.value
+                    pit_dec = ctrl.choose_pit(seq_obs)
+                    if pit_dec.destination_set_id is not None:
+                        action_kind = "PIT"
+                        suggested_set = pit_dec.destination_set_id
+                    else:
+                        action_kind = "STAY_OUT"
+                    if hasattr(ctrl, "payoff_history") and ctrl.payoff_history:
+                        analysis = ctrl.payoff_history[-1]
+                        selected_eval = next(
+                            (e for e in analysis.evaluations if e.action == analysis.selected_action),
+                            None,
+                        )
+                        if selected_eval is not None:
+                            expected_pos = round(selected_eval.outcome.position_for(self.user_car_id), 2)
+                            expected_time = round(selected_eval.outcome.time_for(self.user_car_id), 2)
+                    if kind == "game":
+                        reason = (
+                            f"Joint 3-car forecast favors "
+                            f"{'pitting' if action_kind == 'PIT' else 'staying out'} "
+                            f"at {suggested_pace} pace."
+                        )
+                    else:
+                        reason = (
+                            f"Baseline gate recommends "
+                            f"{'pitting' if action_kind == 'PIT' else 'staying out'} "
+                            f"at {suggested_pace} pace."
+                        )
+                        if hasattr(ctrl, "adaptation_history") and ctrl.adaptation_history:
+                            last = ctrl.adaptation_history[-1]
+                            if last.get("follows_baseline"):
+                                note = "Within threshold — sticks with baseline schedule."
+                            else:
+                                note = "Beats baseline past threshold — deviates."
+            except PlanDeviationError:
+                plan_lap = self.plans_by_set[self.user_starting_set_id].laps[lap - 1]
+                act = plan_lap.action
+                action_kind = "PIT" if isinstance(act, Pit) else "STAY_OUT"
+                suggested_pace = act.mode.value
+                suggested_set = act.set_id if isinstance(act, Pit) else None
+                reason = "Off original plan; showing reference action for this lap."
+                note = "You have deviated from the pre-race plan."
+            except Exception as exc:
+                reason = f"Suggestion unavailable on this state: {exc}"
+
+            suggestions.append({
+                "kind": kind,
+                "label": label,
+                "description": desc,
+                "recommendation": action_kind,  # "STAY_OUT" or "PIT"
+                "suggested_pace": suggested_pace.upper(),
+                "suggested_set_id": suggested_set,
+                "suggested_compound": available_sets.get(suggested_set) if suggested_set else None,
+                "reason": reason,
+                "note": note,
+                "expected_position": expected_pos,
+                "expected_time": expected_time,
+            })
+        return suggestions
+
+    def step(self, pit_set_id: str | None = None, pace_mode: str = "NORMAL") -> dict[str, Any]:
+        if self.environment is None or self.config is None:
+            raise RuntimeError("Race has not been started.")
+        snapshot = self.environment.observe()
+        if snapshot.shared.finished:
+            return self._serialize_state(snapshot)
+
+        try:
+            user_pace = DriverPaceMode(pace_mode.strip().title())
+        except ValueError:
+            user_pace = DriverPaceMode.NORMAL
+
+        if pit_set_id is not None and pit_set_id.strip():
+            user_action: RaceAction = Pit(pit_set_id.strip(), user_pace)
+        else:
+            user_action = StayOut(user_pace)
+
+        own_state = self.environment.state.cars[0].strategy_state
+        legal = legal_race_actions(self.config, own_state)
+        if user_action not in legal:
+            raise ValueError(
+                f"Illegal action on lap {snapshot.shared.lap}: "
+                f"{'PIT ' + pit_set_id if pit_set_id else 'STAY OUT'} ({user_pace.value}). "
+                f"Check compound rule / max stops / available tyre sets."
+            )
+
+        # 1. Simultaneous pace phase for opponents
+        pace_modes: dict[str, DriverPaceMode] = {self.user_car_id: user_pace}
+        for cid, ctrl in self.opponents.items():
+            opp_obs = snapshot.for_car(cid)
+            pace_dec = ctrl.choose_pace(opp_obs)
+            pace_modes[cid] = pace_dec.mode
+
+        # 2. Sequential pit commitment phase (front to back)
+        ordered = snapshot.shared.classification.ordered_cars
+        committed: dict[str, PublicCommittedPitDecision] = {}
+        final_actions: dict[str, RaceAction] = {}
+
+        for classified in ordered:
+            cid = classified.car_id
+            if cid == self.user_car_id:
+                final_actions[cid] = user_action
+                committed[cid] = PublicCommittedPitDecision(
+                    car_id=cid,
+                    position=classified.position,
+                    pits=isinstance(user_action, Pit),
+                    destination_compound=(
+                        self._compound_for_set(user_action.set_id)
+                        if isinstance(user_action, Pit)
+                        else None
+                    ),
+                )
+            else:
+                visible_ids = _pit_visible(snapshot, cid, self.config.pit_reaction_time_seconds)
+                visible_prior = tuple(committed[vid] for vid in visible_ids if vid in committed)
+                seq_obs = SequentialPitObservation(snapshot.for_car(cid), visible_prior)
+                pit_dec = self.opponents[cid].choose_pit(seq_obs)
+                if pit_dec.destination_set_id is not None:
+                    act: RaceAction = Pit(pit_dec.destination_set_id, pace_modes[cid])
+                    dest_comp = self._compound_for_set(pit_dec.destination_set_id)
+                else:
+                    act = StayOut(pace_modes[cid])
+                    dest_comp = None
+                final_actions[cid] = act
+                committed[cid] = PublicCommittedPitDecision(
+                    car_id=cid,
+                    position=classified.position,
+                    pits=isinstance(act, Pit),
+                    destination_compound=dest_comp,
+                )
+
+        # 3. Execute atomic environment step
+        lap_result = self.environment.step(final_actions)
+        new_obs = self.environment.observe()
+
+        # 4. Record concise lap history entry
+        car_summaries = []
+        for car_res in lap_result.car_results:
+            act = car_res.record.action
+            cls = lap_result.ending_classification.for_car(car_res.car_id)
+            car_summaries.append({
+                "car_id": car_res.car_id,
+                "display_name": cls.display_name,
+                "is_user": car_res.car_id == self.user_car_id,
+                "action": "PIT" if isinstance(act, Pit) else "STAY_OUT",
+                "set_id": act.set_id if isinstance(act, Pit) else None,
+                "compound_after": car_res.record.resulting_state.current_tire.compound.value,
+                "pace": act.mode.value.upper(),
+                "lap_time": round(car_res.record.total_time, 3),
+                "position": cls.position,
+                "position_change": cls.position_change,
+                "gap_to_leader": round(cls.gap_to_leader, 3),
+                "retired": cls.retired,
+            })
+
+        events = []
+        rc_state = lap_result.observation.shared.race_control.state
+        if rc_state != RaceControlState.GREEN:
+            events.append(f"Race Control: {rc_state.value}")
+        for pass_event in lap_result.passing_outcomes:
+            if getattr(pass_event, "succeeded", False):
+                events.append(f"Overtake: Car {pass_event.attacker_id} passed Car {pass_event.defender_id}")
+
+        self.history.append({
+            "lap": lap_result.completed_lap,
+            "race_control": rc_state.value,
+            "cars": car_summaries,
+            "events": events,
+        })
+
+        # 5. Compute next-lap suggestions for user's car
+        self._last_suggestions = self._compute_suggestions(new_obs)
+        return self._serialize_state(new_obs)
+
+    def _compound_for_set(self, set_id: str) -> TireCompound:
+        assert self.config is not None
+        for tset in self.config.available_inventory.sets:
+            if tset.set_id == set_id:
+                return tset.compound
+        raise ValueError(f"Unknown tyre set: {set_id}")
+
+    def _serialize_state(self, snapshot: MultiCarRaceObservation) -> dict[str, Any]:
+        assert self.environment is not None and self.config is not None
+        shared = snapshot.shared
+        own_obs = snapshot.for_car(self.user_car_id)
+        runtime_state = self.environment.state
+        own_runtime = next(c for c in runtime_state.cars if c.car_id == self.user_car_id)
+        own_strategy = own_runtime.strategy_state
+
+        current_set_id = own_strategy.current_tire.set_id
+        legal_actions = legal_race_actions(self.config, own_strategy)
+        legal_pit_sets = sorted({a.set_id for a in legal_actions if isinstance(a, Pit)})
+        can_stay_out = any(isinstance(a, StayOut) for a in legal_actions)
+
+        available_pit_options = [
+            {"set_id": tset.set_id, "compound": tset.compound.value}
+            for tset in self.config.available_inventory.sets
+            if tset.set_id in legal_pit_sets
+        ]
+
+        comp_by_id = {c.car_id: c for c in own_obs.competitors}
+        cars = []
+        for cls in shared.classification.ordered_cars:
+            is_user = cls.car_id == self.user_car_id
+            if is_user:
+                compound = own_strategy.current_tire.compound.value
+                stint_laps = own_strategy.current_tire_age
+                stops = own_strategy.stops_completed
+                own_wear_laps = round(own_strategy.effective_wear_units / WEAR_UNITS_PER_NORMAL_LAP, 2)
+                last_lap_time = round(own_runtime.lap_history[-1].total_time, 3) if own_runtime.lap_history else None
+                last_was_pit = isinstance(own_runtime.lap_history[-1].action, Pit) if own_runtime.lap_history else False
+                compounds_used = sorted(c.value for c in own_strategy.compounds_used)
+                legal_finish = (
+                    len(own_strategy.compounds_used) >= self.config.rules.minimum_distinct_dry_compounds
+                    and own_strategy.stops_completed <= self.config.rules.maximum_stops
+                )
+            else:
+                pub = comp_by_id[cls.car_id]
+                compound = pub.current_compound.value
+                stint_laps = pub.tire_stint_laps
+                stops = pub.stops_completed
+                own_wear_laps = None
+                last_lap_time = round(pub.last_lap_time, 3) if pub.last_lap_time is not None else None
+                last_was_pit = pub.last_lap_was_pit
+                compounds_used = []
+                legal_finish = None
+
+            cars.append({
+                "car_id": cls.car_id,
+                "display_name": cls.display_name,
+                "is_user": is_user,
+                "position": cls.position,
+                "position_change": cls.position_change,
+                "gap_to_leader": round(cls.gap_to_leader, 3),
+                "gap_to_ahead": round(cls.gap_to_car_ahead, 3) if cls.gap_to_car_ahead is not None else None,
+                "total_time": round(cls.cumulative_elapsed_time, 3),
+                "compound": compound,
+                "stint_laps": stint_laps,
+                "stops": stops,
+                "wear_laps": own_wear_laps,
+                "last_lap_time": last_lap_time,
+                "last_was_pit": last_was_pit,
+                "retired": cls.retired,
+                "strategy_kind": "user" if is_user else self.opponent_kinds.get(cls.car_id, "unknown"),
+                "compounds_used": compounds_used,
+                "legal_finish": legal_finish,
+            })
+
+        return {
+            "lap": shared.lap,
+            "race_laps": shared.race_laps,
+            "finished": shared.finished,
+            "race_control": shared.race_control.state.value,
+            "cars": cars,
+            "own_controls": {
+                "current_set_id": current_set_id,
+                "can_stay_out": can_stay_out,
+                "pit_options": available_pit_options,
+                "used_compounds": sorted(c.value for c in own_strategy.compounds_used),
+                "min_distinct_compounds": self.config.rules.minimum_distinct_dry_compounds,
+                "max_stops": self.config.rules.maximum_stops,
+                "stops_completed": own_strategy.stops_completed,
+            },
+            "suggestions": [] if shared.finished else self._last_suggestions,
+            "history": self.history,
+        }

@@ -1,0 +1,322 @@
+(() => {
+  let pyodide = null;
+  let currentState = null;
+  let selectedPitSet = null; // null = STAY OUT
+  let selectedPace = "NORMAL";
+
+  const $ = (id) => document.getElementById(id);
+
+  function setError(msg) {
+    const el = $("error-banner");
+    if (!msg) {
+      el.classList.add("hidden");
+      el.textContent = "";
+      return;
+    }
+    el.textContent = msg;
+    el.classList.remove("hidden");
+  }
+
+  function compoundLetter(compound) {
+    const c = String(compound || "").toUpperCase();
+    if (c === "SOFT") return "S";
+    if (c === "MEDIUM") return "M";
+    if (c === "HARD") return "H";
+    return "?";
+  }
+
+  async function initPyodide() {
+    try {
+      $("loading-detail").textContent = "Downloading Pyodide runtime…";
+      pyodide = await loadPyodide();
+
+      $("loading-detail").textContent = "Loading F1 race simulator modules…";
+      const resp = await fetch("./py_bundle.zip");
+      if (!resp.ok) throw new Error(`Failed to fetch py_bundle.zip (${resp.status})`);
+      const buf = await resp.arrayBuffer();
+      pyodide.unpackArchive(buf, "zip", { extractDir: "/sim" });
+
+      await pyodide.runPythonAsync(`
+import sys, json
+if "/sim" not in sys.path:
+    sys.path.insert(0, "/sim")
+from full_race.web_simulator import WebRaceSession
+_session = WebRaceSession()
+      `);
+
+      $("loading-overlay").classList.add("hidden");
+      $("btn-start").disabled = false;
+      $("setup-status").textContent = "Ready — pure Python simulator loaded in your browser.";
+    } catch (err) {
+      console.error(err);
+      $("loading-title").textContent = "Failed to Load Simulator";
+      $("loading-detail").textContent = String(err);
+      $("setup-status").textContent = "Error loading Python runtime.";
+    }
+  }
+
+  async function startRace() {
+    setError("");
+    const laps = parseInt($("setup-laps").value, 10);
+    const startingSet = $("setup-start-tyre").value;
+    const opp2 = $("setup-opp2").value;
+    const opp3 = $("setup-opp3").value;
+    const rcMode = $("setup-rc").value;
+    const seed = parseInt($("setup-seed").value, 10) || 0;
+
+    $("btn-start").disabled = true;
+    $("setup-status").textContent = "Pre-computing optimal Bellman plans…";
+
+    try {
+      const jsonText = await pyodide.runPythonAsync(`
+json.dumps(_session.start(
+    laps=${laps},
+    starting_set_id=${JSON.stringify(startingSet)},
+    opponent2_strategy=${JSON.stringify(opp2)},
+    opponent3_strategy=${JSON.stringify(opp3)},
+    race_control_mode=${JSON.stringify(rcMode)},
+    seed=${seed},
+))
+      `);
+      currentState = JSON.parse(jsonText);
+      selectedPitSet = null;
+      selectedPace = "NORMAL";
+      $("setup-panel").classList.add("hidden");
+      $("race-view").classList.remove("hidden");
+      $("btn-new-race").classList.remove("hidden");
+      $("lap-badge").classList.remove("hidden");
+      $("rc-badge").classList.remove("hidden");
+      renderState(currentState);
+    } catch (err) {
+      console.error(err);
+      setError(`Could not start race: ${err.message || err}`);
+      $("setup-status").textContent = "Start failed — see console.";
+    } finally {
+      $("btn-start").disabled = false;
+    }
+  }
+
+  async function advanceLap() {
+    if (!currentState || currentState.finished) return;
+    setError("");
+    const btn = $("btn-next-lap");
+    btn.disabled = true;
+    btn.textContent = "Simulating lap…";
+
+    try {
+      const pitArg = selectedPitSet ? JSON.stringify(selectedPitSet) : "None";
+      const paceArg = JSON.stringify(selectedPace);
+      const jsonText = await pyodide.runPythonAsync(`
+json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
+      `);
+      currentState = JSON.parse(jsonText);
+      selectedPitSet = null; // reset to Stay Out after each lap
+      renderState(currentState);
+    } catch (err) {
+      console.error(err);
+      setError(err.message || String(err));
+    } finally {
+      btn.disabled = currentState && currentState.finished;
+      btn.textContent = "Advance to Next Lap →";
+    }
+  }
+
+  function showSetup() {
+    setError("");
+    $("race-view").classList.add("hidden");
+    $("setup-panel").classList.remove("hidden");
+    $("btn-new-race").classList.add("hidden");
+    $("lap-badge").classList.add("hidden");
+    $("rc-badge").classList.add("hidden");
+    $("setup-status").textContent = "Ready — configure and start a new race.";
+  }
+
+  function updateSelectionSummary() {
+    const pitLabel = selectedPitSet ? `PIT → ${selectedPitSet}` : "STAY OUT";
+    $("selection-summary").textContent = `Selected: ${pitLabel} • ${selectedPace}`;
+  }
+
+  function renderTiming(state) {
+    const body = $("timing-body");
+    body.innerHTML = "";
+    for (const car of state.cars) {
+      const tr = document.createElement("tr");
+      if (car.is_user) tr.classList.add("user-row");
+
+      const deltaHtml =
+        car.position_change > 0
+          ? `<span class="delta-up">▲${car.position_change}</span>`
+          : car.position_change < 0
+          ? `<span class="delta-down">▼${Math.abs(car.position_change)}</span>`
+          : "";
+
+      const gap = car.position === 1 ? "LEADER" : `+${car.gap_to_leader.toFixed(3)}s`;
+      const interval = car.gap_to_ahead === null ? "—" : `+${car.gap_to_ahead.toFixed(3)}s`;
+      const wear = car.wear_laps !== null ? `${car.wear_laps.toFixed(2)} laps` : "Private";
+      const lastLap = car.last_lap_time !== null ? `${car.last_lap_time.toFixed(3)}s` : "—";
+      const status = car.retired ? "DNF" : car.last_was_pit ? "PIT" : "TRACK";
+
+      tr.innerHTML = `
+        <td><span class="pos-pill">P${car.position}</span>${deltaHtml}</td>
+        <td><strong>${car.display_name}</strong></td>
+        <td>${gap}</td>
+        <td>${interval}</td>
+        <td><span class="tyre-chip ${String(car.compound).toUpperCase()}">${compoundLetter(car.compound)} ${String(car.compound).toUpperCase()}</span></td>
+        <td>${car.stint_laps}L</td>
+        <td>${car.stops}</td>
+        <td>${wear}</td>
+        <td>${lastLap}</td>
+        <td>${status}</td>
+      `;
+      body.appendChild(tr);
+    }
+  }
+
+  function renderSuggestions(state) {
+    const list = $("suggestions-list");
+    list.innerHTML = "";
+    for (const s of state.suggestions) {
+      const card = document.createElement("div");
+      card.className = "suggestion-card";
+      const badgeText = s.recommendation === "PIT" ? "SUGGESTS PIT" : "STAY OUT";
+      const expParts = [];
+      if (s.expected_position !== null) expParts.push(`E[Pos]=${s.expected_position.toFixed(2)}`);
+      if (s.expected_time !== null) expParts.push(`E[Time]=${s.expected_time.toFixed(1)}s`);
+
+      card.innerHTML = `
+        <div class="suggestion-top">
+          <span class="strategy-name">${s.label}</span>
+          <span class="rec-badge ${s.recommendation}">${badgeText}</span>
+        </div>
+        <div class="suggestion-meta">
+          <span>Pace: <strong>${s.suggested_pace}</strong></span>
+          ${expParts.length ? `<span>${expParts.join(" • ")}</span>` : ""}
+        </div>
+        <p class="suggestion-reason">${s.reason}</p>
+        ${s.note ? `<div class="suggestion-note">${s.note}</div>` : ""}
+      `;
+      list.appendChild(card);
+    }
+  }
+
+  function renderControls(state) {
+    const ctrl = state.own_controls;
+    $("ctrl-lap").textContent = state.lap;
+    $("rules-hint").textContent =
+      `Compounds used: ${ctrl.used_compounds.join(", ")} (min ${ctrl.min_distinct_compounds}) • Stops: ${ctrl.stops_completed}/${ctrl.max_stops}`;
+
+    const pitBox = $("pit-options");
+    pitBox.innerHTML = "";
+
+    const stayBtn = document.createElement("button");
+    stayBtn.type = "button";
+    stayBtn.className = `pill ${selectedPitSet === null ? "selected" : ""}`;
+    stayBtn.textContent = "STAY OUT";
+    stayBtn.disabled = !ctrl.can_stay_out;
+    stayBtn.addEventListener("click", () => {
+      selectedPitSet = null;
+      renderControls(currentState);
+    });
+    pitBox.appendChild(stayBtn);
+
+    if (!ctrl.can_stay_out && selectedPitSet === null && ctrl.pit_options.length > 0) {
+      selectedPitSet = ctrl.pit_options[0].set_id;
+    }
+
+    for (const opt of ctrl.pit_options) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `pill pit-pill ${selectedPitSet === opt.set_id ? "selected" : ""}`;
+      btn.textContent = `PIT → ${opt.set_id} (${opt.compound})`;
+      btn.addEventListener("click", () => {
+        selectedPitSet = opt.set_id;
+        renderControls(currentState);
+      });
+      pitBox.appendChild(btn);
+    }
+
+    document.querySelectorAll("#pace-options .pill").forEach((pill) => {
+      pill.classList.toggle("selected", pill.dataset.pace === selectedPace);
+    });
+
+    updateSelectionSummary();
+  }
+
+  function renderHistory(state) {
+    const box = $("history-list");
+    if (!state.history || state.history.length === 0) {
+      box.innerHTML = `<p class="muted">No laps completed yet. Make your Lap 1 call and click <strong>Advance to Next Lap</strong>.</p>`;
+      return;
+    }
+    box.innerHTML = "";
+    const reversed = [...state.history].reverse();
+    for (const entry of reversed) {
+      const item = document.createElement("div");
+      item.className = "history-item";
+      const carsHtml = entry.cars
+        .map((c) => {
+          const act = c.action === "PIT" ? `PIT → ${c.set_id}` : "STAY OUT";
+          return `<div><strong>P${c.position} ${c.display_name}</strong>: ${act} (${c.pace}) • ${c.lap_time.toFixed(3)}s</div>`;
+        })
+        .join("");
+      const eventsHtml = entry.events.length
+        ? `<div class="history-events">${entry.events.join(" • ")}</div>`
+        : "";
+      item.innerHTML = `
+        <div class="history-head">
+          <span>Lap ${entry.lap}</span>
+          <span class="rc-badge ${entry.race_control.toLowerCase()}">${entry.race_control}</span>
+        </div>
+        <div class="history-cars">${carsHtml}</div>
+        ${eventsHtml}
+      `;
+      box.appendChild(item);
+    }
+  }
+
+  function renderState(state) {
+    $("lap-num").textContent = state.finished ? state.race_laps : state.lap;
+    $("lap-total").textContent = state.race_laps;
+
+    const rc = $("rc-badge");
+    rc.textContent = state.race_control;
+    rc.className = `rc-badge ${state.race_control.toLowerCase()}`;
+
+    renderTiming(state);
+    renderHistory(state);
+
+    if (state.finished) {
+      $("decision-grid").classList.add("hidden");
+      $("finished-panel").classList.remove("hidden");
+      const userCar = state.cars.find((c) => c.is_user);
+      const legalText = userCar && userCar.legal_finish ? "Legal finish ✓" : "Rule violation (2 compounds / stops)";
+      $("finished-summary").textContent = userCar
+        ? `You finished P${userCar.position} in ${userCar.total_time.toFixed(3)}s with ${userCar.stops} stop(s). (${legalText})`
+        : "Race complete.";
+    } else {
+      $("decision-grid").classList.remove("hidden");
+      $("finished-panel").classList.add("hidden");
+      renderSuggestions(state);
+      renderControls(state);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    $("btn-start").addEventListener("click", startRace);
+    $("btn-next-lap").addEventListener("click", advanceLap);
+    $("btn-new-race").addEventListener("click", showSetup);
+    $("btn-restart").addEventListener("click", showSetup);
+
+    document.querySelectorAll("#pace-options .pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        selectedPace = pill.dataset.pace;
+        document.querySelectorAll("#pace-options .pill").forEach((p) => {
+          p.classList.toggle("selected", p.dataset.pace === selectedPace);
+        });
+        updateSelectionSummary();
+      });
+    });
+
+    initPyodide();
+  });
+})();

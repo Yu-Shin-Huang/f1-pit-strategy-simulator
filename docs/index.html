@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>F1 Pit Strategy Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <h2 id="loading-title">Booting Race Simulator…</h2>
+      <p id="loading-detail">Loading Python WebAssembly runtime (Pyodide) and environment bundle.</p>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-accent"></span>
+      <div>
+        <h1>F1 Pit Strategy Simulator</h1>
+        <p class="subtitle">3-Car Interactive Pit Wall &bull; Pure Python Environment in Browser</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div id="lap-badge" class="lap-badge hidden">Lap <span id="lap-num">1</span> / <span id="lap-total">8</span></div>
+      <div id="rc-badge" class="rc-badge green hidden">GREEN</div>
+      <button id="btn-new-race" class="btn btn-secondary hidden" type="button">New Race</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Setup Panel -->
+    <section id="setup-panel" class="card setup-panel">
+      <h2>Configure Race</h2>
+      <p class="muted">
+        You drive <strong>Car 1</strong> against two programmed AI teams in a shared 3-car environment.
+        Each lap, all four built-in strategies show whether they suggest <strong>PIT</strong> or <strong>STAY OUT</strong>,
+        and you decide whether to pit and which tyre compound to fit.
+      </p>
+
+      <div class="setup-grid">
+        <label class="field">
+          <span>Race Distance (Laps)</span>
+          <select id="setup-laps">
+            <option value="6">6 laps (Quick)</option>
+            <option value="8" selected>8 laps (Standard)</option>
+            <option value="12">12 laps (Extended)</option>
+            <option value="15">15 laps (Long)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Your Starting Tyre</span>
+          <select id="setup-start-tyre">
+            <option value="S1" selected>Soft (S1) — Fast, high wear</option>
+            <option value="M1">Medium (M1) — Balanced</option>
+            <option value="H1">Hard (H1) — Durable, slower</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Car 2 Strategy</span>
+          <select id="setup-opp2">
+            <option value="fixed">Fixed Plan</option>
+            <option value="reactive">Reactive</option>
+            <option value="game" selected>Game Theory</option>
+            <option value="baseline_adaptive">Baseline-Adaptive</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Car 3 Strategy</span>
+          <select id="setup-opp3">
+            <option value="fixed">Fixed Plan</option>
+            <option value="reactive">Reactive</option>
+            <option value="game">Game Theory</option>
+            <option value="baseline_adaptive" selected>Baseline-Adaptive</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Race Control</span>
+          <select id="setup-rc">
+            <option value="scripted" selected>Scripted VSC (mid-race)</option>
+            <option value="markov">Random (Markov SC / VSC)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Random Seed</span>
+          <input id="setup-seed" type="number" min="0" max="9999" value="0" />
+        </label>
+      </div>
+
+      <div class="setup-footer">
+        <button id="btn-start" class="btn btn-primary" type="button" disabled>Start Race</button>
+        <span id="setup-status" class="muted">Waiting for Python runtime…</span>
+      </div>
+    </section>
+
+    <!-- Active Race View -->
+    <div id="race-view" class="hidden">
+      <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+      <!-- Timing Tower -->
+      <section class="card">
+        <div class="section-header">
+          <h2>Timing Tower</h2>
+          <span class="muted">Opponent tyre wear stays private, matching the real simulator</span>
+        </div>
+        <div class="table-wrap">
+          <table class="timing-table">
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Driver / Team</th>
+                <th>Gap</th>
+                <th>Int</th>
+                <th>Tyre</th>
+                <th>Stint</th>
+                <th>Stops</th>
+                <th>Wear</th>
+                <th>Last Lap</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="timing-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Finished Banner -->
+      <section id="finished-panel" class="card finished-panel hidden">
+        <h2>Checkered Flag!</h2>
+        <p id="finished-summary" class="muted"></p>
+        <div class="finished-actions">
+          <button id="btn-restart" class="btn btn-primary" type="button">Start New Race</button>
+        </div>
+      </section>
+
+      <!-- Interactive Decision & Suggestions -->
+      <div id="decision-grid" class="decision-grid">
+        <!-- Strategy Suggestions -->
+        <section class="card">
+          <div class="section-header">
+            <h2>Strategy Suggestions</h2>
+            <span class="muted">Pit or Stay Out advice for Car 1</span>
+          </div>
+          <div id="suggestions-list" class="suggestions-list"></div>
+        </section>
+
+        <!-- User Controls -->
+        <section class="card controls-card">
+          <div class="section-header">
+            <h2>Your Lap <span id="ctrl-lap">1</span> Call</h2>
+            <span id="rules-hint" class="muted"></span>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">Pit Decision (You choose tyre)</div>
+            <div id="pit-options" class="option-pills"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">Pace Mode</div>
+            <div id="pace-options" class="option-pills">
+              <button type="button" class="pill" data-pace="PUSH">PUSH</button>
+              <button type="button" class="pill selected" data-pace="NORMAL">NORMAL</button>
+              <button type="button" class="pill" data-pace="CONSERVE">CONSERVE</button>
+            </div>
+          </div>
+
+          <div class="next-lap-bar">
+            <button id="btn-next-lap" class="btn btn-primary btn-lg" type="button">
+              Advance to Next Lap &rarr;
+            </button>
+            <div id="selection-summary" class="muted">Selected: STAY OUT &bull; NORMAL</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Lap History -->
+      <section class="card">
+        <div class="section-header">
+          <h2>Lap-by-Lap Log</h2>
+          <span class="muted">Latest lap first</span>
+        </div>
+        <div id="history-list" class="history-list">
+          <p class="muted">No laps completed yet. Make your Lap 1 call and click <strong>Advance to Next Lap</strong>.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Built from <code>full_race</code> pure-Python simulator &bull; Runs 100% locally in your browser via Pyodide</span>
+  </footer>
+</body>
+</html>
