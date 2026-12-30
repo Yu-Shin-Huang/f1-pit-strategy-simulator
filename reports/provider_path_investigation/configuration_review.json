@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "path": "/Users/emilysmart/.pi/agent/settings.json",
+      "path": "<home>/.pi/agent/settings.json",
       "exists": true,
       "used_by_live_custom_loader": false,
       "sha256": "311ffb1fe6579b0df3761971a70add7b5c00f7e4d1d40782d79e5f3d716c9243",
@@ -13,48 +13,48 @@
       "extension_package_count": 0
     },
     {
-      "path": "/Users/emilysmart/.pi/agent/models.json",
+      "path": "<home>/.pi/agent/models.json",
       "exists": false,
       "used_by_live_custom_loader": false
     },
     {
-      "path": "/Users/emilysmart/.pi/agent/SYSTEM.md",
+      "path": "<home>/.pi/agent/SYSTEM.md",
       "exists": false,
       "used_by_live_custom_loader": false
     },
     {
-      "path": "/Users/emilysmart/.pi/agent/APPEND_SYSTEM.md",
+      "path": "<home>/.pi/agent/APPEND_SYSTEM.md",
       "exists": false,
       "used_by_live_custom_loader": false
     },
     {
-      "path": "/Users/emilysmart/.pi/agent/AGENTS.md",
+      "path": "<home>/.pi/agent/AGENTS.md",
       "exists": false,
       "used_by_live_custom_loader": false
     },
     {
-      "path": "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/.pi/settings.json",
+      "path": "<repo-root>/.pi/settings.json",
       "exists": false,
       "used_by_live_custom_loader": false
     },
     {
-      "path": "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/.pi/SYSTEM.md",
+      "path": "<repo-root>/.pi/SYSTEM.md",
       "exists": false,
       "used_by_live_custom_loader": false
     },
     {
-      "path": "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/.pi/APPEND_SYSTEM.md",
+      "path": "<repo-root>/.pi/APPEND_SYSTEM.md",
       "exists": false,
       "used_by_live_custom_loader": false
     },
     {
-      "path": "/Users/emilysmart/Desktop/TAMU/Project/SideProject/f1_pit_strategy_simulator/AGENTS.md",
+      "path": "<repo-root>/AGENTS.md",
       "exists": false,
       "used_by_live_custom_loader": false
     }
   ],
   "models_store": {
-    "path": "/Users/emilysmart/.pi/agent/models-store.json",
+    "path": "<home>/.pi/agent/models-store.json",
     "sha256": "b2ebbf5d082491235d7c24d4b7d0f0c501376ef6e845931d7c228a3586550cee",
     "checked_at_utc": "2026-11-20T20:49:07.429000+00:00",
     "matching_models": [
@@ -101,7 +101,7 @@
     ]
   },
   "probe_global_file_reads": [
-    "/Users/emilysmart/.pi/agent/models-store.json"
+    "<home>/.pi/agent/models-store.json"
   ],
   "probe_writes": [],
   "real_credentials_used_by_probe": false

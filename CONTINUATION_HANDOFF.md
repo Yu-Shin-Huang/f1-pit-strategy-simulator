@@ -1046,7 +1046,7 @@ Optional: a TeX distribution containing `pdflatex` is needed only to compile
 ### Verified environment on the new laptop
 
 - Use the existing Conda environment `research`; no additional venv is needed.
-- Interpreter: `/Users/emilysmart/miniforge3/envs/research/bin/python`
+- Interpreter: `<home>/miniforge3/envs/research/bin/python`
 - Verified Python version: **3.11.18**, compatible with this project's Python
   3.10+ requirement.
 - `requirements.txt` contains no third-party dependencies, so no package

@@ -31,7 +31,7 @@ the result, settling its budget reservation and committing the response cache.
 For read-only inspection:
 
 ```text
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_checkpoint PATH/TO/checkpoint.json
+<home>/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_checkpoint PATH/TO/checkpoint.json
 ```
 
 ## Diagnostics and retries

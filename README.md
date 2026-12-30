@@ -1169,9 +1169,9 @@ planner fallback, time/size/call limits and the current 2-second visibility rule
 No API transport is implemented; paid or unknown transports are blocked.
 
 ```bash
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_smoke
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m unittest discover -s tests
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/node scripts/pi_preflight.mjs
+<home>/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_smoke
+<home>/miniforge3/envs/pi_agent/bin/python -B -m unittest discover -s tests
+<home>/miniforge3/envs/pi_agent/bin/node scripts/pi_preflight.mjs
 ```
 
 The Python smoke runs valid and fault-injected six-lap races, blocks socket
@@ -1193,7 +1193,7 @@ remain future work.
 Run the Phase 7.2 Python → installed Pi SDK → fake-provider smoke:
 
 ```bash
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.pi_bridge_smoke
+<home>/miniforge3/envs/pi_agent/bin/python -B -m full_race.pi_bridge_smoke
 ```
 
 The [versioned schema](schemas/pi_agent_v1.json) defines START/PACE/PIT requests
@@ -1219,7 +1219,7 @@ Plans are advisory, privately stored and included in each team's later context.
 No opponent plan, solved equilibrium or recommended plan is sent to a team.
 
 ```bash
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_planning_smoke
+<home>/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_planning_smoke
 ```
 
 The [offline planning smoke](reports/phase7_3/smoke_report.json) uses the actual
@@ -1240,7 +1240,7 @@ plans. Fresh context includes current own/public observations, the private plan,
 one memory snapshot and two recent own actions; full histories remain local.
 
 ```bash
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_memory_smoke
+<home>/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_memory_smoke
 ```
 
 The [offline memory report](reports/phase7_4/smoke_report.json) verifies legal
@@ -1262,7 +1262,7 @@ terminal-infeasible combinations explicitly marked and null-valued. Forecasts
 are approximate; no best response, equilibrium or recommendation is supplied.
 
 ```bash
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_payoff_smoke
+<home>/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_payoff_smoke
 ```
 
 The [offline payoff smoke](reports/phase7_5/smoke_report.json) uses real Pi SDK
@@ -1293,7 +1293,7 @@ Starting tyres now depend on controller policy in batch races:
 Run matched mixed-controller and all-game 61-lap examples:
 
 ```bash
-/Users/emilysmart/miniforge3/envs/research/bin/python -B -m full_race.starting_strategy_examples
+<home>/miniforge3/envs/research/bin/python -B -m full_race.starting_strategy_examples
 ```
 
 The [starting-strategy results](reports/starting_strategy/summary.md) include
@@ -1307,7 +1307,7 @@ For a comparison with all six mixed-controller grid rotations on the same
 seeds and scenarios, run:
 
 ```bash
-/Users/emilysmart/miniforge3/envs/research/bin/python -B -m full_race.rotated_starting_examples
+<home>/miniforge3/envs/research/bin/python -B -m full_race.rotated_starting_examples
 ```
 
 This runs 24 full-distance races (seeds 42/43, stochastic and scripted multiple
@@ -1322,7 +1322,7 @@ Repeat the original 12-seed stochastic-only comparison under the current
 starting policies (72 races, 24 observations per strategy/grid cell):
 
 ```bash
-/Users/emilysmart/miniforge3/envs/research/bin/python -B -m full_race.rotated_starting_examples --stochastic-only --seeds 12 --output reports/starting_strategy_seeds_0_11
+<home>/miniforge3/envs/research/bin/python -B -m full_race.rotated_starting_examples --stochastic-only --seeds 12 --output reports/starting_strategy_seeds_0_11
 ```
 
 This uses random Markov SC/VSC, with no scripted events. Results are saved
@@ -1338,7 +1338,7 @@ state. It retains the existing Normal rival-pace belief and approximate future
 interaction model; these thresholds do not guarantee actual improvement.
 
 ```bash
-/Users/emilysmart/miniforge3/envs/research/bin/python -B -m full_race.rotated_starting_examples --baseline --stochastic-only --seeds 12 --output reports/baseline_adaptive_seeds_0_11
+<home>/miniforge3/envs/research/bin/python -B -m full_race.rotated_starting_examples --baseline --stochastic-only --seeds 12 --output reports/baseline_adaptive_seeds_0_11
 ```
 
 The output includes per-race follow/deviation counts, readable per-lap decision
@@ -1358,7 +1358,7 @@ explicit threshold using `--reaction-time 1`, `--reaction-time 2`, or
 `--reaction-time 3` and a separate output directory. The seed 0–11, 2-second
 reruns are saved under `reports/baseline_adaptive_reaction_2s` and
 `reports/game_reaction_2s`. Run
-`/Users/emilysmart/miniforge3/envs/research/bin/python -B -m full_race.reaction_comparison`
+`<home>/miniforge3/envs/research/bin/python -B -m full_race.reaction_comparison`
 to compare them against the saved 1-second runs and verify that only the
 reaction threshold differs in configuration, with matched starts and event
 timelines. See [paired comparison](reports/reaction_comparison/summary.md).
@@ -1366,7 +1366,7 @@ timelines. See [paired comparison](reports/reaction_comparison/summary.md).
 Inspect the three-car joint pit/tyre payoff tables and response paths with:
 
 ```bash
-/Users/emilysmart/miniforge3/envs/research/bin/python -B -m full_race.joint_payoff_report
+<home>/miniforge3/envs/research/bin/python -B -m full_race.joint_payoff_report
 ```
 
 This opt-in diagnostic runs a 61-lap mixed-controller race and writes reports
@@ -1392,7 +1392,7 @@ physics, transitions, terminal rules, and Bellman solver.
 The free pipeline checks can be repeated without paid API calls:
 
 ```sh
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_comparison
+<home>/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_comparison
 ```
 
 They use the actual Pi SDK with a fake provider and block network calls:
@@ -1423,7 +1423,7 @@ Broader live lineups and seeds remain separate future experiments.
 ### Phase 7.7 free seed-0 performance and behavior audit
 
 ```sh
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_behavior_analysis
+<home>/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_behavior_analysis
 ```
 
 This reads the existing live evidence, blocks network/subprocess dispatch, and
@@ -1447,7 +1447,7 @@ omits it. No fixed-plan solution or private rival information is supplied.
 Legacy requests remain replayable.
 
 ```sh
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_context_revision
+<home>/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_context_revision
 ```
 
 This command is free: it upgrades historical payloads for an estimate and runs
@@ -1473,7 +1473,7 @@ are Pi-plus-fallback results from one seed.474tests and all replays pass.
 To regenerate the report without model calls:
 
 ```sh
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_revision_report
+<home>/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_revision_report
 ```
 
 Original artifacts are preserved. Earlier cost/authorization estimates are
@@ -1494,7 +1494,7 @@ paid run/correction budget requires fresh permission. This change ran no Pi or
 SDK sessions:84Python-only tests passed with network/subprocesses blocked.
 
 ```sh
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_recovery_audit
+<home>/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_recovery_audit
 ```
 
 This command only classifies saved responses.50of52latest-pilot fallback

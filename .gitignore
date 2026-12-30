@@ -11,6 +11,7 @@ htmlcov/
 .vscode/
 
 # Final report and submission artifacts
+COURSE_PROJECT_PROPOSAL.tex
 final_report.pdf
 final_report.tex
 submission/

@@ -1,7 +1,7 @@
 {
   "status": "PASS_OFFLINE",
   "date": "2026-12-02",
-  "environment": "/Users/emilysmart/miniforge3/envs/pi_agent",
+  "environment": "<home>/miniforge3/envs/pi_agent",
   "python_tests_passed": 89,
   "javascript_diagnostic_fixtures": "PASS",
   "live_bridge_syntax": "PASS",

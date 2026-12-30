@@ -2617,8 +2617,8 @@ Practical foundation implemented in `full_race/agent_contract.py`,
 Run in the existing `pi_agent` environment, without installation:
 
 ```bash
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_smoke
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/node scripts/pi_preflight.mjs
+<home>/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_smoke
+<home>/miniforge3/envs/pi_agent/bin/node scripts/pi_preflight.mjs
 ```
 
 Evidence: [smoke report](reports/phase7_1/smoke_report.json),
@@ -2675,7 +2675,7 @@ All 417 regression tests pass in `pi_agent`; see the
 [test log](reports/phase7_2_regression_tests.log).
 
 ```bash
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.pi_bridge_smoke
+<home>/miniforge3/envs/pi_agent/bin/python -B -m full_race.pi_bridge_smoke
 ```
 
 Preflight verified on 2026-11-25 in the existing `pi_agent` environment:
@@ -2742,7 +2742,7 @@ pre-race responses. No paid backend is enabled. No installation or environment
 changes, real credentials or paid calls are required for these checks.
 
 ```bash
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_planning_smoke
+<home>/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_planning_smoke
 ```
 
 Evidence: [v2 schema](schemas/pi_agent_v2.json),
@@ -2799,7 +2799,7 @@ paid estimates must include these caps and updated context, then obtain fresh
 explicit user permission. The paid backend remains disabled.
 
 ```bash
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_memory_smoke
+<home>/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_memory_smoke
 ```
 
 Evidence: [v3 schema](schemas/pi_agent_v3.json),
@@ -2866,7 +2866,7 @@ Any future paid-run estimate must include these larger inputs and requires new
 explicit user permission. The paid backend remains disabled.
 
 ```bash
-/Users/emilysmart/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_payoff_smoke
+<home>/miniforge3/envs/pi_agent/bin/python -B -m full_race.agent_payoff_smoke
 ```
 
 Evidence: [v4 schema](schemas/pi_agent_v4.json),
