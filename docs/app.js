@@ -283,6 +283,8 @@ json.dumps(_session.launch(starting_set_id=${JSON.stringify(selectedStartingSet)
       console.log(`Race launched in ${elapsed}s`);
       selectedPitSet = null;
       selectedPace = "NORMAL";
+      $("btn-next-lap").disabled = false;
+      $("btn-next-lap").textContent = "Advance to Next Lap →";
       $("starting-tyre-panel").classList.add("hidden");
       $("race-view").classList.remove("hidden");
       $("btn-new-race").classList.remove("hidden");
