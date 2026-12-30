@@ -357,6 +357,58 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
     return "GREEN FLAG";
   }
 
+  function renderTrackMap(state) {
+    const layer = $("track-cars-layer");
+    const legend = $("track-gap-legend");
+    const ribbon = $("track-ribbon");
+    const scaleLabel = $("track-scale-label");
+    if (!layer || !legend || !ribbon) return;
+
+    const rcKey = rcKeyOf(state.race_control);
+    ribbon.className = `track-ribbon ${rcKey}`;
+
+    const activeCars = state.cars.filter((c) => !c.retired);
+    const maxGap = Math.max(5.0, ...activeCars.map((c) => c.gap_to_leader));
+    scaleLabel.textContent = `Scale: 0–${maxGap.toFixed(1)}s`;
+
+    layer.innerHTML = "";
+    // Vertical lanes so cars with very small gaps never overlap labels
+    const lanes = [26, 52, 76];
+    state.cars.forEach((car, idx) => {
+      const ratio = car.retired ? 1 : Math.min(1, car.gap_to_leader / maxGap);
+      // Leader sits at right (96%), trailing cars shift left proportionally to gap
+      const leftPct = 96 - ratio * 88;
+      const topPct = lanes[idx % lanes.length];
+      const compUpper = String(car.compound).toUpperCase();
+      const shortName = car.is_user ? "YOU" : `C${car.car_id}`;
+
+      const el = document.createElement("div");
+      el.className = `track-car ${car.is_user ? "user" : ""} ${car.last_was_pit ? "pitted" : ""} ${car.retired ? "retired" : ""}`;
+      el.style.left = `${leftPct.toFixed(2)}%`;
+      el.style.top = `${topPct}%`;
+      el.title = `P${car.position} ${car.display_name} • ${car.position === 1 ? "LEADER" : `+${car.gap_to_leader.toFixed(3)}s`} • ${compUpper}`;
+      el.innerHTML = `
+        <span class="track-car-dot">P${car.position}</span>
+        <span class="track-car-label">${shortName} <span class="track-car-tyre ${compUpper}">${compoundLetter(car.compound)}</span></span>
+      `;
+      layer.appendChild(el);
+    });
+
+    legend.innerHTML = "";
+    for (const car of state.cars) {
+      const ratio = car.retired ? 100 : Math.min(100, (car.gap_to_leader / maxGap) * 100);
+      const row = document.createElement("div");
+      row.className = "track-gap-row";
+      const gapText = car.retired ? "DNF" : car.position === 1 ? "LEADER" : `+${car.gap_to_leader.toFixed(3)}s`;
+      row.innerHTML = `
+        <span><strong>P${car.position} ${car.is_user ? "YOU" : `Car ${car.car_id}`}</strong></span>
+        <span class="track-gap-bar-wrap"><span class="track-gap-bar ${car.is_user ? "user" : ""}" style="width:${Math.max(car.position === 1 ? 3 : 5, ratio).toFixed(1)}%"></span></span>
+        <span>${gapText}</span>
+      `;
+      legend.appendChild(row);
+    }
+  }
+
   function renderState(state) {
     const shownLap = state.finished ? state.race_laps : state.lap;
     const rcKey = rcKeyOf(state.race_control);
@@ -380,6 +432,7 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
     }
 
     renderTiming(state);
+    renderTrackMap(state);
     renderHistory(state);
 
     if (state.finished) {

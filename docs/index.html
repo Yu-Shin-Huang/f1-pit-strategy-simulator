@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>F1 Pit Strategy Simulator</title>
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js" defer></script>
-  <script src="app.js?v=9" defer></script>
+  <script src="app.js?v=10" defer></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="confetti-canvas hidden" aria-hidden="true"></canvas>
@@ -123,24 +123,38 @@
           <h2>Timing Tower</h2>
           <span id="pit-loss-hint" class="muted">Opponent tyre wear stays private</span>
         </div>
-        <div class="table-wrap">
-          <table class="timing-table">
-            <thead>
-              <tr>
-                <th>Pos</th>
-                <th>Driver / Team</th>
-                <th>Gap</th>
-                <th>Int</th>
-                <th>Tyre</th>
-                <th>Stint</th>
-                <th>Stops</th>
-                <th>Wear</th>
-                <th>Last Lap</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="timing-body"></tbody>
-          </table>
+        <div class="tower-grid">
+          <div class="table-wrap">
+            <table class="timing-table">
+              <thead>
+                <tr>
+                  <th>Pos</th>
+                  <th>Driver / Team</th>
+                  <th>Gap</th>
+                  <th>Int</th>
+                  <th>Tyre</th>
+                  <th>Stint</th>
+                  <th>Stops</th>
+                  <th>Wear</th>
+                  <th>Last Lap</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="timing-body"></tbody>
+            </table>
+          </div>
+
+          <aside class="track-map-panel" aria-label="On-track car order and gap spacing">
+            <div class="track-map-header">
+              <span>ON-TRACK ORDER &amp; GAPS</span>
+              <span id="track-scale-label" class="muted">Scale: 0–5.0s</span>
+            </div>
+            <div id="track-ribbon" class="track-ribbon green">
+              <div class="track-finish-line" title="Leader position"></div>
+              <div id="track-cars-layer" class="track-cars-layer"></div>
+            </div>
+            <div id="track-gap-legend" class="track-gap-legend"></div>
+          </aside>
         </div>
       </section>
 
