@@ -293,6 +293,55 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.team-selector-box {
+  margin-top: 0.35rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(42, 51, 70, 0.75);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.team-selector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.team-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.team-chip {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--team-color, var(--muted));
+  border-radius: 7px;
+  padding: 0.38rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.team-chip:hover {
+  color: var(--text);
+  border-color: var(--muted);
+  border-left-color: var(--team-color, var(--muted));
+}
+
+.team-chip.selected {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border-color: var(--team-color, var(--blue));
+}
+
 .settings-heading {
   margin: 0 0 0.75rem;
   font-size: 0.88rem;

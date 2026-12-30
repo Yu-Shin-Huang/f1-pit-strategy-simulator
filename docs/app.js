@@ -1,9 +1,19 @@
 (() => {
   let pyodide = null;
+  const TEAM_NAMES = {
+    ferrari: "Ferrari",
+    mercedes: "Mercedes",
+    red_bull: "Red Bull Racing",
+    mclaren: "McLaren",
+    racing_bulls: "Racing Bulls",
+  };
+
   let currentState = null;
   let pendingGrid = null;
   let selectedMode = "short"; // "short" | "real"
   let selectedRealPreset = "silverstone";
+  let selectedTeams = ["ferrari", "mercedes", "red_bull"];
+  let selectedUserTeam = "ferrari";
   let selectedStartingSet = "S1";
   let selectedPitSet = null; // null = STAY OUT
   let selectedPace = "NORMAL";
@@ -166,7 +176,7 @@
       pyodide = await loadPyodide();
 
       $("loading-detail").textContent = "Loading F1 race simulator modules…";
-      const resp = await fetch("./py_bundle.zip?v=15", { cache: "no-store" });
+      const resp = await fetch("./py_bundle.zip?v=20", { cache: "no-store" });
       if (!resp.ok) throw new Error(`Failed to fetch py_bundle.zip (${resp.status})`);
       const buf = await resp.arrayBuffer();
       pyodide.unpackArchive(buf, "zip", { extractDir: "/sim" });
@@ -193,6 +203,10 @@ _session = WebRaceSession()
   async function prepareGrid() {
     setError("");
     const preset = selectedMode === "real" ? selectedRealPreset : "synthetic";
+    if (selectedMode === "real" && selectedTeams.length !== 3) {
+      setError("Please select exactly 3 teams from the 2026 Top 5.");
+      return;
+    }
     const laps = parseInt($("setup-laps").value, 10);
     const startPos = parseInt($("setup-start-pos").value, 10) || 1;
     const opp2 = $("setup-opp2").value;
@@ -206,6 +220,8 @@ _session = WebRaceSession()
 
     try {
       const t0 = performance.now();
+      const teamsArg = selectedMode === "real" ? JSON.stringify(selectedTeams) : "None";
+      const userTeamArg = selectedMode === "real" ? JSON.stringify(selectedUserTeam) : "None";
       const jsonText = await pyodide.runPythonAsync(`
 json.dumps(_session.prepare_grid(
     laps=${laps},
@@ -215,6 +231,8 @@ json.dumps(_session.prepare_grid(
     race_control_mode=${JSON.stringify(rcMode)},
     seed=${seed},
     race_preset=${JSON.stringify(preset)},
+    selected_teams=${teamsArg},
+    user_team_id=${userTeamArg},
 ))
       `);
       pendingGrid = JSON.parse(jsonText);
@@ -238,10 +256,14 @@ json.dumps(_session.prepare_grid(
     $("grid-pos-badge").textContent = `Starting P${grid.starting_position}`;
     const fs = grid.fixed_suggestion;
     const raceTitle = grid.race_name ? `${grid.race_name} (${grid.laps} laps)` : `${grid.laps}-lap race`;
+    const teamLine = grid.user_team
+      ? `<br/>Driving for <strong>${grid.user_team.name}</strong> (${grid.user_team.driver} &bull; Pace ${grid.user_team.pace_offset >= 0 ? "+" : ""}${grid.user_team.pace_offset.toFixed(2)}s, Deg ${grid.user_team.deg_multiplier.toFixed(2)}x` +
+        `${grid.user_team.original_strategy ? ` &bull; Real 2026: ${grid.user_team.original_strategy}` : ""}).`
+      : "";
     $("fixed-tyre-hint").innerHTML =
       `<strong>${raceTitle}</strong> &bull; Fixed Plan suggests starting on <strong>${fs.compound.toUpperCase()} (${fs.set_id})</strong> — ` +
       `${fs.sequence} (${fs.stops} stop${fs.stops === 1 ? "" : "s"}, predicted ${fs.predicted_total_time.toFixed(2)}s). ` +
-      `Pick any compound below to start the race.`;
+      `Pick any compound below to start the race.${teamLine}`;
 
     const box = $("starting-tyre-options");
     box.innerHTML = "";
@@ -531,7 +553,7 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
       const leftPct = 96 - ratio * 88;
       const topPct = lanes[idx % lanes.length];
       const compUpper = String(car.compound).toUpperCase();
-      const shortName = car.is_user ? "YOU" : `C${car.car_id}`;
+      const shortName = car.short_name || (car.is_user ? "YOU" : `C${car.car_id}`);
       const hasDrs = isGreen && !car.retired && car.gap_to_ahead !== null && car.gap_to_ahead <= 1.0;
 
       const el = document.createElement("div");
@@ -649,15 +671,58 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
     $("btn-back-setup").addEventListener("click", showSetup);
     $("btn-next-lap").addEventListener("click", advanceLap);
 
+    function syncTeamUI() {
+      $("team-count-badge").textContent = `${selectedTeams.length} / 3 selected`;
+      document.querySelectorAll("#team-chips .team-chip").forEach((btn) => {
+        btn.classList.toggle("selected", selectedTeams.includes(btn.dataset.team));
+      });
+      const userSel = $("setup-user-team");
+      if (!selectedTeams.includes(selectedUserTeam) && selectedTeams.length > 0) {
+        selectedUserTeam = selectedTeams[0];
+      }
+      userSel.innerHTML = "";
+      for (const tid of selectedTeams) {
+        const opt = document.createElement("option");
+        opt.value = tid;
+        opt.textContent = TEAM_NAMES[tid] || tid;
+        if (tid === selectedUserTeam) opt.selected = true;
+        userSel.appendChild(opt);
+      }
+      const oppTeams = selectedTeams.filter((t) => t !== selectedUserTeam);
+      if (selectedMode === "real" && oppTeams.length === 2) {
+        $("opp2-label").textContent = `${TEAM_NAMES[oppTeams[0]]} Strategy`;
+        $("opp3-label").textContent = `${TEAM_NAMES[oppTeams[1]]} Strategy`;
+      } else {
+        $("opp2-label").textContent = "Car 2 Strategy";
+        $("opp3-label").textContent = "Car 3 Strategy";
+      }
+      $("btn-start").disabled = !pyodide || (selectedMode === "real" && selectedTeams.length !== 3);
+    }
+
     function setMode(mode) {
       selectedMode = mode;
-      $("mode-real").classList.toggle("active", mode === "real");
-      $("mode-short").classList.toggle("active", mode === "short");
-      $("setup-laps").disabled = mode === "real";
-      $("setup-status").textContent =
-        mode === "real"
-          ? "Real-World Grand Prix selected — British GP (Silverstone, 52 laps)."
-          : "Custom Short Race selected — choose 6, 8, 12, or 15 laps.";
+      const isReal = mode === "real";
+      $("mode-real").classList.toggle("active", isReal);
+      $("mode-short").classList.toggle("active", !isReal);
+      $("setup-laps").disabled = isReal;
+      document.querySelectorAll(".real-only-opt").forEach((opt) => {
+        opt.classList.toggle("hidden", !isReal);
+        opt.disabled = !isReal;
+      });
+      if (!isReal) {
+        if ($("setup-opp2").value === "original") $("setup-opp2").value = "game";
+        if ($("setup-opp3").value === "original") $("setup-opp3").value = "baseline_adaptive";
+      } else {
+        $("setup-opp2").value = "original";
+        $("setup-opp3").value = "original";
+      }
+      $("rc-scripted-opt").textContent = isReal
+        ? "Real 2026 Events (L36 VSC, L46 SC)"
+        : "Scripted VSC (mid-race)";
+      $("setup-status").textContent = isReal
+        ? "Real-World Grand Prix selected — 2026 British GP (Silverstone, 52 laps)."
+        : "Custom Short Race selected — choose 6, 8, 12, or 15 laps.";
+      syncTeamUI();
     }
 
     function syncSeedControl() {
@@ -669,6 +734,40 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
 
     $("setup-rc").addEventListener("change", syncSeedControl);
     syncSeedControl();
+
+    $("setup-user-team").addEventListener("change", (e) => {
+      e.stopPropagation();
+      selectedUserTeam = $("setup-user-team").value;
+      syncTeamUI();
+    });
+
+    $("setup-user-team").addEventListener("click", (e) => e.stopPropagation());
+
+    document.querySelectorAll("#team-chips .team-chip").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const tid = btn.dataset.team;
+        if (selectedTeams.includes(tid)) {
+          if (selectedTeams.length > 1) {
+            selectedTeams = selectedTeams.filter((t) => t !== tid);
+          }
+        } else if (selectedTeams.length < 3) {
+          selectedTeams = [...selectedTeams, tid];
+        } else {
+          // Replace the last non-user team for quick toggling
+          const idx = selectedTeams.findIndex((t) => t !== selectedUserTeam);
+          const replaceIdx = idx >= 0 ? idx : 2;
+          selectedTeams = selectedTeams.map((t, i) => (i === replaceIdx ? tid : t));
+        }
+        if (selectedMode !== "real") {
+          setMode("real");
+        } else {
+          syncTeamUI();
+        }
+      });
+    });
+
+    syncTeamUI();
 
     $("mode-real").addEventListener("click", () => setMode("real"));
     $("mode-short").addEventListener("click", () => setMode("short"));

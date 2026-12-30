@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>F1 Pit Strategy Simulator</title>
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=20" />
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js" defer></script>
-  <script src="app.js?v=19" defer></script>
+  <script src="app.js?v=20" defer></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="confetti-canvas hidden" aria-hidden="true"></canvas>
@@ -54,11 +54,29 @@
           <div class="real-race-list">
             <button type="button" class="real-race-card selected" data-preset="silverstone">
               <div class="real-race-top">
-                <strong>🇬🇧 British Grand Prix</strong>
+                <strong>🇬🇧 2026 British Grand Prix</strong>
                 <span class="real-race-circuit">Silverstone</span>
               </div>
-              <div class="real-race-stats">52 laps &bull; Pit: 20.0s Green / 12.0s VSC / 9.0s SC</div>
+              <div class="real-race-stats">52 laps &bull; VSC L36–37, SC L46–52 &bull; Pit: 20.0s Green / 12.0s VSC / 9.0s SC</div>
             </button>
+          </div>
+
+          <div class="team-selector-box">
+            <div class="team-selector-head">
+              <span>Select 3 Teams (2026 Top 5)</span>
+              <span id="team-count-badge" class="muted">3 / 3 selected</span>
+            </div>
+            <div id="team-chips" class="team-chips">
+              <button type="button" class="team-chip selected" data-team="ferrari" style="--team-color:#E8002D">Ferrari</button>
+              <button type="button" class="team-chip selected" data-team="mercedes" style="--team-color:#27F4D2">Mercedes</button>
+              <button type="button" class="team-chip selected" data-team="red_bull" style="--team-color:#3671C6">Red Bull</button>
+              <button type="button" class="team-chip" data-team="mclaren" style="--team-color:#FF8000">McLaren</button>
+              <button type="button" class="team-chip" data-team="racing_bulls" style="--team-color:#6692FF">Racing Bulls</button>
+            </div>
+            <label class="field">
+              <span>Your Team (You control strategy)</span>
+              <select id="setup-user-team"></select>
+            </label>
           </div>
         </div>
 
@@ -93,8 +111,9 @@
         </label>
 
         <label class="field">
-          <span>Car 2 Strategy</span>
+          <span id="opp2-label">Car 2 Strategy</span>
           <select id="setup-opp2">
+            <option value="original" class="real-only-opt hidden">Original 2026 Strategy</option>
             <option value="fixed">Fixed Plan</option>
             <option value="reactive">Reactive</option>
             <option value="game" selected>Game Theory</option>
@@ -103,8 +122,9 @@
         </label>
 
         <label class="field">
-          <span>Car 3 Strategy</span>
+          <span id="opp3-label">Car 3 Strategy</span>
           <select id="setup-opp3">
+            <option value="original" class="real-only-opt hidden">Original 2026 Strategy</option>
             <option value="fixed">Fixed Plan</option>
             <option value="reactive">Reactive</option>
             <option value="game">Game Theory</option>
@@ -115,7 +135,7 @@
         <label class="field">
           <span>Race Control</span>
           <select id="setup-rc">
-            <option value="scripted" selected>Scripted VSC (mid-race)</option>
+            <option id="rc-scripted-opt" value="scripted" selected>Scripted VSC (mid-race)</option>
             <option value="markov">Random (Markov SC / VSC)</option>
           </select>
         </label>
