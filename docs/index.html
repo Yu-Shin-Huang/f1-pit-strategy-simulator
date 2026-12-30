@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>F1 Pit Strategy Simulator</title>
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js" defer></script>
-  <script src="app.js?v=10" defer></script>
+  <script src="app.js?v=11" defer></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="confetti-canvas hidden" aria-hidden="true"></canvas>
@@ -107,23 +107,23 @@
     <div id="race-view" class="hidden">
       <div id="error-banner" class="error-banner hidden" role="alert"></div>
 
-      <!-- Timing Tower -->
-      <section class="card">
-        <div class="tower-status-bar">
-          <div class="tower-lap-group">
-            <span class="tower-lap-label">CURRENT LAP</span>
-            <span class="tower-lap-value">Lap <span id="tower-lap-num">1</span> <span class="tower-lap-total">/ <span id="tower-lap-total">8</span></span></span>
+      <!-- Top Row: Timing Tower (left) + Standalone On-Track Order & Gaps (right) -->
+      <div class="top-race-grid">
+        <section class="card">
+          <div class="tower-status-bar">
+            <div class="tower-lap-group">
+              <span class="tower-lap-label">CURRENT LAP</span>
+              <span class="tower-lap-value">Lap <span id="tower-lap-num">1</span> <span class="tower-lap-total">/ <span id="tower-lap-total">8</span></span></span>
+            </div>
+            <div id="tower-rc-banner" class="tower-rc-banner green">
+              <span class="rc-dot"></span>
+              <span id="tower-rc-text">GREEN FLAG</span>
+            </div>
           </div>
-          <div id="tower-rc-banner" class="tower-rc-banner green">
-            <span class="rc-dot"></span>
-            <span id="tower-rc-text">GREEN FLAG</span>
+          <div class="section-header">
+            <h2>Timing Tower</h2>
+            <span id="pit-loss-hint" class="muted">Opponent tyre wear stays private</span>
           </div>
-        </div>
-        <div class="section-header">
-          <h2>Timing Tower</h2>
-          <span id="pit-loss-hint" class="muted">Opponent tyre wear stays private</span>
-        </div>
-        <div class="tower-grid">
           <div class="table-wrap">
             <table class="timing-table">
               <thead>
@@ -143,20 +143,21 @@
               <tbody id="timing-body"></tbody>
             </table>
           </div>
+        </section>
 
-          <aside class="track-map-panel" aria-label="On-track car order and gap spacing">
-            <div class="track-map-header">
-              <span>ON-TRACK ORDER &amp; GAPS</span>
-              <span id="track-scale-label" class="muted">Scale: 0–5.0s</span>
-            </div>
-            <div id="track-ribbon" class="track-ribbon green">
-              <div class="track-finish-line" title="Leader position"></div>
-              <div id="track-cars-layer" class="track-cars-layer"></div>
-            </div>
-            <div id="track-gap-legend" class="track-gap-legend"></div>
-          </aside>
-        </div>
-      </section>
+        <section class="card track-map-card" aria-label="On-track car order and gap spacing">
+          <div class="section-header">
+            <h2>On-Track Order &amp; Gaps</h2>
+            <span id="track-scale-label" class="muted">Scale: 0–5.0s</span>
+          </div>
+          <div id="track-ribbon" class="track-ribbon green">
+            <div class="track-finish-line" title="Leader position"></div>
+            <div id="track-cars-layer" class="track-cars-layer"></div>
+          </div>
+          <div id="track-gap-legend" class="track-gap-legend"></div>
+          <div id="drs-note" class="muted drs-note">DRS / Overtake mode activates when within 1.0s under GREEN flag.</div>
+        </section>
+      </div>
 
       <!-- Finished Banner -->
       <section id="finished-panel" class="card finished-panel hidden">

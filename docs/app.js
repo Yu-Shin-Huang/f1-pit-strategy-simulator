@@ -366,6 +366,13 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
 
     const rcKey = rcKeyOf(state.race_control);
     ribbon.className = `track-ribbon ${rcKey}`;
+    const isGreen = rcKey === "green";
+    const drsNote = $("drs-note");
+    if (drsNote) {
+      drsNote.textContent = isGreen
+        ? "DRS / Overtake mode active when within 1.0s of car ahead (GREEN flag)."
+        : "DRS / Overtake mode disabled under VSC / Safety Car.";
+    }
 
     const activeCars = state.cars.filter((c) => !c.retired);
     const maxGap = Math.max(5.0, ...activeCars.map((c) => c.gap_to_leader));
@@ -381,15 +388,16 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
       const topPct = lanes[idx % lanes.length];
       const compUpper = String(car.compound).toUpperCase();
       const shortName = car.is_user ? "YOU" : `C${car.car_id}`;
+      const hasDrs = isGreen && !car.retired && car.gap_to_ahead !== null && car.gap_to_ahead <= 1.0;
 
       const el = document.createElement("div");
       el.className = `track-car ${car.is_user ? "user" : ""} ${car.last_was_pit ? "pitted" : ""} ${car.retired ? "retired" : ""}`;
       el.style.left = `${leftPct.toFixed(2)}%`;
       el.style.top = `${topPct}%`;
-      el.title = `P${car.position} ${car.display_name} • ${car.position === 1 ? "LEADER" : `+${car.gap_to_leader.toFixed(3)}s`} • ${compUpper}`;
+      el.title = `P${car.position} ${car.display_name} • ${car.position === 1 ? "LEADER" : `+${car.gap_to_leader.toFixed(3)}s`} • ${compUpper}${hasDrs ? " • DRS / OVERTAKE" : ""}`;
       el.innerHTML = `
         <span class="track-car-dot">P${car.position}</span>
-        <span class="track-car-label">${shortName} <span class="track-car-tyre ${compUpper}">${compoundLetter(car.compound)}</span></span>
+        <span class="track-car-label">${shortName} <span class="track-car-tyre ${compUpper}">${compoundLetter(car.compound)}</span>${hasDrs ? `<span class="drs-badge">DRS</span>` : ""}</span>
       `;
       layer.appendChild(el);
     });
@@ -397,11 +405,12 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
     legend.innerHTML = "";
     for (const car of state.cars) {
       const ratio = car.retired ? 100 : Math.min(100, (car.gap_to_leader / maxGap) * 100);
+      const hasDrs = isGreen && !car.retired && car.gap_to_ahead !== null && car.gap_to_ahead <= 1.0;
       const row = document.createElement("div");
       row.className = "track-gap-row";
       const gapText = car.retired ? "DNF" : car.position === 1 ? "LEADER" : `+${car.gap_to_leader.toFixed(3)}s`;
       row.innerHTML = `
-        <span><strong>P${car.position} ${car.is_user ? "YOU" : `Car ${car.car_id}`}</strong></span>
+        <span><strong>P${car.position} ${car.is_user ? "YOU" : `Car ${car.car_id}`}</strong>${hasDrs ? `<span class="drs-badge">DRS</span>` : ""}</span>
         <span class="track-gap-bar-wrap"><span class="track-gap-bar ${car.is_user ? "user" : ""}" style="width:${Math.max(car.position === 1 ? 3 : 5, ratio).toFixed(1)}%"></span></span>
         <span>${gapText}</span>
       `;
