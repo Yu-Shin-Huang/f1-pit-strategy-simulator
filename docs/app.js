@@ -3,6 +3,67 @@
   let currentState = null;
   let selectedPitSet = null; // null = STAY OUT
   let selectedPace = "NORMAL";
+  let confettiAnimId = null;
+
+  function stopConfetti() {
+    if (confettiAnimId !== null) {
+      cancelAnimationFrame(confettiAnimId);
+      confettiAnimId = null;
+    }
+    const canvas = $("confetti-canvas");
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.classList.add("hidden");
+    }
+  }
+
+  function launchConfetti() {
+    stopConfetti();
+    const canvas = $("confetti-canvas");
+    if (!canvas) return;
+    canvas.classList.remove("hidden");
+    const ctx = canvas.getContext("2d");
+    const w = (canvas.width = window.innerWidth);
+    const h = (canvas.height = window.innerHeight);
+    const colors = ["#e10600", "#f59e0b", "#22c55e", "#3b82f6", "#f8fafc", "#eab308"];
+    const pieces = Array.from({ length: 140 }, () => ({
+      x: Math.random() * w,
+      y: -20 - Math.random() * h * 0.6,
+      vx: (Math.random() - 0.5) * 4.5,
+      vy: 2.8 + Math.random() * 4.2,
+      size: 6 + Math.random() * 7,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.22,
+      color: colors[Math.floor(Math.random() * colors.length)],
+    }));
+
+    const endAt = performance.now() + 4500;
+    function frame(now) {
+      ctx.clearRect(0, 0, w, h);
+      const fade = now > endAt - 1000 ? Math.max(0, (endAt - now) / 1000) : 1;
+      ctx.globalAlpha = fade;
+      for (const p of pieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        p.vy += 0.03;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      if (now < endAt) {
+        confettiAnimId = requestAnimationFrame(frame);
+      } else {
+        stopConfetti();
+      }
+    }
+    confettiAnimId = requestAnimationFrame(frame);
+  }
 
   const $ = (id) => document.getElementById(id);
 
@@ -129,6 +190,7 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
   }
 
   function showSetup() {
+    stopConfetti();
     setError("");
     $("race-view").classList.add("hidden");
     $("setup-panel").classList.remove("hidden");
@@ -317,13 +379,22 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
 
     if (state.finished) {
       $("decision-grid").classList.add("hidden");
-      $("finished-panel").classList.remove("hidden");
+      const panel = $("finished-panel");
+      panel.classList.remove("hidden");
       const userCar = state.cars.find((c) => c.is_user);
+      const wonP1 = Boolean(userCar && userCar.position === 1 && userCar.legal_finish);
+      panel.classList.toggle("p1-victory", wonP1);
+      $("winner-trophy").classList.toggle("hidden", !wonP1);
+      $("finished-title").textContent = wonP1 ? "P1 VICTORY! Congratulations!" : "Checkered Flag!";
       const legalText = userCar && userCar.legal_finish ? "Legal finish ✓" : "Rule violation (2 compounds / stops)";
       $("finished-summary").textContent = userCar
-        ? `You finished P${userCar.position} in ${userCar.total_time.toFixed(3)}s with ${userCar.stops} stop(s). (${legalText})`
+        ? wonP1
+          ? `You won the race in ${userCar.total_time.toFixed(3)}s with ${userCar.stops} stop(s)! (${legalText})`
+          : `You finished P${userCar.position} in ${userCar.total_time.toFixed(3)}s with ${userCar.stops} stop(s). (${legalText})`
         : "Race complete.";
+      if (wonP1) launchConfetti();
     } else {
+      stopConfetti();
       $("decision-grid").classList.remove("hidden");
       $("finished-panel").classList.add("hidden");
       renderSuggestions(state);
