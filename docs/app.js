@@ -94,7 +94,7 @@
       pyodide = await loadPyodide();
 
       $("loading-detail").textContent = "Loading F1 race simulator modules…";
-      const resp = await fetch("./py_bundle.zip?v=13", { cache: "no-store" });
+      const resp = await fetch("./py_bundle.zip?v=15", { cache: "no-store" });
       if (!resp.ok) throw new Error(`Failed to fetch py_bundle.zip (${resp.status})`);
       const buf = await resp.arrayBuffer();
       pyodide.unpackArchive(buf, "zip", { extractDir: "/sim" });
@@ -120,6 +120,7 @@ _session = WebRaceSession()
 
   async function prepareGrid() {
     setError("");
+    const preset = $("setup-preset").value;
     const laps = parseInt($("setup-laps").value, 10);
     const startPos = parseInt($("setup-start-pos").value, 10) || 1;
     const opp2 = $("setup-opp2").value;
@@ -141,6 +142,7 @@ json.dumps(_session.prepare_grid(
     opponent3_strategy=${JSON.stringify(opp3)},
     race_control_mode=${JSON.stringify(rcMode)},
     seed=${seed},
+    race_preset=${JSON.stringify(preset)},
 ))
       `);
       pendingGrid = JSON.parse(jsonText);
@@ -163,8 +165,9 @@ json.dumps(_session.prepare_grid(
   function renderStartingTyrePicker(grid) {
     $("grid-pos-badge").textContent = `Starting P${grid.starting_position}`;
     const fs = grid.fixed_suggestion;
+    const raceTitle = grid.race_name ? `${grid.race_name} (${grid.laps} laps)` : `${grid.laps}-lap race`;
     $("fixed-tyre-hint").innerHTML =
-      `Fixed Plan suggests starting on <strong>${fs.compound.toUpperCase()} (${fs.set_id})</strong> — ` +
+      `<strong>${raceTitle}</strong> &bull; Fixed Plan suggests starting on <strong>${fs.compound.toUpperCase()} (${fs.set_id})</strong> — ` +
       `${fs.sequence} (${fs.stops} stop${fs.stops === 1 ? "" : "s"}, predicted ${fs.predicted_total_time.toFixed(2)}s). ` +
       `Pick any compound below to start the race.`;
 
@@ -540,6 +543,15 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
     $("btn-launch").addEventListener("click", launchRace);
     $("btn-back-setup").addEventListener("click", showSetup);
     $("btn-next-lap").addEventListener("click", advanceLap);
+    $("setup-preset").addEventListener("change", () => {
+      const isReal = $("setup-preset").value !== "synthetic";
+      $("setup-laps").disabled = isReal;
+      if (isReal) {
+        $("setup-status").textContent = "Silverstone GP selected: 52 laps • Pit loss 20.0s Green / 12.0s VSC / 9.0s SC.";
+      } else {
+        $("setup-status").textContent = "Ready — configure and start a race.";
+      }
+    });
     $("btn-new-race").addEventListener("click", showSetup);
     $("btn-restart").addEventListener("click", showSetup);
 

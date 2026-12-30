@@ -23,20 +23,28 @@ from full_race.controllers import (
 from full_race.game_team import GameTheoryTeamController
 from full_race.game_team_examples import game_team_config
 from full_race.models import (
+    BackgroundTrafficParameters,
     CarPerformanceParameters,
+    CompoundModel,
     DriverPaceMode,
     FullRaceConfig,
+    PassingMode,
+    PassingParameters,
     Pit,
     RaceAction,
     RaceControlEvent,
     RaceControlMode,
     RaceControlState,
+    RaceRules,
     SafetyCarParameters,
     SelectStartingTire,
     StayOut,
+    TireSet,
+    TrackInteractionParameters,
     VSCParameters,
     WEAR_UNITS_PER_NORMAL_LAP,
     legal_race_actions,
+    standard_pace_mode_models,
 )
 from full_race.multi_car_environment import (
     CarEntry,
@@ -64,6 +72,23 @@ STRATEGY_DESCRIPTIONS = {
 }
 
 
+REAL_RACES: dict[str, dict[str, Any]] = {
+    "silverstone": {
+        "name": "British Grand Prix (Silverstone)",
+        "race_laps": 52,
+        "track_base_time": 90.0,
+        "pit_loss": 20.0,
+        "lap_1_fuel_time_loss": 3.2,
+        "vsc_lap": 22,
+        "compound_models": (
+            CompoundModel(TireCompound.SOFT, -0.8, 0.055, 0.0040, (0.20,)),
+            CompoundModel(TireCompound.MEDIUM, -0.3, 0.032, 0.0018, (0.40,)),
+            CompoundModel(TireCompound.HARD, 0.0, 0.020, 0.0009, (0.60,)),
+        ),
+    },
+}
+
+
 def _scaled_pit_loss(laps: int) -> float:
     """Short-race scaled green-flag pit loss (keeps 1-stop vs 2-stop meaningful)."""
     if laps <= 6:
@@ -80,7 +105,43 @@ def _make_config(
     race_control_mode: str,
     seed: int,
     reaction_time: float,
+    race_preset: str = "synthetic",
 ) -> FullRaceConfig:
+    if race_preset in REAL_RACES:
+        spec = REAL_RACES[race_preset]
+        events = (
+            (RaceControlEvent(spec["vsc_lap"], RaceControlState.VSC, 1),)
+            if race_control_mode != "markov"
+            else ()
+        )
+        return FullRaceConfig(
+            race_name=spec["name"],
+            race_laps=spec["race_laps"],
+            track_base_time=spec["track_base_time"],
+            pit_loss=spec["pit_loss"],
+            lap_1_fuel_time_loss=spec["lap_1_fuel_time_loss"],
+            compound_models=spec["compound_models"],
+            tire_sets=(
+                TireSet("S1", TireCompound.SOFT),
+                TireSet("M1", TireCompound.MEDIUM),
+                TireSet("H1", TireCompound.HARD),
+            ),
+            rules=RaceRules(minimum_distinct_dry_compounds=2, maximum_stops=2),
+            pace_mode_models=standard_pace_mode_models(),
+            pit_reaction_time_seconds=reaction_time,
+            track_interactions=TrackInteractionParameters.balanced(),
+            passing=PassingParameters(PassingMode.STOCHASTIC, seed=seed + 4),
+            background_traffic=BackgroundTrafficParameters(True, 0.3, 0.8, seed + 17),
+            vsc_parameters=VSCParameters(pit_loss_multiplier=0.60),
+            safety_car_parameters=SafetyCarParameters(pit_loss_multiplier=0.45),
+            race_control_mode=(
+                RaceControlMode.MARKOV if race_control_mode == "markov" else RaceControlMode.SCRIPTED
+            ),
+            race_control_events=events,
+            race_control_seed=seed,
+            markov_forecast_laps=1,
+        )
+
     base = game_team_config(laps=laps, reaction_time=reaction_time)
     pit_loss = _scaled_pit_loss(laps)
     vsc_params = replace(base.vsc_parameters, pit_loss_multiplier=0.60)
@@ -223,9 +284,14 @@ class WebRaceSession:
         race_control_mode: str = "scripted",
         seed: int = 0,
         reaction_time: float = 2.0,
+        race_preset: str = "synthetic",
     ) -> dict[str, Any]:
         """Compute optimal pre-race Bellman plans and return grid + tyre suggestions."""
-        laps = max(4, min(20, int(laps)))
+        if race_preset in REAL_RACES:
+            laps = REAL_RACES[race_preset]["race_laps"]
+        else:
+            race_preset = "synthetic"
+            laps = max(4, min(20, int(laps)))
         starting_position = max(1, min(3, int(starting_position)))
         seed = int(seed)
         reaction_time = max(0.0, float(reaction_time))
@@ -236,7 +302,7 @@ class WebRaceSession:
         if race_control_mode not in ("scripted", "markov"):
             race_control_mode = "scripted"
 
-        config = _make_config(laps, race_control_mode, seed, reaction_time)
+        config = _make_config(laps, race_control_mode, seed, reaction_time, race_preset=race_preset)
         optimizer = FullRaceOptimizer(config, CarPerformanceParameters())
         all_plans = recover_all_plans(optimizer).plans
         self._shared_rc_solver = RaceControlContinuationSolver(config, CarPerformanceParameters())
@@ -281,6 +347,8 @@ class WebRaceSession:
 
         return {
             "laps": laps,
+            "race_name": config.race_name,
+            "race_preset": race_preset,
             "starting_position": starting_position,
             "race_control_mode": race_control_mode,
             "pit_loss": {
@@ -358,6 +426,7 @@ class WebRaceSession:
         seed: int = 0,
         reaction_time: float = 2.0,
         starting_position: int = 1,
+        race_preset: str = "synthetic",
     ) -> dict[str, Any]:
         self.prepare_grid(
             laps=laps,
@@ -367,6 +436,7 @@ class WebRaceSession:
             race_control_mode=race_control_mode,
             seed=seed,
             reaction_time=reaction_time,
+            race_preset=race_preset,
         )
         return self.launch(starting_set_id=starting_set_id)
 
@@ -673,6 +743,7 @@ class WebRaceSession:
         return {
             "lap": shared.lap,
             "race_laps": shared.race_laps,
+            "race_name": self.config.race_name,
             "finished": shared.finished,
             "race_control": shared.race_control.state.value,
             "pit_loss": {

@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>F1 Pit Strategy Simulator</title>
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js" defer></script>
-  <script src="app.js?v=14" defer></script>
+  <script src="app.js?v=15" defer></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="confetti-canvas hidden" aria-hidden="true"></canvas>
@@ -45,6 +45,14 @@
 
       <div class="setup-grid">
         <label class="field">
+          <span>Race Preset</span>
+          <select id="setup-preset">
+            <option value="synthetic" selected>Custom Short Race (6–15 laps)</option>
+            <option value="silverstone">🇬🇧 British GP — Silverstone (52 laps, 20.0s pit)</option>
+          </select>
+        </label>
+
+        <label class="field" id="laps-field">
           <span>Race Distance (Laps)</span>
           <select id="setup-laps">
             <option value="6">6 laps (Quick)</option>
