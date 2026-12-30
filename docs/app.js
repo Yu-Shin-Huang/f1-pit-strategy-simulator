@@ -108,6 +108,7 @@ json.dumps(_session.start(
     btn.textContent = "Simulating lap…";
 
     try {
+      const t0 = performance.now();
       const pitArg = selectedPitSet ? JSON.stringify(selectedPitSet) : "None";
       const paceArg = JSON.stringify(selectedPace);
       const jsonText = await pyodide.runPythonAsync(`
@@ -115,7 +116,7 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
       `);
       currentState = JSON.parse(jsonText);
       const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
-      console.log(`Race started in ${elapsed}s`);
+      console.log(`Lap advanced in ${elapsed}s`);
       selectedPitSet = null; // reset to Stay Out after each lap
       renderState(currentState);
     } catch (err) {
