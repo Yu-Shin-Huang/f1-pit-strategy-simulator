@@ -855,10 +855,29 @@ body {
 
 .history-cars {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0.45rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
   font-size: 0.82rem;
   color: #d6dde9;
+}
+
+@media (max-width: 720px) {
+  .history-cars {
+    grid-template-columns: 1fr;
+  }
+}
+
+.history-car {
+  padding: 0.42rem 0.6rem;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(42, 51, 70, 0.65);
+}
+
+.history-car.user-car {
+  background: rgba(225, 6, 0, 0.14);
+  border-color: rgba(225, 6, 0, 0.55);
+  color: #ffffff;
 }
 
 .history-events {

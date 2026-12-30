@@ -385,10 +385,14 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
     for (const entry of reversed) {
       const item = document.createElement("div");
       item.className = "history-item";
-      const carsHtml = entry.cars
+      const orderedCars = [...entry.cars].sort((a, b) => a.position - b.position);
+      const carsHtml = orderedCars
         .map((c) => {
           const act = c.action === "PIT" ? `PIT → ${c.set_id}` : "STAY OUT";
-          return `<div><strong>P${c.position} ${c.display_name}</strong>: ${act} (${c.pace}) • ${c.lap_time.toFixed(3)}s</div>`;
+          const showPace = state.finished || c.is_user;
+          const paceText = showPace ? ` (${c.pace})` : "";
+          const cls = c.is_user ? "history-car user-car" : "history-car";
+          return `<div class="${cls}"><strong>P${c.position} ${c.display_name}</strong>: ${act}${paceText} • ${c.lap_time.toFixed(3)}s</div>`;
         })
         .join("");
       const eventsHtml = entry.events.length
