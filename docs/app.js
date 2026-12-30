@@ -198,7 +198,7 @@ _session = WebRaceSession()
     const opp2 = $("setup-opp2").value;
     const opp3 = $("setup-opp3").value;
     const rcMode = $("setup-rc").value;
-    const seed = parseInt($("setup-seed").value, 10) || 0;
+    const seed = rcMode === "markov" ? (parseInt($("setup-seed").value, 10) || 0) : 0;
 
     $("btn-start").disabled = true;
     $("setup-status").textContent = "Calculating pre-race Fixed Plan tyre suggestions…";
@@ -657,6 +657,16 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
           ? "Real-World Grand Prix selected — British GP (Silverstone, 52 laps)."
           : "Custom Short Race selected — choose 6, 8, 12, or 15 laps.";
     }
+
+    function syncSeedControl() {
+      const isMarkov = $("setup-rc").value === "markov";
+      $("setup-seed").disabled = !isMarkov;
+      $("seed-field").style.opacity = isMarkov ? "1" : "0.5";
+      $("seed-label").textContent = isMarkov ? "Random Seed" : "Random Seed (Markov only)";
+    }
+
+    $("setup-rc").addEventListener("change", syncSeedControl);
+    syncSeedControl();
 
     $("mode-real").addEventListener("click", () => setMode("real"));
     $("mode-short").addEventListener("click", () => setMode("short"));
