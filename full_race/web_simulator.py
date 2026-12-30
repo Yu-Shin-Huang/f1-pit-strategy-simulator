@@ -75,6 +75,7 @@ def _make_config(
             race_control_mode=RaceControlMode.MARKOV,
             race_control_events=(),
             race_control_seed=seed,
+            markov_forecast_laps=1,
             passing=replace(base.passing, seed=seed + 4),
             background_traffic=replace(base.background_traffic, seed=seed + 17),
         )

@@ -31,7 +31,7 @@
       pyodide = await loadPyodide();
 
       $("loading-detail").textContent = "Loading F1 race simulator modules…";
-      const resp = await fetch("./py_bundle.zip");
+      const resp = await fetch("./py_bundle.zip?v=3", { cache: "no-store" });
       if (!resp.ok) throw new Error(`Failed to fetch py_bundle.zip (${resp.status})`);
       const buf = await resp.arrayBuffer();
       pyodide.unpackArchive(buf, "zip", { extractDir: "/sim" });
@@ -66,8 +66,10 @@ _session = WebRaceSession()
 
     $("btn-start").disabled = true;
     $("setup-status").textContent = "Setting up race & initial lap suggestions…";
+    await new Promise((r) => setTimeout(r, 16));
 
     try {
+      const t0 = performance.now();
       const jsonText = await pyodide.runPythonAsync(`
 json.dumps(_session.start(
     laps=${laps},
@@ -79,6 +81,8 @@ json.dumps(_session.start(
 ))
       `);
       currentState = JSON.parse(jsonText);
+      const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+      console.log(`Race started in ${elapsed}s`);
       selectedPitSet = null;
       selectedPace = "NORMAL";
       $("setup-panel").classList.add("hidden");
@@ -110,6 +114,8 @@ json.dumps(_session.start(
 json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
       `);
       currentState = JSON.parse(jsonText);
+      const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+      console.log(`Race started in ${elapsed}s`);
       selectedPitSet = null; // reset to Stay Out after each lap
       renderState(currentState);
     } catch (err) {
