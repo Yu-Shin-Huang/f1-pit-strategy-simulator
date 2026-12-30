@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>F1 Pit Strategy Simulator</title>
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js" defer></script>
-  <script src="app.js?v=5" defer></script>
+  <script src="app.js?v=6" defer></script>
 </head>
 <body>
   <div id="loading-overlay" class="loading-overlay">
@@ -108,6 +108,16 @@
 
       <!-- Timing Tower -->
       <section class="card">
+        <div class="tower-status-bar">
+          <div class="tower-lap-group">
+            <span class="tower-lap-label">CURRENT LAP</span>
+            <span class="tower-lap-value">Lap <span id="tower-lap-num">1</span> <span class="tower-lap-total">/ <span id="tower-lap-total">8</span></span></span>
+          </div>
+          <div id="tower-rc-banner" class="tower-rc-banner green">
+            <span class="rc-dot"></span>
+            <span id="tower-rc-text">GREEN FLAG</span>
+          </div>
+        </div>
         <div class="section-header">
           <h2>Timing Tower</h2>
           <span class="muted">Opponent tyre wear stays private, matching the real simulator</span>

@@ -281,13 +281,29 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
     }
   }
 
+  function rcLabel(rcState) {
+    const s = String(rcState || "GREEN").toUpperCase();
+    if (s === "VSC") return "VIRTUAL SAFETY CAR (VSC)";
+    if (s === "SC") return "SAFETY CAR (SC)";
+    return "GREEN FLAG";
+  }
+
   function renderState(state) {
-    $("lap-num").textContent = state.finished ? state.race_laps : state.lap;
+    const shownLap = state.finished ? state.race_laps : state.lap;
+    const rcKey = String(state.race_control || "GREEN").toLowerCase();
+
+    $("lap-num").textContent = shownLap;
     $("lap-total").textContent = state.race_laps;
+    $("tower-lap-num").textContent = shownLap;
+    $("tower-lap-total").textContent = state.race_laps;
 
     const rc = $("rc-badge");
     rc.textContent = state.race_control;
-    rc.className = `rc-badge ${state.race_control.toLowerCase()}`;
+    rc.className = `rc-badge ${rcKey}`;
+
+    const banner = $("tower-rc-banner");
+    banner.className = `tower-rc-banner ${rcKey}`;
+    $("tower-rc-text").textContent = state.finished ? "CHECKERED FLAG" : rcLabel(state.race_control);
 
     renderTiming(state);
     renderHistory(state);
