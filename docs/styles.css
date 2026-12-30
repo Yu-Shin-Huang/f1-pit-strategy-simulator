@@ -177,6 +177,130 @@ body {
   font-size: 0.86rem;
 }
 
+/* Setup mode blocks (Real-World GP vs Custom Short Race) */
+.mode-blocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 1.4rem;
+}
+
+@media (max-width: 760px) {
+  .mode-blocks {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mode-block {
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.mode-block:hover {
+  border-color: var(--muted);
+}
+
+.mode-block.active {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, rgba(225, 6, 0, 0.08), var(--surface-2));
+}
+
+.mode-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.mode-block-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.mode-block p {
+  margin: 0;
+}
+
+.mode-badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 0.2rem 0.48rem;
+  border-radius: 5px;
+}
+
+.mode-badge.real {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.mode-badge.short {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.45);
+}
+
+.real-race-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.real-race-card {
+  width: 100%;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.7rem 0.85rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.real-race-card.selected {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.real-race-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+}
+
+.real-race-circuit {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.real-race-stats {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-heading {
+  margin: 0 0 0.75rem;
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
 /* Setup */
 .setup-grid {
   display: grid;

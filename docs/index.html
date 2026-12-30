@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>F1 Pit Strategy Simulator</title>
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js" defer></script>
-  <script src="app.js?v=15" defer></script>
+  <script src="app.js?v=16" defer></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="confetti-canvas hidden" aria-hidden="true"></canvas>
@@ -43,25 +43,46 @@
         and you decide whether to pit and which tyre compound to fit.
       </p>
 
+      <div class="mode-blocks">
+        <!-- Real-World Grand Prix Block -->
+        <div id="mode-real" class="mode-block" data-mode="real">
+          <div class="mode-block-head">
+            <h3>Real-World Grand Prix</h3>
+            <span class="mode-badge real">FULL DISTANCE</span>
+          </div>
+          <p class="muted">Real F1 lap count and average pit-lane time loss.</p>
+          <div class="real-race-list">
+            <button type="button" class="real-race-card selected" data-preset="silverstone">
+              <div class="real-race-top">
+                <strong>🇬🇧 British Grand Prix</strong>
+                <span class="real-race-circuit">Silverstone</span>
+              </div>
+              <div class="real-race-stats">52 laps &bull; Pit: 20.0s Green / 12.0s VSC / 9.0s SC</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Short Race Block -->
+        <div id="mode-short" class="mode-block active" data-mode="short">
+          <div class="mode-block-head">
+            <h3>Custom Short Race</h3>
+            <span class="mode-badge short">QUICK SPRINT</span>
+          </div>
+          <p class="muted">Fast synthetic races with scaled pit-lane losses.</p>
+          <label class="field">
+            <span>Race Distance (Laps)</span>
+            <select id="setup-laps">
+              <option value="6">6 laps (4.0s Green / 1.8s SC pit)</option>
+              <option value="8" selected>8 laps (5.5s Green / 2.5s SC pit)</option>
+              <option value="12">12 laps (8.0s Green / 3.6s SC pit)</option>
+              <option value="15">15 laps (10.0s Green / 4.5s SC pit)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <h3 class="settings-heading">Race Settings</h3>
       <div class="setup-grid">
-        <label class="field">
-          <span>Race Preset</span>
-          <select id="setup-preset">
-            <option value="synthetic" selected>Custom Short Race (6–15 laps)</option>
-            <option value="silverstone">🇬🇧 British GP — Silverstone (52 laps, 20.0s pit)</option>
-          </select>
-        </label>
-
-        <label class="field" id="laps-field">
-          <span>Race Distance (Laps)</span>
-          <select id="setup-laps">
-            <option value="6">6 laps (Quick)</option>
-            <option value="8" selected>8 laps (Standard)</option>
-            <option value="12">12 laps (Extended)</option>
-            <option value="15">15 laps (Long)</option>
-          </select>
-        </label>
-
         <label class="field">
           <span>Your Starting Position</span>
           <select id="setup-start-pos">

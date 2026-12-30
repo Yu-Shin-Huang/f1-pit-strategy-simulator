@@ -2,6 +2,8 @@
   let pyodide = null;
   let currentState = null;
   let pendingGrid = null;
+  let selectedMode = "short"; // "short" | "real"
+  let selectedRealPreset = "silverstone";
   let selectedStartingSet = "S1";
   let selectedPitSet = null; // null = STAY OUT
   let selectedPace = "NORMAL";
@@ -120,7 +122,7 @@ _session = WebRaceSession()
 
   async function prepareGrid() {
     setError("");
-    const preset = $("setup-preset").value;
+    const preset = selectedMode === "real" ? selectedRealPreset : "synthetic";
     const laps = parseInt($("setup-laps").value, 10);
     const startPos = parseInt($("setup-start-pos").value, 10) || 1;
     const opp2 = $("setup-opp2").value;
@@ -543,14 +545,29 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
     $("btn-launch").addEventListener("click", launchRace);
     $("btn-back-setup").addEventListener("click", showSetup);
     $("btn-next-lap").addEventListener("click", advanceLap);
-    $("setup-preset").addEventListener("change", () => {
-      const isReal = $("setup-preset").value !== "synthetic";
-      $("setup-laps").disabled = isReal;
-      if (isReal) {
-        $("setup-status").textContent = "Silverstone GP selected: 52 laps • Pit loss 20.0s Green / 12.0s VSC / 9.0s SC.";
-      } else {
-        $("setup-status").textContent = "Ready — configure and start a race.";
-      }
+
+    function setMode(mode) {
+      selectedMode = mode;
+      $("mode-real").classList.toggle("active", mode === "real");
+      $("mode-short").classList.toggle("active", mode === "short");
+      $("setup-laps").disabled = mode === "real";
+      $("setup-status").textContent =
+        mode === "real"
+          ? "Real-World Grand Prix selected — British GP (Silverstone, 52 laps)."
+          : "Custom Short Race selected — choose 6, 8, 12, or 15 laps.";
+    }
+
+    $("mode-real").addEventListener("click", () => setMode("real"));
+    $("mode-short").addEventListener("click", () => setMode("short"));
+    document.querySelectorAll(".real-race-card").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectedRealPreset = card.dataset.preset;
+        document.querySelectorAll(".real-race-card").forEach((c) => {
+          c.classList.toggle("selected", c === card);
+        });
+        setMode("real");
+      });
     });
     $("btn-new-race").addEventListener("click", showSetup);
     $("btn-restart").addEventListener("click", showSetup);
