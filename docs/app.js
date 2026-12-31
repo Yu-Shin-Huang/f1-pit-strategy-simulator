@@ -176,7 +176,7 @@
       pyodide = await loadPyodide();
 
       $("loading-detail").textContent = "Loading F1 race simulator modules…";
-      const resp = await fetch("./py_bundle.zip?v=20", { cache: "no-store" });
+      const resp = await fetch("./py_bundle.zip?v=21", { cache: "no-store" });
       if (!resp.ok) throw new Error(`Failed to fetch py_bundle.zip (${resp.status})`);
       const buf = await resp.arrayBuffer();
       pyodide.unpackArchive(buf, "zip", { extractDir: "/sim" });
@@ -436,29 +436,44 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
     $("rules-hint").textContent =
       `Compounds used: ${ctrl.used_compounds.join(", ")} (min ${ctrl.min_distinct_compounds}) • Stops: ${ctrl.stops_completed}/${ctrl.max_stops}`;
 
+    const warnEl = $("mandatory-pit-warning");
+    if (warnEl) {
+      if (ctrl.mandatory_final_pit) {
+        warnEl.textContent = "Last lap to pit: you haven't used 2 compounds yet — pit for a different compound now!";
+        warnEl.classList.remove("hidden");
+      } else {
+        warnEl.classList.add("hidden");
+      }
+    }
+
     const pitBox = $("pit-options");
     pitBox.innerHTML = "";
 
-    const stayBtn = document.createElement("button");
-    stayBtn.type = "button";
-    stayBtn.className = `pill ${selectedPitSet === null ? "selected" : ""}`;
-    stayBtn.textContent = "STAY OUT";
-    stayBtn.disabled = !ctrl.can_stay_out;
-    stayBtn.addEventListener("click", () => {
+    const legalIds = new Set(ctrl.pit_options.map((o) => o.set_id));
+    if (selectedPitSet !== null && !legalIds.has(selectedPitSet)) {
       selectedPitSet = null;
-      renderControls(currentState);
-    });
-    pitBox.appendChild(stayBtn);
-
+    }
     if (!ctrl.can_stay_out && selectedPitSet === null && ctrl.pit_options.length > 0) {
       selectedPitSet = ctrl.pit_options[0].set_id;
+    }
+
+    if (ctrl.can_stay_out) {
+      const stayBtn = document.createElement("button");
+      stayBtn.type = "button";
+      stayBtn.className = `pill ${selectedPitSet === null ? "selected" : ""}`;
+      stayBtn.textContent = "STAY OUT";
+      stayBtn.addEventListener("click", () => {
+        selectedPitSet = null;
+        renderControls(currentState);
+      });
+      pitBox.appendChild(stayBtn);
     }
 
     for (const opt of ctrl.pit_options) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `pill pit-pill ${selectedPitSet === opt.set_id ? "selected" : ""}`;
-      btn.textContent = `PIT → ${opt.set_id} (${opt.compound})`;
+      btn.textContent = `PIT → ${opt.compound.toUpperCase()} (${opt.set_id})`;
       btn.addEventListener("click", () => {
         selectedPitSet = opt.set_id;
         renderControls(currentState);
@@ -717,7 +732,7 @@ json.dumps(_session.step(pit_set_id=${pitArg}, pace_mode=${paceArg}))
         $("setup-opp3").value = "original";
       }
       $("rc-scripted-opt").textContent = isReal
-        ? "Real 2026 Events (L36 VSC, L46 SC)"
+        ? "Real 2026 Events (L22 & L39 VSC, L48–52 SC)"
         : "Scripted VSC (mid-race)";
       $("setup-status").textContent = isReal
         ? "Real-World Grand Prix selected — 2026 British GP (Silverstone, 52 laps)."

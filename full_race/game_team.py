@@ -6,6 +6,7 @@ from dataclasses import dataclass, replace
 from full_race.controllers import (
     GameActionEvaluation, GameDecisionAnalysis, PaceDecision, PitDecision,
     PlanDeviationError, PredictedGameOutcome, SequentialGameTheoryController, StrategyLabel,
+    estimate_public_remaining_tires,
 )
 from full_race.game_evaluation import JointActionEvaluator
 from full_race.transitions import transition
@@ -92,7 +93,7 @@ class GameTheoryTeamController(SequentialGameTheoryController):
         self._public_states[self.car_id] = StrategyState(
             lap=public.lap, current_tire=current,
             current_tire_age=current.initial_age + public.tire_stint_laps,
-            remaining_tires=TireInventory(tuple(tire for tire in available if tire.compound not in seen)),
+            remaining_tires=estimate_public_remaining_tires(available, current, seen, public.stops_completed),
             compounds_used=seen, stops_completed=public.stops_completed,
             warmup_step=self._warmup_step(public.current_compound, public.tire_stint_laps, public.stops_completed),
             effective_wear_units=(current.initial_age + public.tire_stint_laps) * WEAR_UNITS_PER_NORMAL_LAP,
@@ -108,9 +109,16 @@ class GameTheoryTeamController(SequentialGameTheoryController):
         state = states[car]
         mode = self._mode(car, public_world)
         candidates = []
+        seen_pit_signatures = set()
         for action in legal_race_actions(self.config, state):
             if action.mode is not mode:
                 continue
+            if isinstance(action, Pit):
+                tire = state.remaining_tires.get(action.set_id)
+                sig = (tire.compound, tire.initial_age)
+                if sig in seen_pit_signatures:
+                    continue
+                seen_pit_signatures.add(sig)
             # Avoid policies that knowingly leave no legal compound/inventory finish.
             following = transition(self.config, state, action, evaluator.performances[car]).next_state
             if math.isfinite(evaluator.solvers[car].green_solver.solve_state(following).remaining_time):

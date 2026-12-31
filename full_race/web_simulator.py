@@ -47,6 +47,7 @@ from full_race.models import (
     TrackInteractionParameters,
     VSCParameters,
     WEAR_UNITS_PER_NORMAL_LAP,
+    create_initial_state,
     legal_race_actions,
     standard_pace_mode_models,
 )
@@ -56,10 +57,11 @@ from full_race.multi_car_environment import (
     MultiCarRaceEnvironment,
     MultiCarRaceObservation,
 )
-from full_race.optimizer import FullRaceOptimizer
+from full_race.optimizer import StartingTireOption
 from full_race.pit_windows import calculate_plan_pit_windows
-from full_race.plan import FullRacePlan, recover_all_plans
+from full_race.plan import FullRacePlan, recover_plan
 from full_race.race_control_strategy import RaceControlContinuationSolver
+from full_race.solver import FullRaceStrategySolver
 from models import TireCompound
 
 STRATEGY_LABELS = {
@@ -78,10 +80,23 @@ STRATEGY_DESCRIPTIONS = {
     "original": "Follows the team's actual 2026 Grand Prix pit-stop laps and compound sequence.",
 }
 
-# 2026 F1 Constructors' Championship Top 5 teams calibrated to 2026 British GP (Silverstone)
-# Clean-air pace offsets are relative to Ferrari's benchmark median clean-air pace (1:33.916).
-# Degradation multipliers are estimated from each team's (median - fastest lap) spread and
-# real Silverstone first-stint length before pitting.
+# Two fresh sets per compound so cars can reuse a compound (e.g., M -> H -> M)
+# while still obeying the minimum-2-distinct-compounds race rule.
+SIX_SET_ALLOCATION = (
+    TireSet("S1", TireCompound.SOFT),
+    TireSet("S2", TireCompound.SOFT),
+    TireSet("M1", TireCompound.MEDIUM),
+    TireSet("M2", TireCompound.MEDIUM),
+    TireSet("H1", TireCompound.HARD),
+    TireSet("H2", TireCompound.HARD),
+)
+
+# 2026 F1 Constructors' Championship Top 5 teams calibrated from official OpenF1
+# lap-by-lap race timing (session_key=11326, 2026 British GP at Silverstone).
+# See scripts/calibrate_silverstone_2026.py for the fuel-corrected within-stint OLS fit:
+#   - clean_air_pace_offset: empty-fuel Medium intercept relative to Ferrari (91.325s)
+#   - degradation_multiplier: precision-weighted within-stint OLS slope / field mean (0.0694 s/lap),
+#     clamped gently to [0.75, 1.35] for physical stability.
 TOP_5_TEAMS_2026: dict[str, dict[str, Any]] = {
     "ferrari": {
         "id": "ferrari",
@@ -89,14 +104,15 @@ TOP_5_TEAMS_2026: dict[str, dict[str, Any]] = {
         "short_name": "FER",
         "driver": "C. Leclerc (#16)",
         "color": "#E8002D",
-        "clean_air_pace_offset": 0.00,
-        "degradation_multiplier": 0.94,
+        "clean_air_pace_offset": 0.000,
+        "degradation_multiplier": 1.13,
         "warmup_multiplier": 1.00,
+        "fitted_deg_sec_per_lap": 0.0782,
         "strategies": {
             "silverstone": {
                 "starting_set_id": "M1",
-                "pit_schedule": {25: "H1", 36: "S1"},
-                "summary": "Medium → Hard (L25) → Soft (L36 VSC)",
+                "pit_schedule": {25: "H1", 48: "S1"},
+                "summary": "Medium → Hard (L25) → Soft (L48 SC)",
             },
         },
     },
@@ -106,14 +122,15 @@ TOP_5_TEAMS_2026: dict[str, dict[str, Any]] = {
         "short_name": "MER",
         "driver": "G. Russell (#63)",
         "color": "#27F4D2",
-        "clean_air_pace_offset": 0.08,
-        "degradation_multiplier": 1.02,
+        "clean_air_pace_offset": 0.462,
+        "degradation_multiplier": 0.75,
         "warmup_multiplier": 0.95,
+        "fitted_deg_sec_per_lap": 0.0375,
         "strategies": {
             "silverstone": {
                 "starting_set_id": "M1",
-                "pit_schedule": {23: "H1", 35: "S1"},
-                "summary": "Medium → Hard (L23) → Soft (L35)",
+                "pit_schedule": {23: "H1", 34: "M2"},
+                "summary": "Medium → Hard (L23) → Medium (L34)",
             },
         },
     },
@@ -123,14 +140,15 @@ TOP_5_TEAMS_2026: dict[str, dict[str, Any]] = {
         "short_name": "RBR",
         "driver": "I. Hadjar (#6)",
         "color": "#3671C6",
-        "clean_air_pace_offset": 0.26,
-        "degradation_multiplier": 1.08,
-        "warmup_multiplier": 0.92,
+        "clean_air_pace_offset": 0.490,
+        "degradation_multiplier": 1.27,
+        "warmup_multiplier": 0.95,
+        "fitted_deg_sec_per_lap": 0.0882,
         "strategies": {
             "silverstone": {
                 "starting_set_id": "M1",
-                "pit_schedule": {19: "H1", 36: "S1"},
-                "summary": "Medium → Hard (L19) → Soft (L36 VSC)",
+                "pit_schedule": {19: "H1", 38: "M2"},
+                "summary": "Medium → Hard (L19) → Medium (L38 VSC)",
             },
         },
     },
@@ -140,14 +158,15 @@ TOP_5_TEAMS_2026: dict[str, dict[str, Any]] = {
         "short_name": "MCL",
         "driver": "L. Norris (#1)",
         "color": "#FF8000",
-        "clean_air_pace_offset": 0.42,
-        "degradation_multiplier": 0.96,
-        "warmup_multiplier": 1.05,
+        "clean_air_pace_offset": 0.850,
+        "degradation_multiplier": 1.22,
+        "warmup_multiplier": 1.00,
+        "fitted_deg_sec_per_lap": 0.0845,
         "strategies": {
             "silverstone": {
                 "starting_set_id": "M1",
-                "pit_schedule": {28: "H1", 36: "S1"},
-                "summary": "Medium → Hard (L28) → Soft (L36 VSC)",
+                "pit_schedule": {28: "H1", 38: "M2"},
+                "summary": "Medium → Hard (L28) → Medium (L38 VSC)",
             },
         },
     },
@@ -157,14 +176,15 @@ TOP_5_TEAMS_2026: dict[str, dict[str, Any]] = {
         "short_name": "RB",
         "driver": "L. Lawson (#30)",
         "color": "#6692FF",
-        "clean_air_pace_offset": 0.72,
-        "degradation_multiplier": 1.00,
+        "clean_air_pace_offset": 1.780,
+        "degradation_multiplier": 0.84,
         "warmup_multiplier": 1.05,
+        "fitted_deg_sec_per_lap": 0.0586,
         "strategies": {
             "silverstone": {
                 "starting_set_id": "M1",
-                "pit_schedule": {28: "H1", 36: "S1"},
-                "summary": "Medium → Hard (L28) → Soft (L36 VSC)",
+                "pit_schedule": {28: "H1", 47: "S1"},
+                "summary": "Medium → Hard (L28) → Soft (L47)",
             },
         },
     },
@@ -172,26 +192,48 @@ TOP_5_TEAMS_2026: dict[str, dict[str, Any]] = {
 
 DEFAULT_REAL_TEAMS = ("ferrari", "mercedes", "red_bull")
 
-# 2026 British Grand Prix (Silverstone) — 52 laps, C1/C2/C3 compounds,
-# Lap 36-37 VSC (Hülkenberg retirement), Lap 46-52 Safety Car (Verstappen crash).
+# 2026 British Grand Prix (Silverstone) — calibrated from OpenF1 session_key=11326:
+# 52 laps, C1/C2/C3 compounds, Lap 22 VSC, Lap 39 VSC, Laps 48-52 Safety Car.
 REAL_RACES: dict[str, dict[str, Any]] = {
     "silverstone": {
         "name": "2026 British Grand Prix (Silverstone)",
         "race_laps": 52,
-        "track_base_time": 92.2,
+        "track_base_time": 91.6,
         "pit_loss": 20.0,
         "lap_1_fuel_time_loss": 3.0,
         "race_control_events": (
-            RaceControlEvent(36, RaceControlState.VSC, 2),
-            RaceControlEvent(46, RaceControlState.SAFETY_CAR, 7),
+            RaceControlEvent(22, RaceControlState.VSC, 1),
+            RaceControlEvent(39, RaceControlState.VSC, 1),
+            RaceControlEvent(48, RaceControlState.SAFETY_CAR, 5),
         ),
         "compound_models": (
-            CompoundModel(TireCompound.SOFT, -0.8, 0.055, 0.0040, (0.20,)),
-            CompoundModel(TireCompound.MEDIUM, -0.3, 0.032, 0.0018, (0.40,)),
-            CompoundModel(TireCompound.HARD, 0.0, 0.020, 0.0009, (0.60,)),
+            CompoundModel(TireCompound.SOFT, -0.75, 0.080, 0.0020, (0.20,)),
+            CompoundModel(TireCompound.MEDIUM, -0.25, 0.055, 0.0010, (0.40,)),
+            CompoundModel(TireCompound.HARD, 0.00, 0.036, 0.0005, (0.60,)),
         ),
     },
 }
+
+
+class _MultiSetPlanner:
+    """Adapter exposing FullRaceStrategySolver to recover_plan for 6-set inventories."""
+
+    def __init__(self, config: FullRaceConfig, perf: CarPerformanceParameters) -> None:
+        self.config = config
+        self.car_performance = perf
+        self.solver = FullRaceStrategySolver(config, perf)
+
+    def recover_starting_plans(self) -> tuple[FullRacePlan, ...]:
+        plans: list[FullRacePlan] = []
+        for sid in ("S1", "M1", "H1"):
+            if not self.config.available_inventory.contains(sid):
+                continue
+            act = SelectStartingTire(sid)
+            init = create_initial_state(self.config, act)
+            res = self.solver.solve_state(init)
+            opt = StartingTireOption(act, init, res.remaining_time, res.best_action)
+            plans.append(recover_plan(self, opt))
+        return tuple(plans)
 
 
 class HistoricalStrategyController:
@@ -294,12 +336,8 @@ def _make_config(
             pit_loss=spec["pit_loss"],
             lap_1_fuel_time_loss=spec["lap_1_fuel_time_loss"],
             compound_models=spec["compound_models"],
-            tire_sets=(
-                TireSet("S1", TireCompound.SOFT),
-                TireSet("M1", TireCompound.MEDIUM),
-                TireSet("H1", TireCompound.HARD),
-            ),
-            rules=RaceRules(minimum_distinct_dry_compounds=2, maximum_stops=2),
+            tire_sets=SIX_SET_ALLOCATION,
+            rules=RaceRules(minimum_distinct_dry_compounds=2, maximum_stops=2, allow_same_compound_stint=True),
             pace_mode_models=standard_pace_mode_models(),
             pit_reaction_time_seconds=reaction_time,
             track_interactions=TrackInteractionParameters.balanced(),
@@ -317,11 +355,14 @@ def _make_config(
 
     base = game_team_config(laps=laps, reaction_time=reaction_time)
     pit_loss = _scaled_pit_loss(laps)
+    web_rules = RaceRules(minimum_distinct_dry_compounds=2, maximum_stops=2, allow_same_compound_stint=True)
     vsc_params = replace(base.vsc_parameters, pit_loss_multiplier=0.60)
     sc_params = replace(base.safety_car_parameters, pit_loss_multiplier=0.45)
     if race_control_mode == "markov":
         return replace(
             base,
+            tire_sets=SIX_SET_ALLOCATION,
+            rules=web_rules,
             pit_loss=pit_loss,
             vsc_parameters=vsc_params,
             safety_car_parameters=sc_params,
@@ -336,6 +377,8 @@ def _make_config(
     events = (RaceControlEvent(vsc_lap, RaceControlState.VSC, 1),) if laps >= 4 else ()
     return replace(
         base,
+        tire_sets=SIX_SET_ALLOCATION,
+        rules=web_rules,
         pit_loss=pit_loss,
         vsc_parameters=vsc_params,
         safety_car_parameters=sc_params,
@@ -375,6 +418,18 @@ def _build_controller(
     if kind == "baseline_adaptive":
         return BaselineAdaptiveController(car_id, config, plan)
     raise ValueError(f"Unknown strategy kind: {kind}")
+
+
+def _init_baseline_adaptive(ctrl: BaselineAdaptiveController, plan: FullRacePlan) -> None:
+    """Initialize BaselineAdaptiveController directly from a recovered multi-set plan."""
+    ctrl.plan = plan
+    ctrl._payoff_history.clear()
+    ctrl.adaptation_history.clear()
+    ctrl._schedule = {lap.lap: lap.action for lap in plan.laps}
+    ctrl._prepared_lap = None
+    ctrl._needs_replan = False
+    ctrl._pace_lap = None
+    ctrl._own_mode = ctrl.opponent_pace_belief
 
 
 def _pre_race_observations(
@@ -516,7 +571,6 @@ class WebRaceSession:
         self.config = config
         self._shared_solvers = {}
 
-        # Resolve 3 teams when in Real-World GP mode
         offsets = [0.0, 0.25, 0.40]
         user_offset = offsets.pop(starting_position - 1)
 
@@ -558,7 +612,6 @@ class WebRaceSession:
         self._pending_starting_position = starting_position
         self._pending_pre_obs = _pre_race_observations(config, entries)
 
-        # Solve & cache optimal Bellman plans per distinct CarPerformanceParameters
         plans_cache: dict[CarPerformanceParameters, tuple[dict[str, FullRacePlan], dict[str, Any], FullRacePlan]] = {}
         self.plans_by_car = {}
         self.windows_by_car = {}
@@ -569,11 +622,11 @@ class WebRaceSession:
                 continue
             perf = entry.performance
             if perf not in plans_cache:
-                optimizer = FullRaceOptimizer(config, perf)
-                all_plans = recover_all_plans(optimizer).plans
+                planner = _MultiSetPlanner(config, perf)
+                all_plans = planner.recover_starting_plans()
                 rc_solver = self._get_shared_solver(perf)
-                rc_solver.green_solver._cache = optimizer.solver._cache
-                rc_solver.green_solver._compact = getattr(optimizer.solver, "_compact", None)
+                rc_solver.green_solver._cache = planner.solver._cache
+                rc_solver.green_solver._compact = getattr(planner.solver, "_compact", None)
                 by_set = {p.starting_tire_set_id: p for p in all_plans}
                 win_by_set = {p.starting_tire_set_id: calculate_plan_pit_windows(config, p) for p in all_plans}
                 fastest = min(all_plans, key=lambda p: p.predicted_total_time)
@@ -668,11 +721,15 @@ class WebRaceSession:
                 ctrl.plan = plan
                 starting_actions[cid] = SelectStartingTire(plan.starting_tire_set_id)
                 self._attach_shared_cache(ctrl)
+            elif kind == "baseline_adaptive":
+                _init_baseline_adaptive(ctrl, plan)
+                starting_actions[cid] = SelectStartingTire(plan.starting_tire_set_id)
+                self._attach_shared_cache(ctrl)
+            elif kind == "reactive":
+                starting_actions[cid] = SelectStartingTire(plan.starting_tire_set_id)
             else:
                 decision = ctrl.choose_starting_tire(pre_obs[cid])
                 starting_actions[cid] = decision.action
-                if kind == "baseline_adaptive":
-                    self._attach_shared_cache(ctrl)
             self.opponents[cid] = ctrl
 
         user_plan = user_plans[starting_set_id]
@@ -683,13 +740,14 @@ class WebRaceSession:
             if kind == "game":
                 ctrl.plan = user_plan
                 self._attach_shared_cache(ctrl)
+            elif kind == "baseline_adaptive":
+                _init_baseline_adaptive(ctrl, user_plan)
+                self._attach_shared_cache(ctrl)
             else:
                 try:
                     ctrl.choose_starting_tire(pre_obs[self.user_car_id])
                 except Exception:
                     pass
-                if kind == "baseline_adaptive":
-                    self._attach_shared_cache(ctrl)
             self.advisors[kind] = ctrl
 
         self.environment = MultiCarRaceEnvironment(self.config, self.entries)
@@ -852,6 +910,28 @@ class WebRaceSession:
 
         own_state = self.environment.state.cars[0].strategy_state
         legal = legal_race_actions(self.config, own_state)
+
+        # Enforce mandatory pit onto a different compound on the last pit-eligible lap (race_laps - 1)
+        # if the 2-compound rule has not yet been satisfied.
+        last_pit_lap = self.config.race_laps - 1
+        needs_distinct = len(own_state.compounds_used) < self.config.rules.minimum_distinct_dry_compounds
+        needs_final_pit = snapshot.shared.lap == last_pit_lap and needs_distinct
+        is_last_allowed_stop = own_state.stops_completed >= self.config.rules.maximum_stops - 1
+        if needs_final_pit:
+            if not isinstance(user_action, Pit):
+                raise ValueError(
+                    f"Lap {last_pit_lap} is the last lap to pit: you have only used 1 compound and must pit for a different compound."
+                )
+            if self._compound_for_set(user_action.set_id) in own_state.compounds_used:
+                raise ValueError(
+                    "Mandatory compound rule: you must fit a compound you have not yet used in this race."
+                )
+        elif isinstance(user_action, Pit) and needs_distinct and is_last_allowed_stop:
+            if self._compound_for_set(user_action.set_id) in own_state.compounds_used:
+                raise ValueError(
+                    "This is your final allowed pit stop: you must fit a different compound to satisfy the 2-compound rule."
+                )
+
         if user_action not in legal:
             raise ValueError(
                 f"Illegal action on lap {snapshot.shared.lap}: "
@@ -966,11 +1046,40 @@ class WebRaceSession:
         legal_pit_sets = sorted({a.set_id for a in legal_actions if isinstance(a, Pit)})
         can_stay_out = any(isinstance(a, StayOut) for a in legal_actions)
 
-        available_pit_options = [
-            {"set_id": tset.set_id, "compound": tset.compound.value}
-            for tset in self.config.available_inventory.sets
-            if tset.set_id in legal_pit_sets
-        ]
+        # Mandatory pit enforcement on the last pit-eligible lap (race_laps - 1) if user
+        # hasn't satisfied the 2-compound rule yet: disable STAY OUT and show ONLY unused compounds.
+        last_pit_lap = self.config.race_laps - 1
+        needs_distinct = len(own_strategy.compounds_used) < self.config.rules.minimum_distinct_dry_compounds
+        mandatory_final_pit = (
+            not shared.finished
+            and shared.lap == last_pit_lap
+            and needs_distinct
+        )
+        is_last_allowed_stop = own_strategy.stops_completed >= self.config.rules.maximum_stops - 1
+        must_pick_new_compound = mandatory_final_pit or (needs_distinct and is_last_allowed_stop)
+        if mandatory_final_pit:
+            can_stay_out = False
+
+        # Present at most one fresh set per compound in Soft -> Medium -> Hard order
+        compound_order = {"Soft": 0, "Medium": 1, "Hard": 2}
+        available_pit_options = []
+        seen_compounds: set[str] = set()
+        for tset in sorted(
+            self.config.available_inventory.sets,
+            key=lambda t: (compound_order.get(t.compound.value, 9), t.set_id),
+        ):
+            if tset.set_id not in legal_pit_sets:
+                continue
+            if must_pick_new_compound and tset.compound in own_strategy.compounds_used:
+                continue
+            comp_name = tset.compound.value
+            if comp_name in seen_compounds:
+                continue
+            seen_compounds.add(comp_name)
+            available_pit_options.append({
+                "set_id": tset.set_id,
+                "compound": comp_name,
+            })
 
         comp_by_id = {c.car_id: c for c in own_obs.competitors}
         cars = []
@@ -1039,6 +1148,7 @@ class WebRaceSession:
             "own_controls": {
                 "current_set_id": current_set_id,
                 "can_stay_out": can_stay_out,
+                "mandatory_final_pit": mandatory_final_pit,
                 "pit_options": available_pit_options,
                 "used_compounds": sorted(c.value for c in own_strategy.compounds_used),
                 "min_distinct_compounds": self.config.rules.minimum_distinct_dry_compounds,

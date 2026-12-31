@@ -1293,6 +1293,32 @@ class RaceControlAdaptiveController:
         )
 
 
+def estimate_public_remaining_tires(
+    available: tuple[TireSet, ...],
+    current: TireSet,
+    seen: frozenset[TireCompound],
+    stops_completed: int,
+) -> TireInventory:
+    """Estimate a rival's remaining inventory matching consumed sets = stops + 1."""
+    consumed_ids: list[str] = [current.set_id]
+    remaining = [t for t in available if t.set_id != current.set_id]
+    # Consume one set for each other distinct compound already observed.
+    for comp in sorted(seen, key=lambda c: c.value):
+        if comp == current.compound:
+            continue
+        for idx, tire in enumerate(remaining):
+            if tire.compound == comp:
+                consumed_ids.append(tire.set_id)
+                remaining.pop(idx)
+                break
+    # If stops_completed + 1 > len(consumed_ids), a compound was reused.
+    target_consumed = stops_completed + 1
+    while len(consumed_ids) < target_consumed and remaining:
+        pick = next((i for i, t in enumerate(remaining) if t.compound in seen), 0)
+        consumed_ids.append(remaining.pop(pick).set_id)
+    return TireInventory(tuple(remaining))
+
+
 class SequentialGameTheoryController:
     """Choose current pit actions by backward induction over DP-valued leaves."""
 
@@ -1407,8 +1433,8 @@ class SequentialGameTheoryController:
             current = next(
                 tire for tire in available if tire.compound == rival.current_compound
             )
-            remaining = TireInventory(
-                tuple(tire for tire in available if tire.compound not in seen)
+            remaining = estimate_public_remaining_tires(
+                available, current, seen, rival.stops_completed
             )
             states[rival.car_id] = StrategyState(
                 lap=observation.shared.lap,

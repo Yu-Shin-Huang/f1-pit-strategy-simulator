@@ -952,6 +952,17 @@ body {
   margin-bottom: 0.5rem;
 }
 
+.mandatory-pit-warning {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #fde68a;
+  border-radius: 8px;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 0.55rem;
+}
+
 .option-pills {
   display: flex;
   flex-wrap: wrap;

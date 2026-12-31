@@ -503,6 +503,7 @@ class TireInventory:
 class RaceRules:
     minimum_distinct_dry_compounds: int = 2
     maximum_stops: int = 3
+    allow_same_compound_stint: bool = False
 
     def __post_init__(self) -> None:
         if not 1 <= self.minimum_distinct_dry_compounds <= len(TireCompound):
@@ -791,7 +792,7 @@ def legal_race_actions(
         # The simplified dry-race model requires every ordinary stop to change
         # compound. Exceptional replacements for damage or race control belong
         # to the later environment model, not the pre-race action space.
-        if tire.compound == state.current_tire.compound:
+        if not config.rules.allow_same_compound_stint and tire.compound == state.current_tire.compound:
             continue
         actions.extend(
             Pit(tire.set_id, model.mode) for model in config.pace_mode_models

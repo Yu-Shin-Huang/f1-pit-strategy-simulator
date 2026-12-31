@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>F1 Pit Strategy Simulator</title>
-  <link rel="stylesheet" href="styles.css?v=20" />
+  <link rel="stylesheet" href="styles.css?v=21" />
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js" defer></script>
-  <script src="app.js?v=20" defer></script>
+  <script src="app.js?v=21" defer></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="confetti-canvas hidden" aria-hidden="true"></canvas>
@@ -57,7 +57,7 @@
                 <strong>🇬🇧 2026 British Grand Prix</strong>
                 <span class="real-race-circuit">Silverstone</span>
               </div>
-              <div class="real-race-stats">52 laps &bull; VSC L36–37, SC L46–52 &bull; Pit: 20.0s Green / 12.0s VSC / 9.0s SC</div>
+              <div class="real-race-stats">52 laps &bull; VSC L22 &amp; L39, SC L48–52 &bull; Pit: 20.0s Green / 12.0s VSC / 9.0s SC</div>
             </button>
           </div>
 
@@ -258,6 +258,7 @@
 
           <div class="control-group">
             <div class="control-label">Pit Decision (You choose tyre)</div>
+            <div id="mandatory-pit-warning" class="mandatory-pit-warning hidden"></div>
             <div id="pit-options" class="option-pills"></div>
           </div>
 
